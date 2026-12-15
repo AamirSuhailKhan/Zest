@@ -1,0 +1,314 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is([data-mode="dark"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-2: var(--primary-soft-2);
+  --color-status-good: var(--status-good);
+  --color-status-warning: var(--status-warning);
+  --color-status-serious: var(--status-serious);
+  --color-status-critical: var(--status-critical);
+  --shadow-soft-1: var(--shadow-1);
+  --shadow-soft-2: var(--shadow-2);
+  --radius-sm: 0.375rem;   /* 6px: inputs, buttons */
+  --radius-md: 0.5rem;     /* 8px */
+  --radius-lg: 0.625rem;   /* 10px: cards */
+  --radius-xl: 0.875rem;   /* 14px: modals */
+  --radius-2xl: 1.125rem;  /* 18px */
+  --radius-3xl: 1.375rem;  /* 22px */
+  --radius-4xl: 999px;     /* pills & avatars */
+}
+
+/* ============================================================
+ * THEMING — "Attio x Linear, with a WhatsApp-green accent"
+ *
+ *   1. MODE   (light / dark) → neutral surfaces. Selected with
+ *      `document.documentElement.dataset.mode`. Defaults to light.
+ *   2. ACCENT (emerald / …)  → primary color only. Selected with
+ *      `document.documentElement.dataset.theme`. Defaults to emerald
+ *      (#128C7E light / #25D3A5 dark).
+ * ============================================================ */
+
+/* ---- MODE: light-first neutral surfaces ---- */
+
+:root,
+html[data-mode="light"] {
+  --background: #FAFAF9;
+  --surface: #FFFFFF;
+  --surface-muted: #F4F4F2;
+  --border: #E7E7E4;
+  --input: #E7E7E4;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-tertiary: #8A8A93;
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --info: #2563EB;
+
+  --foreground: #18181B;
+  --card: #FFFFFF;
+  --card-2: #F4F4F2;
+  --card-foreground: #18181B;
+  --popover: #FFFFFF;
+  --popover-foreground: #18181B;
+  --secondary: #F4F4F2;
+  --secondary-foreground: #18181B;
+  --muted: #F4F4F2;
+  --muted-foreground: #52525B;
+  --accent: #F4F4F2;
+  --accent-foreground: #18181B;
+  --destructive: #DC2626;
+
+  --chart-2: #52525B;
+  --chart-3: #8A8A93;
+  --chart-4: #D4D4D8;
+  --chart-5: #E7E7E4;
+  --radius: 0.625rem;
+  --sidebar: #FAFAF9;
+  --sidebar-foreground: #18181B;
+  --sidebar-accent: #F4F4F2;
+  --sidebar-accent-foreground: #18181B;
+  --sidebar-border: #E7E7E4;
+
+  --status-good: #16A34A;
+  --status-warning: #D97706;
+  --status-serious: #EA580C;
+  --status-critical: #DC2626;
+
+  --shadow-1: 0 1px 2px rgba(24, 24, 27, 0.04), 0 1px 1px rgba(24, 24, 27, 0.02);
+  --shadow-2: 0 8px 24px -6px rgba(24, 24, 27, 0.08), 0 2px 6px -2px rgba(24, 24, 27, 0.04);
+}
+
+html[data-mode="dark"] {
+  --background: #0B0D0E;
+  --surface: #121517;
+  --surface-muted: #181C1F;
+  --border: #242A2E;
+  --input: #242A2E;
+  --text-primary: #ECEEF0;
+  --text-secondary: #A0A7AD;
+  --text-tertiary: #71787F;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --info: #3B82F6;
+
+  --foreground: #ECEEF0;
+  --card: #121517;
+  --card-2: #181C1F;
+  --card-foreground: #ECEEF0;
+  --popover: #121517;
+  --popover-foreground: #ECEEF0;
+  --secondary: #181C1F;
+  --secondary-foreground: #ECEEF0;
+  --muted: #181C1F;
+  --muted-foreground: #A0A7AD;
+  --accent: #181C1F;
+  --accent-foreground: #ECEEF0;
+  --destructive: #EF4444;
+
+  --chart-2: #A0A7AD;
+  --chart-3: #71787F;
+  --chart-4: #374147;
+  --chart-5: #242A2E;
+  --radius: 0.625rem;
+  --sidebar: #0E1113;
+  --sidebar-foreground: #ECEEF0;
+  --sidebar-accent: #181C1F;
+  --sidebar-accent-foreground: #ECEEF0;
+  --sidebar-border: #242A2E;
+
+  --status-good: #22C55E;
+  --status-warning: #F59E0B;
+  --status-serious: #FB923C;
+  --status-critical: #EF4444;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.32), 0 1px 1px rgba(0, 0, 0, 0.2);
+  --shadow-2: 0 12px 28px -6px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- ACCENT: primary color (default: emerald = WhatsApp-green) ---- */
+
+:root,
+html[data-theme="emerald"] {
+  --primary: #128C7E;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #0E7367;
+  --primary-soft: #E6F4F1;
+  --primary-soft-2: #CCE9E3;
+  --ring: #128C7E;
+  --chart-1: #128C7E;
+  --chart-2: #16A34A;
+  --sidebar-primary: #128C7E;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-ring: #128C7E;
+}
+
+html[data-mode="dark"]:not([data-theme]),
+html[data-mode="dark"][data-theme="emerald"] {
+  --primary: #25D3A5;
+  --primary-foreground: #0B0D0E;
+  --primary-hover: #1FB88F;
+  --primary-soft: #0F2A25;
+  --primary-soft-2: #163B34;
+  --ring: #25D3A5;
+  --chart-1: #25D3A5;
+  --chart-2: #22C55E;
+  --sidebar-primary: #25D3A5;
+  --sidebar-primary-foreground: #0B0D0E;
+  --sidebar-ring: #25D3A5;
+}
+
+html[data-theme="violet"] {
+  --primary: oklch(0.526 0.247 293);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-hover: oklch(0.6 0.22 293);
+  --primary-soft: oklch(0.526 0.247 293 / 0.12);
+  --primary-soft-2: oklch(0.526 0.247 293 / 0.2);
+  --ring: oklch(0.526 0.247 293);
+  --chart-1: oklch(0.526 0.247 293);
+  --sidebar-primary: oklch(0.526 0.247 293);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.526 0.247 293);
+}
+
+html[data-theme="cobalt"] {
+  --primary: oklch(0.585 0.2 254);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-hover: oklch(0.66 0.18 254);
+  --primary-soft: oklch(0.585 0.2 254 / 0.12);
+  --primary-soft-2: oklch(0.585 0.2 254 / 0.22);
+  --ring: oklch(0.585 0.2 254);
+  --chart-1: oklch(0.585 0.2 254);
+  --chart-2: oklch(0.7 0.15 220);
+  --sidebar-primary: oklch(0.585 0.2 254);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.585 0.2 254);
+}
+
+html[data-theme="amber"] {
+  --primary: oklch(0.745 0.16 65);
+  --primary-foreground: oklch(0.18 0.03 65);
+  --primary-hover: oklch(0.8 0.15 65);
+  --primary-soft: oklch(0.745 0.16 65 / 0.12);
+  --primary-soft-2: oklch(0.745 0.16 65 / 0.22);
+  --ring: oklch(0.745 0.16 65);
+  --chart-1: oklch(0.745 0.16 65);
+  --chart-2: oklch(0.7 0.15 35);
+  --sidebar-primary: oklch(0.745 0.16 65);
+  --sidebar-primary-foreground: oklch(0.18 0.03 65);
+  --sidebar-ring: oklch(0.745 0.16 65);
+}
+
+html[data-theme="rose"] {
+  --primary: oklch(0.645 0.22 16);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-hover: oklch(0.71 0.2 16);
+  --primary-soft: oklch(0.645 0.22 16 / 0.12);
+  --primary-soft-2: oklch(0.645 0.22 16 / 0.22);
+  --ring: oklch(0.645 0.22 16);
+  --chart-1: oklch(0.645 0.22 16);
+  --chart-2: oklch(0.7 0.18 340);
+  --sidebar-primary: oklch(0.645 0.22 16);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.645 0.22 16);
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-muted) 0%,
+    var(--border) 50%,
+    var(--surface-muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background-image: none;
+    background-color: var(--surface-muted);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .recharts-cartesian-axis-tick-value {
+    fill: var(--muted-foreground);
+  }
+}
