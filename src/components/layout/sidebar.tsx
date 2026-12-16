@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import {
   Crown,
   LogOut,
-  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -18,11 +17,12 @@ import {
   X,
 } from "lucide-react";
 
+import { ZestLogo } from "@/components/brand/zest-logo";
+
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
-import { BRAND } from "@/lib/brand";
 import { SPRING, TRANSITION, useReducedMotion } from "@/lib/motion";
 import {
   BOTTOM_NAV_ITEMS,
@@ -247,21 +247,12 @@ export function Sidebar({
           <Link
             href="/dashboard"
             onClick={isMobile ? onClose : undefined}
-            className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
+            className="flex min-w-0 items-center rounded-sm focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
           >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-primary text-primary-foreground">
-              <MessageSquare className="size-4" strokeWidth={1.5} />
-            </span>
-            {!isRail || isMobile ? (
-              <motion.span
-                initial={false}
-                animate={{ opacity: 1 }}
-                transition={reducedMotion ? { duration: 0 } : TRANSITION.fast}
-                className="truncate text-sm font-semibold tracking-[-0.02em] text-foreground whitespace-nowrap"
-              >
-                {BRAND.name}
-              </motion.span>
-            ) : null}
+            <ZestLogo
+              variant={isRail && !isMobile ? "mark" : "compact"}
+              size="md"
+            />
           </Link>
 
           {isMobile ? (

@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, AlertTriangle, MessageSquare } from 'lucide-react';
-import { BRAND_NAME } from '@/lib/brand';
+import { AlertCircle, AlertTriangle } from 'lucide-react';
+import { ZestLogo } from '@/components/brand/zest-logo';
 import { createFadeUpVariants, TRANSITION, useReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
@@ -17,11 +17,8 @@ export function AuthScreen({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
-      <div className="mb-6 flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
-        <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-soft-1">
-          <MessageSquare className="size-3.5" aria-hidden="true" />
-        </span>
-        <span>{BRAND_NAME}</span>
+      <div className="mb-6">
+        <ZestLogo size="md" />
       </div>
       <motion.div
         variants={variants}

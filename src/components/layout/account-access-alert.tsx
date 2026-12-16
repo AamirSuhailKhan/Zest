@@ -1,29 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Alert,
   AlertAction,
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 
 /**
- * Tells the user when their account context didn't resolve.
- *
- * Without it the app looks completely normal and simply refuses to
- * save anything: RLS denies every write whose `is_account_member`
- * check has no account to test, and `useCan` returns false for every
- * capability when the role is null, so buttons sit disabled with no
- * explanation. Issue #471 was reported as "nothing saves, nothing
- * changes, all blocked" — which was accurate, and invisible.
- *
- * Renders nothing on the happy path.
+ * Surfaces actionable database or membership errors instead of letting
+ * the workspace silently treat every write as read-only (#471).
+ * Never suppresses errors or bypasses RLS.
  */
 export function AccountAccessAlert() {
   const { accountStatus, accountStatusDetail, refreshProfile } = useAuth();
@@ -41,25 +36,42 @@ export function AccountAccessAlert() {
     }
   };
 
+  const titleKey =
+    accountStatus === "schema_missing"
+      ? "schemaMissingTitle"
+      : accountStatus === "unlinked"
+        ? "unlinkedTitle"
+        : "errorTitle";
+
+  const bodyKey =
+    accountStatus === "schema_missing"
+      ? "schemaMissingBody"
+      : accountStatus === "unlinked"
+        ? "unlinkedBody"
+        : "errorBody";
+
   return (
     <Alert variant="destructive" className="mb-4">
       <TriangleAlert />
-      <AlertTitle>
-        {accountStatus === "unlinked" ? t("unlinkedTitle") : t("errorTitle")}
-      </AlertTitle>
+      <AlertTitle>{t(titleKey)}</AlertTitle>
       <AlertDescription>
-        {accountStatus === "unlinked" ? t("unlinkedBody") : t("errorBody")}
+        {t(bodyKey)}
         {accountStatusDetail ? (
-          // The raw reason, so a self-hoster reading a bug report has
-          // something to act on instead of just "it's broken".
-          <span className="mt-1 block font-mono text-xs opacity-70">
+          <span className="mt-1 block font-mono text-xs opacity-80">
             {accountStatusDetail}
           </span>
         ) : null}
       </AlertDescription>
-      <AlertAction>
-        <Button size="sm" variant="outline" onClick={retry} disabled={retrying}>
-          {retrying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+      <AlertAction className="flex items-center gap-2">
+        {accountStatus === "schema_missing" ? (
+          <Link
+            href="/help#database-setup"
+            className={cn(buttonVariants({ size: "sm", variant: "outline" }))}
+          >
+            {t("setupGuide")}
+          </Link>
+        ) : null}
+        <Button size="sm" variant="outline" loading={retrying} onClick={retry}>
           {t("retry")}
         </Button>
       </AlertAction>

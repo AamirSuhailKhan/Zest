@@ -11,10 +11,10 @@ import { BRAND } from "./brand";
 import { DEFAULT_MODE, DEFAULT_THEME } from "./themes";
 
 describe("Phase 1 tokens, brand, and motion helpers", () => {
-  it("uses light-first default mode and emerald WhatsApp-green theme", () => {
+  it("uses light-first default mode and Zest signature theme", () => {
     expect(DEFAULT_MODE).toBe("light");
-    expect(DEFAULT_THEME).toBe("emerald");
-    expect(BRAND.name).toBe("wacrm");
+    expect(DEFAULT_THEME).toBe("zest");
+    expect(BRAND.name).toBe("Zest");
   });
 
   it("caps sibling stagger at maxItems and respects reduced motion", () => {

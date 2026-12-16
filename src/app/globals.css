@@ -17,8 +17,9 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -68,117 +69,147 @@
 }
 
 /* ============================================================
- * THEMING — "Attio x Linear, with a WhatsApp-green accent"
+ * THEMING — Zest Editorial System ("Warm Paper, Deep Ink & Citrus")
  *
  *   1. MODE   (light / dark) → neutral surfaces. Selected with
  *      `document.documentElement.dataset.mode`. Defaults to light.
- *   2. ACCENT (emerald / …)  → primary color only. Selected with
- *      `document.documentElement.dataset.theme`. Defaults to emerald
- *      (#128C7E light / #25D3A5 dark).
+ *   2. ACCENT (zest / …)     → primary color only. Selected with
+ *      `document.documentElement.dataset.theme`. Defaults to zest
+ *      (#C83E0E light / #FF6B3D dark). Semantic WhatsApp channel state
+ *      uses Jade (#0F7A53 light / #34D399 dark) strictly where meaningful.
  * ============================================================ */
 
-/* ---- MODE: light-first neutral surfaces ---- */
+/* ---- MODE: light-first warm paper surfaces ---- */
 
 :root,
 html[data-mode="light"] {
-  --background: #FAFAF9;
+  --background: #FAF9F5;
   --surface: #FFFFFF;
-  --surface-muted: #F4F4F2;
-  --border: #E7E7E4;
-  --input: #E7E7E4;
-  --text-primary: #18181B;
-  --text-secondary: #52525B;
-  --text-tertiary: #8A8A93;
-  --success: #16A34A;
-  --warning: #D97706;
+  --surface-muted: #F2EFE9;
+  --border: #E5E0D8;
+  --input: #E5E0D8;
+  --text-primary: #141413;
+  --text-secondary: #52504C;
+  --text-tertiary: #736E67;
+  --success: #0F7A53;
+  --warning: #B45309;
   --danger: #DC2626;
   --info: #2563EB;
 
-  --foreground: #18181B;
+  --foreground: #141413;
   --card: #FFFFFF;
-  --card-2: #F4F4F2;
-  --card-foreground: #18181B;
+  --card-2: #F2EFE9;
+  --card-foreground: #141413;
   --popover: #FFFFFF;
-  --popover-foreground: #18181B;
-  --secondary: #F4F4F2;
-  --secondary-foreground: #18181B;
-  --muted: #F4F4F2;
-  --muted-foreground: #52525B;
-  --accent: #F4F4F2;
-  --accent-foreground: #18181B;
+  --popover-foreground: #141413;
+  --secondary: #F2EFE9;
+  --secondary-foreground: #141413;
+  --muted: #F2EFE9;
+  --muted-foreground: #52504C;
+  --accent: #F2EFE9;
+  --accent-foreground: #141413;
   --destructive: #DC2626;
 
-  --chart-2: #52525B;
-  --chart-3: #8A8A93;
-  --chart-4: #D4D4D8;
-  --chart-5: #E7E7E4;
+  --chart-2: #52504C;
+  --chart-3: #736E67;
+  --chart-4: #D6D0C5;
+  --chart-5: #E5E0D8;
   --radius: 0.625rem;
-  --sidebar: #FAFAF9;
-  --sidebar-foreground: #18181B;
-  --sidebar-accent: #F4F4F2;
-  --sidebar-accent-foreground: #18181B;
-  --sidebar-border: #E7E7E4;
+  --sidebar: #FAF9F5;
+  --sidebar-foreground: #141413;
+  --sidebar-accent: #F2EFE9;
+  --sidebar-accent-foreground: #141413;
+  --sidebar-border: #E5E0D8;
 
-  --status-good: #16A34A;
-  --status-warning: #D97706;
-  --status-serious: #EA580C;
+  --status-good: #0F7A53;
+  --status-warning: #B45309;
+  --status-serious: #C2410C;
   --status-critical: #DC2626;
 
-  --shadow-1: 0 1px 2px rgba(24, 24, 27, 0.04), 0 1px 1px rgba(24, 24, 27, 0.02);
-  --shadow-2: 0 8px 24px -6px rgba(24, 24, 27, 0.08), 0 2px 6px -2px rgba(24, 24, 27, 0.04);
+  --shadow-1: 0 1px 2px rgba(20, 20, 19, 0.04), 0 1px 1px rgba(20, 20, 19, 0.02);
+  --shadow-2: 0 10px 28px -8px rgba(20, 20, 19, 0.09), 0 2px 6px -2px rgba(20, 20, 19, 0.04);
 }
 
 html[data-mode="dark"] {
-  --background: #0B0D0E;
-  --surface: #121517;
-  --surface-muted: #181C1F;
-  --border: #242A2E;
-  --input: #242A2E;
-  --text-primary: #ECEEF0;
-  --text-secondary: #A0A7AD;
-  --text-tertiary: #71787F;
-  --success: #22C55E;
+  --background: #0D0E10;
+  --surface: #141619;
+  --surface-muted: #1C1F24;
+  --border: #282C32;
+  --input: #282C32;
+  --text-primary: #F5F3EE;
+  --text-secondary: #A6A198;
+  --text-tertiary: #7B766E;
+  --success: #34D399;
   --warning: #F59E0B;
   --danger: #EF4444;
   --info: #3B82F6;
 
-  --foreground: #ECEEF0;
-  --card: #121517;
-  --card-2: #181C1F;
-  --card-foreground: #ECEEF0;
-  --popover: #121517;
-  --popover-foreground: #ECEEF0;
-  --secondary: #181C1F;
-  --secondary-foreground: #ECEEF0;
-  --muted: #181C1F;
-  --muted-foreground: #A0A7AD;
-  --accent: #181C1F;
-  --accent-foreground: #ECEEF0;
+  --foreground: #F5F3EE;
+  --card: #141619;
+  --card-2: #1C1F24;
+  --card-foreground: #F5F3EE;
+  --popover: #141619;
+  --popover-foreground: #F5F3EE;
+  --secondary: #1C1F24;
+  --secondary-foreground: #F5F3EE;
+  --muted: #1C1F24;
+  --muted-foreground: #A6A198;
+  --accent: #1C1F24;
+  --accent-foreground: #F5F3EE;
   --destructive: #EF4444;
 
-  --chart-2: #A0A7AD;
-  --chart-3: #71787F;
-  --chart-4: #374147;
-  --chart-5: #242A2E;
+  --chart-2: #A6A198;
+  --chart-3: #7B766E;
+  --chart-4: #373C44;
+  --chart-5: #282C32;
   --radius: 0.625rem;
-  --sidebar: #0E1113;
-  --sidebar-foreground: #ECEEF0;
-  --sidebar-accent: #181C1F;
-  --sidebar-accent-foreground: #ECEEF0;
-  --sidebar-border: #242A2E;
+  --sidebar: #101215;
+  --sidebar-foreground: #F5F3EE;
+  --sidebar-accent: #1C1F24;
+  --sidebar-accent-foreground: #F5F3EE;
+  --sidebar-border: #282C32;
 
-  --status-good: #22C55E;
+  --status-good: #34D399;
   --status-warning: #F59E0B;
   --status-serious: #FB923C;
   --status-critical: #EF4444;
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.32), 0 1px 1px rgba(0, 0, 0, 0.2);
-  --shadow-2: 0 12px 28px -6px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.3);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.36), 0 1px 1px rgba(0, 0, 0, 0.22);
+  --shadow-2: 0 14px 30px -8px rgba(0, 0, 0, 0.52), 0 4px 10px -2px rgba(0, 0, 0, 0.32);
 }
 
-/* ---- ACCENT: primary color (default: emerald = WhatsApp-green) ---- */
+/* ---- ACCENT: primary color (default: zest = citrus editorial) ---- */
 
 :root,
+html[data-theme="zest"] {
+  --primary: #C83E0E;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #B8370B;
+  --primary-soft: #FFF1EC;
+  --primary-soft-2: #FDE0D5;
+  --ring: #C83E0E;
+  --chart-1: #C83E0E;
+  --chart-2: #0F7A53;
+  --sidebar-primary: #C83E0E;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-ring: #C83E0E;
+}
+
+html[data-mode="dark"]:not([data-theme]),
+html[data-mode="dark"][data-theme="zest"] {
+  --primary: #FF6B3D;
+  --primary-foreground: #0D0E10;
+  --primary-hover: #FF5521;
+  --primary-soft: #2A150E;
+  --primary-soft-2: #3D1E13;
+  --ring: #FF6B3D;
+  --chart-1: #FF6B3D;
+  --chart-2: #34D399;
+  --sidebar-primary: #FF6B3D;
+  --sidebar-primary-foreground: #0D0E10;
+  --sidebar-ring: #FF6B3D;
+}
+
 html[data-theme="emerald"] {
   --primary: #128C7E;
   --primary-foreground: #FFFFFF;
@@ -193,7 +224,6 @@ html[data-theme="emerald"] {
   --sidebar-ring: #128C7E;
 }
 
-html[data-mode="dark"]:not([data-theme]),
 html[data-mode="dark"][data-theme="emerald"] {
   --primary: #25D3A5;
   --primary-foreground: #0B0D0E;
@@ -304,9 +334,17 @@ html[data-theme="rose"] {
     line-height: 1.5;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-  h1, h2, h3, h4, h5, h6 {
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+  h1, h2 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+  h3, h4, h5, h6 {
+    letter-spacing: -0.018em;
+    line-height: 1.2;
+  }
+  .font-display {
+    font-family: var(--font-heading);
   }
   .recharts-cartesian-axis-tick-value {
     fill: var(--muted-foreground);

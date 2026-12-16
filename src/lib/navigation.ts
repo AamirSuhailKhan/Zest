@@ -1,6 +1,7 @@
 import {
   Bell,
   Bot,
+  Compass,
   GitBranch,
   LayoutDashboard,
   MessageSquare,
@@ -14,6 +15,7 @@ import {
 
 export type NavLabelKey =
   | "dashboard"
+  | "onboarding"
   | "inbox"
   | "notifications"
   | "contacts"
@@ -62,6 +64,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     key: "groupWorkspace",
     items: [
       { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
+      { href: "/onboarding", labelKey: "onboarding", icon: Compass },
       { href: "/notifications", labelKey: "notifications", icon: Bell },
     ],
   },

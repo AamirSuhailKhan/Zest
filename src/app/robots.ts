@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { resolveSiteUrl } from "@/lib/site-url";
 
 /**
- * Allow search engines to index the public landing page while keeping
- * authenticated workspace routes, auth screens, invite links, and APIs
- * out of crawler results.
+ * Allow search engines to index Zest's public marketing, pricing, demo,
+ * solution, comparison, and help pages while disallowing authenticated
+ * workspace screens, auth flows, invite tokens, internal prototypes, and APIs.
  */
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = resolveSiteUrl();
@@ -13,7 +13,17 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: [
+          "/",
+          "/pricing",
+          "/demo",
+          "/solutions",
+          "/help",
+          "/compare",
+          "/privacy",
+          "/terms",
+          "/contact",
+        ],
         disallow: [
           "/dashboard",
           "/inbox",
@@ -25,6 +35,8 @@ export default function robots(): MetadataRoute.Robots {
           "/agents",
           "/notifications",
           "/settings",
+          "/onboarding",
+          "/concepts",
           "/login",
           "/signup",
           "/forgot-password",

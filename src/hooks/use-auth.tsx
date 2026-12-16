@@ -61,6 +61,8 @@ export type AccountStatus =
   | "ready"
   /** Signed in, but no profile row / no account / no role on it. */
   | "unlinked"
+  /** Core schema tables (`public.profiles`, etc.) have not been migrated yet. */
+  | "schema_missing"
   /** The profile lookup itself failed after retrying. */
   | "error";
 
@@ -167,6 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Why the account/role couldn't be established, when it couldn't.
   // Null on the happy path.
   const [statusDetail, setStatusDetail] = useState<string | null>(null);
+  const [schemaMissing, setSchemaMissing] = useState(false);
   // Tracked separately from `loading`. The session settles fast (one
   // local cookie read); the profile fetch crosses the network and
   // settles later. Callers that gate on `profile.*` need to know which
@@ -185,6 +188,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = createClient();
     setProfileLoading(true);
     setStatusDetail(null);
+    setSchemaMissing(false);
     lastFetchedUserIdRef.current = userId;
     try {
       let data: ProfileRow | null = null;
@@ -203,12 +207,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const error = result.error;
+        const isMissingRelation =
+          error.code === "PGRST205" ||
+          error.code === "42P01" ||
+          error.message.includes("schema cache") ||
+          error.message.includes("does not exist");
+
         console.error("[AuthProvider] fetchProfile error:", {
           message: error.message,
           details: error.details,
           hint: error.hint,
           code: error.code,
         });
+        if (isMissingRelation) {
+          lastFetchedUserIdRef.current = null;
+          setSchemaMissing(true);
+          setStatusDetail(`${error.code ?? "SCHEMA"}: ${error.message}`);
+          return;
+        }
         // One hiccup here used to lock the session read-only for good:
         // the profile stayed null, so every `useCan` gate answered
         // false and no page offered a way to recover (issue #471).
@@ -419,11 +435,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ? "loading"
     : profileLoading
       ? "loading"
-      : !profile
-        ? "error"
-        : derived.accountId && derived.accountRole
-          ? "ready"
-          : "unlinked";
+      : schemaMissing
+        ? "schema_missing"
+        : !profile
+          ? "error"
+          : derived.accountId && derived.accountRole
+            ? "ready"
+            : "unlinked";
 
   return (
     <AuthContext.Provider

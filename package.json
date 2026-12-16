@@ -38,6 +38,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "db:check": "node scripts/require-node.mjs && node --env-file-if-exists=.env.local scripts/check-schema.mjs",
     "secrets:reencrypt": "node scripts/require-node.mjs && node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/reencrypt-secrets.mts"
   },
   "dependencies": {

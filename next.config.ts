@@ -67,6 +67,18 @@ const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP
   ? (process.env.NEXT_PUBLIC_APP_LOCALE as string)
   : "en";
 
+const PUBLIC_MARKETING_SOURCES = [
+  "/",
+  "/pricing",
+  "/demo",
+  "/solutions/:path*",
+  "/help",
+  "/compare",
+  "/privacy",
+  "/terms",
+  "/contact",
+] as const;
+
 const PRIVATE_HTML_SOURCES = [
   "/login/:path*",
   "/signup/:path*",
@@ -83,6 +95,8 @@ const PRIVATE_HTML_SOURCES = [
   "/agents/:path*",
   "/notifications/:path*",
   "/settings/:path*",
+  "/onboarding/:path*",
+  "/concepts",
 ] as const;
 
 const nextConfig: NextConfig = {
@@ -161,15 +175,15 @@ const nextConfig: NextConfig = {
    */
   async headers() {
     return [
-      {
-        source: "/",
+      ...PUBLIC_MARKETING_SOURCES.map((source) => ({
+        source,
         headers: [
           {
             key: "Cache-Control",
             value: "public, max-age=0, must-revalidate",
           },
         ],
-      },
+      })),
       {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],

@@ -29,10 +29,10 @@ function fakeClient(result: Promise<{ error: unknown }>) {
 }
 
 describe('probeDatabase', () => {
-  it('reports ok when the head query succeeds', async () => {
+  it('reports ok when the minimal select query succeeds', async () => {
     const { client, calls } = fakeClient(Promise.resolve({ error: null }))
     await expect(probeDatabase(() => client)).resolves.toBe('ok')
-    expect(calls).toContainEqual(['select', 'id', { head: true }])
+    expect(calls).toContainEqual(['select', 'id'])
     expect(calls).toContainEqual(['limit', 1])
   })
 

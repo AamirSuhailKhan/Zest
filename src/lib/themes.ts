@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "zest",
   "violet",
   "emerald",
   "cobalt",
@@ -23,7 +24,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "emerald";
+export const DEFAULT_THEME: ThemeId = "zest";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -68,9 +69,15 @@ export interface ThemeMeta {
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
+    id: "zest",
+    name: "Zest",
+    tagline: "The signature palette — warm editorial paper & citrus ink.",
+    swatch: "#C83E0E",
+  },
+  {
     id: "violet",
     name: "Violet",
-    tagline: "The default — confident, slightly playful.",
+    tagline: "Confident studio violet — subtle and calm.",
     swatch: "oklch(0.526 0.247 293)",
   },
   {

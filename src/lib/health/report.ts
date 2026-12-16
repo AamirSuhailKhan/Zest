@@ -16,9 +16,12 @@ export async function probeDatabase(
   timeoutMs: number = DATABASE_PROBE_TIMEOUT_MS,
 ): Promise<DatabaseStatus> {
   try {
+    // Use a minimal 1-column GET rather than `{ head: true }` because PostgREST
+    // returns HTTP 204 (error: null) for HEAD requests even when the table is
+    // absent from the schema cache (PGRST205).
     const { error } = await getClient()
       .from('accounts')
-      .select('id', { head: true })
+      .select('id')
       .limit(1)
       .abortSignal(AbortSignal.timeout(timeoutMs))
     return error ? 'unreachable' : 'ok'

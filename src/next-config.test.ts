@@ -27,15 +27,31 @@ const authRoutes = readdirSync(join(__dirname, "app", "(auth)"), {
   .map((entry) => `/${entry.name}`);
 
 describe("next.config Cache-Control", () => {
-  it("allows the public landing page to revalidate without shared long-term edge stalls", async () => {
-    const value = await cacheControlFor("/");
-    expect(value).toBe("public, max-age=0, must-revalidate");
-    expect(value).not.toMatch(/s-maxage=31536000|private/);
-  });
+  it.each([
+    "/",
+    "/pricing",
+    "/demo",
+    "/solutions",
+    "/solutions/real-estate",
+    "/help",
+    "/compare",
+    "/privacy",
+    "/terms",
+    "/contact",
+  ])(
+    "allows public marketing route %s to revalidate without shared long-term edge stalls",
+    async (pathname) => {
+      const value = await cacheControlFor(pathname);
+      expect(value).toBe("public, max-age=0, must-revalidate");
+      expect(value).not.toMatch(/s-maxage=31536000|private/);
+    },
+  );
 
   it.each([
     ...authRoutes,
     ...dashboardRoutes,
+    "/onboarding",
+    "/concepts",
     "/inbox/123",
     "/settings/team",
     "/join/abc",
