@@ -1,406 +1,501 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView } from "motion/react";
+import { useState } from "react";
+import { motion } from "motion/react";
 import {
+  ArrowLeft,
   ArrowRight,
-  Bot,
-  CheckCheck,
   Clock,
   GitBranch,
   Inbox,
   Kanban,
-  ShieldCheck,
+  Lock,
+  UserCheck,
+  Users,
 } from "lucide-react";
 
-import { SPRING, useReducedMotion } from "@/lib/motion";
+import { PixelTransitionStrip } from "@/components/brand/zest-graphics";
+import { EASING, SPRING, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-interface PillarItem {
-  index: string;
-  id: string;
-  title: string;
-  subtitle: string;
-  body: string;
-  bullets: readonly string[];
-  href: string;
-  cta: string;
-  icon: typeof Inbox;
-}
-
-const PILLARS: readonly PillarItem[] = [
+const ORGANIZE_PROFILES = [
   {
-    index: "01",
-    id: "inbox",
-    title: "Multi-agent Shared Inbox",
-    subtitle: "Never lose a buyer thread on a personal handset again.",
-    body: "Route incoming WhatsApp Cloud API messages to a clean browser workspace with unread filters, internal-only notes, voice messages, and a live 24-hour reply timer.",
-    bullets: [
-      "Unassigned queue + instant agent handoff",
-      "Delivery & read tick tracking in realtime",
-      "Auto-switches to Meta templates when 24h window closes",
+    name: "Rohan Deshmukh",
+    maskedPhone: "+91 98XXX XX104",
+    vertical: "Real Estate",
+    tags: ["Whitefield", "3BHK", "Saturday Visit"],
+    owner: "Ananya",
+    fields: [
+      { k: "Budget Tier", v: "₹1.45 Cr" },
+      { k: "Unit Interest", v: "East-Facing Sample Flat" },
+      { k: "Source", v: "Click-to-WhatsApp Ad" },
     ],
-    href: "/demo",
-    cta: "Try Shared Inbox",
-    icon: Inbox,
+    history: [
+      "Asked about Saturday morning sample flat slots",
+      "Assigned to Whitefield specialist Ananya",
+      "Moved to Visit Scheduled",
+    ],
   },
   {
-    index: "02",
-    id: "crm",
-    title: "Enriched Profiles & Kanban Pipelines",
-    subtitle: "Connect every conversation directly to ₹ deal progress.",
-    body: "Import contacts via country-aware CSV dedupe, store vertical custom fields beside every chat, and advance deals visually across customizable Kanban columns.",
-    bullets: [
-      "Automatic phone country code normalization & dedupe",
-      "Drag-and-drop deals with live ₹ column sums",
-      "Custom select, date & tag fields right in the chat sidebar",
+    name: "Meera Krishnan",
+    maskedPhone: "+91 98XXX XX842",
+    vertical: "Coaching Institute",
+    tags: ["Foundation Batch", "Evening"],
+    owner: "Karthik",
+    fields: [
+      { k: "Batch Timing", v: "5:30 PM Evening" },
+      { k: "Hostel Request", v: "Guidance requested" },
+      { k: "Program Fee", v: "₹68,000" },
     ],
-    href: "/demo",
-    cta: "Inspect Kanban CRM",
-    icon: Kanban,
+    history: [
+      "Requested evening batch schedule & hostel info",
+      "Fee structure PDF shared in chat",
+      "Saturday counselling call penciled in",
+    ],
   },
   {
-    index: "03",
-    id: "flows",
-    title: "Template Broadcasts & Visual Flows",
-    subtitle: "Engage opted-in segments and automate qualification cleanly.",
-    body: "Build interactive WhatsApp button menus (Beta) on a visual Flow canvas, automate follow-ups with rules, and launch Meta-approved campaigns with live telemetry.",
-    bullets: [
-      "4-step template broadcast wizard with variable preview",
-      "Trigger → Condition → Action rules with execution logs",
-      "Visual interactive Flow builder for reply buttons & lists",
+    name: "Anjali Kapoor",
+    maskedPhone: "+91 98XXX XX922",
+    vertical: "E-Commerce",
+    tags: ["VIP Buyer", "Express Pune"],
+    owner: "Unassigned",
+    fields: [
+      { k: "Size", v: "Medium (M)" },
+      { k: "City", v: "Pune Express" },
+      { k: "Order Value", v: "₹4,850" },
     ],
-    href: "/solutions",
-    cta: "Explore Industry Flows",
-    icon: GitBranch,
-  },
-  {
-    index: "04",
-    id: "cloud-ai",
-    title: "Direct Cloud API, BYO AI & MCP",
-    subtitle: "Full infrastructure control with zero per-message tax.",
-    body: "Keep credentials encrypted with AES-256-GCM, plug in your own OpenAI/Anthropic key for optional AI drafts with Ctrl+Enter approval, and connect REST / MCP tooling.",
-    bullets: [
-      "0% Zest markup on official Meta WhatsApp pricing",
-      "Optional AI draft replies + instant human takeover",
-      "Scoped /api/v1 keys, HMAC webhooks & wacrm-mcp",
+    history: [
+      "Confirmed size availability before dispatch",
+      "Eligible for 48-hour Pune express delivery",
     ],
-    href: "/compare",
-    cta: "Compare Direct Architecture",
-    icon: Bot,
   },
 ] as const;
 
-function PillarObserverBlock({
-  pillar,
-  active,
-  onSelect,
-}: {
-  pillar: PillarItem;
-  active: boolean;
-  onSelect: () => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.55 });
+const KANBAN_CARDS_INIT = [
+  { id: "k1", title: "Whitefield 3BHK Unit", name: "Rohan D.", value: 14500000, stage: 2 },
+  { id: "k2", title: "3-Clinic Retainer", name: "Vikram M.", value: 85000, stage: 2 },
+  { id: "k3", title: "Foundation Seat", name: "Meera K.", value: 68000, stage: 1 },
+  { id: "k4", title: "Express Linen Order", name: "Anjali K.", value: 4850, stage: 0 },
+];
 
-  useEffect(() => {
-    if (inView) onSelect();
-  }, [inView, onSelect]);
+const KANBAN_STAGES = ["New enquiry", "Qualified", "Visit / proposal", "Closed won"] as const;
 
-  const Icon = pillar.icon;
-
-  return (
-    <div
-      ref={ref}
-      onClick={onSelect}
-      className={cn(
-        "group cursor-pointer rounded-2xl border p-6 transition-all duration-200",
-        active
-          ? "border-[#38BDF8] bg-white shadow-[0_14px_34px_-16px_rgba(14,17,22,0.1)]"
-          : "border-[#E2E6ED] bg-white/70 hover:border-[#CBD3DF] hover:bg-white",
-      )}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span
-            className={cn(
-              "inline-flex items-center justify-center rounded-lg px-2 py-1 font-mono text-xs font-bold tabular-nums transition-colors",
-              active
-                ? "bg-[#FACC15] text-[#0E1116] ring-1 ring-[#EAB308]"
-                : "bg-[#EBEEF2] text-[#4B5563]",
-            )}
-          >
-            {pillar.index}
-          </span>
-          <span className="font-mono text-xs font-semibold text-[#0369A1]">
-            {pillar.title}
-          </span>
-        </div>
-        <Icon
-          className={cn(
-            "size-4 transition-colors",
-            active ? "text-[#0E1116]" : "text-[#8A94A6]",
-          )}
-          aria-hidden="true"
-        />
-      </div>
-
-      <h3 className="mt-4 text-xl font-bold tracking-[-0.03em] text-[#0E1116]">
-        {pillar.subtitle}
-      </h3>
-      <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">{pillar.body}</p>
-
-      <ul className="mt-4 space-y-1.5 border-t border-[#E2E6ED] pt-4 text-xs text-[#4B5563]">
-        {pillar.bullets.map((b) => (
-          <li key={b} className="flex items-center gap-2">
-            <span className="size-1.5 shrink-0 rounded-full bg-[#38BDF8]" aria-hidden="true" />
-            <span>{b}</span>
-          </li>
-        ))}
-      </ul>
-
-      <Link
-        href={pillar.href}
-        onClick={(e) => e.stopPropagation()}
-        className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E1116] transition-colors hover:text-[#0369A1]"
-      >
-        <span>{pillar.cta}</span>
-        <ArrowRight
-          className="size-3.5 transition-transform duration-150 group-hover:translate-x-1"
-          aria-hidden="true"
-        />
-      </Link>
-    </div>
-  );
-}
+const FLOW_NODES = [
+  { id: 1, title: "Trigger: Inbound WhatsApp", desc: "Prospect messages brochure or fee keyword" },
+  { id: 2, title: "Condition: Active 24h Window", desc: "Confirms customer-initiated messaging status" },
+  { id: 3, title: "Action: Send Quick-Reply Menu", desc: "Offers guided options right inside WhatsApp" },
+  { id: 4, title: "Action: Assign & Schedule Follow-up", desc: "Routes owner + creates reminder if idle" },
+] as const;
 
 export function ZeroPillars() {
   const reducedMotion = useReducedMotion();
-  const [activeIdx, setActiveIdx] = useState(0);
-  const current = PILLARS[activeIdx] ?? PILLARS[0];
+  const [selectedQueueIdx, setSelectedQueueIdx] = useState(0);
+  const [selectedProfileIdx, setSelectedProfileIdx] = useState(0);
+  const [kanbanCards, setKanbanCards] = useState(KANBAN_CARDS_INIT);
+  const [activeFlowNode, setActiveFlowNode] = useState(1);
+
+  const profile = ORGANIZE_PROFILES[selectedProfileIdx] ?? ORGANIZE_PROFILES[0];
+
+  const moveKanbanCard = (id: string, delta: -1 | 1) => {
+    setKanbanCards((prev) =>
+      prev.map((c) =>
+        c.id === id
+          ? { ...c, stage: Math.max(0, Math.min(KANBAN_STAGES.length - 1, c.stage + delta)) }
+          : c,
+      ),
+    );
+  };
 
   return (
-    <section id="pillars" className="scroll-mt-20 border-b border-[#E2E6ED] bg-[#F5F6F8] py-20 sm:py-28">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-            Platform Architecture · 01 — 04
-          </p>
-          <h2 className="mt-2.5 text-3xl font-bold tracking-[-0.04em] text-[#0E1116] sm:text-5xl">
-            Four modular layers built on one customer timeline.
-          </h2>
-        </div>
+    <div id="pillars" className="divide-y divide-[#E2E6ED] border-b border-[#E2E6ED]">
+      {/* 01 — CONNECT: Light Grey + Yellow Halftone Ribbon Accent */}
+      <section id="connect" className="scroll-mt-20 bg-[#F5F6F8] py-20 sm:py-28">
+        <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-[#FACC15] px-2.5 py-1 font-mono text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308]">
+                01
+              </span>
+              <span className="font-mono text-xs font-bold tracking-wider text-[#0369A1] uppercase">
+                CONNECT
+              </span>
+            </div>
 
-        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-          {/* Left: 01-04 Scrollytelling Cards */}
-          <div className="space-y-4">
-            {PILLARS.map((pillar, idx) => (
-              <PillarObserverBlock
-                key={pillar.id}
-                pillar={pillar}
-                active={activeIdx === idx}
-                onSelect={() => setActiveIdx(idx)}
-              />
-            ))}
+            <h2 className="mt-4 text-[clamp(2rem,3.6vw,3rem)] font-bold tracking-[-0.04em] text-[#0E1116]">
+              Every conversation, together.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[#4B5563] sm:text-lg">
+              Bring customer enquiries into a shared WhatsApp inbox. Assign conversations, collaborate
+              with your team and keep communication organized.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              {["Ananya · Broker", "Karthik · Counsellor", "Priya · Desk"].map((agent, i) => (
+                <button
+                  key={agent}
+                  type="button"
+                  onClick={() => setSelectedQueueIdx(i)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                    selectedQueueIdx === i
+                      ? "bg-[#FACC15] text-[#0E1116] ring-1 ring-[#EAB308]"
+                      : "border border-[#E2E6ED] bg-white text-[#4B5563] hover:border-[#38BDF8]",
+                  )}
+                >
+                  <UserCheck className="size-3.5" aria-hidden="true" />
+                  {agent}
+                </button>
+              ))}
+            </div>
+
+            <Link
+              href="/demo"
+              className="mt-7 inline-flex items-center gap-1.5 text-sm font-bold text-[#0E1116] hover:text-[#0369A1]"
+            >
+              <span>See shared inbox in action</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
           </div>
 
-          {/* Right: Sticky Live Interactive Stage Preview */}
-          <div className="lg:sticky lg:top-24">
-            <div className="overflow-hidden rounded-[20px] border border-[#E2E6ED] bg-white shadow-[0_24px_54px_-20px_rgba(14,17,22,0.1)]">
-              <div className="flex items-center justify-between border-b border-[#E2E6ED] bg-[#EBEEF2]/70 px-5 py-3.5">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-[#FACC15] px-2 py-0.5 font-mono text-xs font-bold text-[#0E1116]">
-                    {current.index}
+          {/* Interactive Yellow-framed Shared Inbox Graphic */}
+          <div className="relative rounded-[22px] border border-[#E2E6ED] bg-white p-5 shadow-[0_22px_50px_-20px_rgba(14,17,22,0.1)] sm:p-6">
+            <div
+              aria-hidden="true"
+              className="mb-4 flex items-center justify-between rounded-xl bg-[#FEF9C3] px-4 py-2.5 text-xs font-semibold text-[#0E1116] ring-1 ring-[#FDE047]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Inbox className="size-4" />
+                Incoming Enquiries Merge Into One Team Queue
+              </span>
+              <span className="font-mono text-[11px]">Live SLA</span>
+            </div>
+
+            <div className="space-y-2.5">
+              {[
+                { from: "Rohan Deshmukh", msg: "Are Saturday morning site visits open?", owner: "Ananya", window: "22h left" },
+                { from: "Meera Krishnan", msg: "Looking for evening batch timings + hostel info.", owner: "Karthik", window: "5h left" },
+                { from: "Suresh Iyer", msg: "Can I reschedule my Thursday appointment?", owner: "Priya", window: "14h left" },
+              ].map((row, idx) => (
+                <motion.div
+                  key={row.from}
+                  animate={
+                    reducedMotion
+                      ? undefined
+                      : { scale: selectedQueueIdx === idx ? 1.015 : 1 }
+                  }
+                  transition={SPRING.snappy}
+                  onClick={() => setSelectedQueueIdx(idx)}
+                  className={cn(
+                    "cursor-pointer rounded-xl border p-3.5 transition-colors",
+                    selectedQueueIdx === idx
+                      ? "border-[#38BDF8] bg-[#E0F2FE]/60"
+                      : "border-[#E2E6ED] bg-[#F5F6F8]",
+                  )}
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-[#0E1116]">{row.from}</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0369A1]">
+                      <Clock className="size-3" aria-hidden="true" />
+                      {row.window}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#4B5563]">{row.msg}</p>
+                  <div className="mt-2 flex items-center justify-between text-[11px]">
+                    <span className="font-mono text-[#64748B]">Owner: {row.owner}</span>
+                    <span className="inline-flex items-center gap-1 text-[#0E1116]">
+                      <Lock className="size-3 text-[#64748B]" aria-hidden="true" />
+                      Team notes private
+                    </span>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 02 — ORGANIZE: Pure White Split Composition with Large Interactive Customer Record */}
+      <section id="organize" className="scroll-mt-20 bg-white py-20 sm:py-28">
+        <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+          {/* Large Interactive Customer Record Card */}
+          <div className="order-2 rounded-[22px] border border-[#E2E6ED] bg-[#F5F6F8] p-5 sm:p-7 lg:order-1">
+            <div className="mb-4 flex flex-wrap gap-2">
+              {ORGANIZE_PROFILES.map((item, idx) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => setSelectedProfileIdx(idx)}
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                    selectedProfileIdx === idx
+                      ? "bg-[#0E1116] text-white"
+                      : "border border-[#E2E6ED] bg-white text-[#4B5563] hover:text-[#0E1116]",
+                  )}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+
+            <motion.div
+              key={profile.name}
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
+              className="rounded-2xl border border-[#E2E6ED] bg-white p-5 shadow-xs"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2E6ED] pb-4">
+                <div>
+                  <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0369A1]">
+                    {profile.vertical}
                   </span>
-                  <span className="text-xs font-bold text-[#0E1116]">{current.title}</span>
+                  <h3 className="mt-1.5 text-lg font-bold text-[#0E1116]">{profile.name}</h3>
+                  <p className="font-mono text-xs text-[#64748B]">{profile.maskedPhone}</p>
                 </div>
-                <div className="flex gap-1">
-                  {PILLARS.map((p, i) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setActiveIdx(i)}
-                      aria-label={`Select pillar ${p.index}: ${p.title}`}
-                      className={cn(
-                        "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors",
-                        i === activeIdx
-                          ? "bg-[#0E1116] text-white"
-                          : "bg-white text-[#4B5563] hover:bg-[#E0F2FE] hover:text-[#0369A1]",
-                      )}
+                <div className="flex flex-wrap gap-1.5">
+                  {profile.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-[#FDE047] bg-[#FEF9C3] px-2.5 py-0.5 text-[11px] font-semibold text-[#0E1116]"
                     >
-                      {p.index}
-                    </button>
+                      {tag}
+                    </span>
                   ))}
                 </div>
               </div>
 
-              <div className="min-h-[380px] p-6">
-                <AnimatePresence mode="wait">
-                  {activeIdx === 0 ? (
-                    <motion.div
-                      key="stage-inbox"
-                      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={SPRING.soft}
-                      className="space-y-4"
-                    >
-                      <div className="flex items-center justify-between rounded-xl border border-[#BAE6FD] bg-[#EFF6FF] px-4 py-2.5 text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#0369A1]">
-                          <Clock className="size-3.5" aria-hidden="true" />
-                          24-Hour Free-Form Window Active
-                        </span>
-                        <span className="font-mono font-bold text-[#0E1116] tabular-nums">
-                          22h 40m left
-                        </span>
-                      </div>
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+                {profile.fields.map((field) => (
+                  <div key={field.k} className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3">
+                    <p className="text-[10px] text-[#64748B]">{field.k}</p>
+                    <p className="mt-1 text-xs font-bold text-[#0E1116]">{field.v}</p>
+                  </div>
+                ))}
+              </div>
 
-                      <div className="space-y-3 rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 text-xs">
-                        <div className="max-w-[82%] rounded-2xl border border-[#E2E6ED] bg-white p-3 text-[#0E1116]">
-                          <p className="font-semibold">Rohan Deshmukh</p>
-                          <p className="mt-1 text-[#4B5563]">
-                            Hi, saw your Whitefield 3BHK listing. Are Saturday morning visits open?
-                          </p>
-                        </div>
-                        <div className="ml-auto max-w-[82%] rounded-2xl border border-[#FDE047] bg-[#FEF9C3] p-3 text-[#0E1116]">
-                          <p className="font-mono text-[10px] font-bold uppercase">
-                            Internal Team Note · Invisible to buyer
-                          </p>
-                          <p className="mt-1">
-                            Assign to Ananya · Client prefers Saturday 11:00 AM east-wing slot.
-                          </p>
-                        </div>
-                        <div className="ml-auto max-w-[82%] rounded-2xl border border-[#BAE6FD] bg-[#E0F2FE] p-3 text-[#0E1116]">
-                          <p className="font-semibold text-[#0369A1]">Ananya · Replied</p>
-                          <p className="mt-1">
-                            Yes Rohan! 11:00 AM is confirmed. Sharing location pin and floor plan.
-                          </p>
-                          <div className="mt-1 flex justify-end text-[#0369A1]">
-                            <CheckCheck className="size-3.5" aria-hidden="true" />
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ) : activeIdx === 1 ? (
-                    <motion.div
-                      key="stage-crm"
-                      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={SPRING.soft}
-                      className="space-y-4"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3.5 text-xs">
-                        <div>
-                          <p className="font-bold text-[#0E1116]">Country-Aware CSV Dedupe</p>
-                          <p className="text-[#4B5563]">Matched +91 numbers · 0 duplicate threads</p>
-                        </div>
-                        <span className="rounded-full bg-[#FEF9C3] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0E1116] ring-1 ring-[#FDE047]">
-                          E.164 Normalized
-                        </span>
-                      </div>
+              <div className="mt-4 space-y-2 border-t border-[#E2E6ED] pt-4 text-xs text-[#4B5563]">
+                {profile.history.map((evt) => (
+                  <p key={evt} className="flex items-center gap-2">
+                    <span className="size-1.5 shrink-0 rounded-full bg-[#38BDF8]" aria-hidden="true" />
+                    <span>{evt}</span>
+                  </p>
+                ))}
+              </div>
+            </motion.div>
+          </div>
 
-                      <div className="grid grid-cols-3 gap-2.5 text-xs">
-                        {[
-                          { stage: "Qualified", deals: "2 deals", total: "₹1,53,000", highlight: false },
-                          { stage: "Site Visit", deals: "1 deal", total: "₹1,45,00,000", highlight: true },
-                          { stage: "Won", deals: "3 deals", total: "₹4,95,000", highlight: false },
-                        ].map((col) => (
-                          <div
-                            key={col.stage}
-                            className={cn(
-                              "rounded-xl border p-3.5",
-                              col.highlight
-                                ? "border-[#FDE047] bg-[#FEF9C3]/65"
-                                : "border-[#E2E6ED] bg-[#F5F6F8]",
-                            )}
-                          >
-                            <p className="font-mono text-[10px] font-semibold text-[#8A94A6] uppercase">
-                              {col.deals}
-                            </p>
-                            <p className="mt-1 font-bold text-[#0E1116]">{col.stage}</p>
-                            <p className="mt-3 font-mono text-xs font-bold text-[#0369A1] tabular-nums">
-                              {col.total}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
-                  ) : activeIdx === 2 ? (
-                    <motion.div
-                      key="stage-flows"
-                      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={SPRING.soft}
-                      className="space-y-4 text-xs"
-                    >
-                      <div className="rounded-xl border border-[#BAE6FD] bg-[#EFF6FF] p-4">
-                        <p className="font-mono text-[10px] font-semibold text-[#0369A1] uppercase">
-                          Visual Branching Flow (Beta)
-                        </p>
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <span className="rounded-lg border border-[#E2E6ED] bg-white px-3 py-1.5 font-semibold text-[#0E1116]">
-                            Keyword: &ldquo;Fee&rdquo;
-                          </span>
-                          <ArrowRight className="size-3.5 text-[#0369A1]" aria-hidden="true" />
-                          <span className="rounded-lg border border-[#FDE047] bg-[#FEF9C3] px-3 py-1.5 font-semibold text-[#0E1116]">
-                            List Menu (Morning / Evening)
-                          </span>
-                          <ArrowRight className="size-3.5 text-[#0369A1]" aria-hidden="true" />
-                          <span className="rounded-lg border border-[#BAE6FD] bg-white px-3 py-1.5 font-semibold text-[#0369A1]">
-                            Assign Counsellor
-                          </span>
-                        </div>
-                      </div>
+          <div className="order-1 lg:order-2">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-[#E0F2FE] px-2.5 py-1 font-mono text-xs font-bold text-[#0369A1] ring-1 ring-[#BAE6FD]">
+                02
+              </span>
+              <span className="font-mono text-xs font-bold tracking-wider text-[#0369A1] uppercase">
+                ORGANIZE
+              </span>
+            </div>
 
-                      <div className="rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-4">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[#0E1116]">Broadcast Telemetry</span>
-                          <span className="font-mono text-[11px] text-[#0369A1] tabular-nums">
-                            94% Delivered · 78% Read
-                          </span>
-                        </div>
-                        <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-[#E2E6ED]">
-                          <div className="h-full w-[78%] bg-[#38BDF8]" />
-                          <div className="h-full w-[16%] bg-[#FACC15]" />
-                        </div>
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="stage-ai"
-                      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={SPRING.soft}
-                      className="space-y-4 text-xs"
-                    >
-                      <div className="flex items-center justify-between rounded-xl border border-[#FDE047] bg-[#FEF9C3] p-3.5 text-[#0E1116]">
-                        <div className="flex items-center gap-2">
-                          <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
-                          <span className="font-semibold">
-                            Direct Meta Billing · 0% Per-Message Markup
-                          </span>
-                        </div>
-                        <span className="font-mono text-[11px] font-bold">AES-256-GCM</span>
-                      </div>
+            <h2 className="mt-4 text-[clamp(2rem,3.6vw,3rem)] font-bold tracking-[-0.04em] text-[#0E1116]">
+              Know every customer.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-[#4B5563] sm:text-lg">
+              Keep customer profiles, tags, conversation history and relevant information together—right
+              next to every active chat.
+            </p>
 
-                      <div className="rounded-2xl border border-[#E2E6ED] bg-[#0E1116] p-4 font-mono text-[11px] leading-relaxed text-[#E0F2FE]">
-                        <p className="text-[#FACC15]">{`// Optional BYO OpenAI / Anthropic Draft`}</p>
-                        <p className="mt-1">provider: &ldquo;customer-owned-key&rdquo;</p>
-                        <p>takeover: &ldquo;Ctrl+Enter or instant click&rdquo;</p>
-                        <p>mcp_bridge: &ldquo;npx -y wacrm-mcp&rdquo;</p>
-                      </div>
-                    </motion.div>
+            <ul className="mt-5 space-y-2 text-sm text-[#4B5563]">
+              <li className="flex items-center gap-2">
+                <Users className="size-4 text-[#0369A1]" aria-hidden="true" />
+                <span>Country-aware phone deduplication &amp; clean CSV imports</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Lock className="size-4 text-[#0369A1]" aria-hidden="true" />
+                <span>Private custom fields &amp; team tags for every business type</span>
+              </li>
+            </ul>
+
+            <Link
+              href="/solutions"
+              className="mt-7 inline-flex items-center gap-1.5 text-sm font-bold text-[#0E1116] hover:text-[#0369A1]"
+            >
+              <span>See how industries use profiles</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 03 — CONVERT: Full-Bleed Ice Blue Section with Animated Kanban Interface */}
+      <section id="convert" className="scroll-mt-20 bg-[#E0F2FE] py-20 sm:py-28">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-2.5">
+                <span className="rounded-lg bg-[#FACC15] px-2.5 py-1 font-mono text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308]">
+                  03
+                </span>
+                <span className="font-mono text-xs font-bold tracking-wider text-[#0369A1] uppercase">
+                  CONVERT
+                </span>
+              </div>
+              <h2 className="mt-4 text-[clamp(2rem,3.8vw,3.25rem)] font-bold tracking-[-0.04em] text-[#0E1116]">
+                Move conversations towards sales.
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-[#0E1116]/80 sm:text-lg">
+                Manage your opportunities through visual sales pipelines and keep your next actions clear.
+              </p>
+            </div>
+
+            <Link
+              href="/demo"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FACC15] px-5 text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308] hover:bg-[#EAB308]"
+            >
+              <Kanban className="size-4" aria-hidden="true" />
+              <span>Test pipeline board</span>
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-4">
+            {KANBAN_STAGES.map((stageName, sIdx) => {
+              const colCards = kanbanCards.filter((c) => c.stage === sIdx);
+              const total = colCards.reduce((sum, c) => sum + c.value, 0);
+              return (
+                <div
+                  key={stageName}
+                  className={cn(
+                    "rounded-2xl border bg-white p-4 shadow-sm",
+                    sIdx === KANBAN_STAGES.length - 1 ? "border-[#EAB308] ring-1 ring-[#FDE047]" : "border-[#BAE6FD]",
                   )}
-                </AnimatePresence>
+                >
+                  <div className="flex items-center justify-between border-b border-[#E2E6ED] pb-2.5 text-xs">
+                    <span className="font-bold text-[#0E1116]">{stageName}</span>
+                    <span className="font-mono font-bold text-[#0369A1] tabular-nums">
+                      ₹{total.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 space-y-2.5">
+                    {colCards.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-[#BAE6FD] bg-[#F5F6F8] p-4 text-center text-[11px] text-[#64748B]">
+                        Ready for next deal
+                      </div>
+                    ) : (
+                      colCards.map((c) => (
+                        <div key={c.id} className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3 text-xs">
+                          <p className="font-bold text-[#0E1116]">{c.title}</p>
+                          <p className="mt-0.5 text-[11px] text-[#4B5563]">{c.name}</p>
+                          <div className="mt-2.5 flex items-center justify-between">
+                            <span className="font-mono font-bold text-[#0E1116] tabular-nums">
+                              ₹{c.value.toLocaleString("en-IN")}
+                            </span>
+                            <div className="flex gap-1">
+                              <button
+                                type="button"
+                                disabled={c.stage === 0}
+                                onClick={() => moveKanbanCard(c.id, -1)}
+                                aria-label={`Move ${c.title} back`}
+                                className="inline-flex size-6 items-center justify-center rounded border border-[#E2E6ED] bg-white disabled:opacity-35"
+                              >
+                                <ArrowLeft className="size-3" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={c.stage === KANBAN_STAGES.length - 1}
+                                onClick={() => moveKanbanCard(c.id, 1)}
+                                aria-label={`Move ${c.title} forward`}
+                                className="inline-flex size-6 items-center justify-center rounded border border-[#EAB308] bg-[#FACC15] text-[#0E1116] disabled:opacity-35"
+                              >
+                                <ArrowRight className="size-3" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 04 — AUTOMATE: Light Grey with Pixelated Transition Illustration + Branching Nodes */}
+      <section id="automate" className="scroll-mt-20 bg-[#F5F6F8] py-20 sm:py-28">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span className="rounded-lg bg-[#0E1116] px-2.5 py-1 font-mono text-xs font-bold text-[#FACC15]">
+                  04
+                </span>
+                <span className="font-mono text-xs font-bold tracking-wider text-[#0369A1] uppercase">
+                  AUTOMATE
+                </span>
+              </div>
+              <h2 className="mt-4 text-[clamp(2rem,3.6vw,3rem)] font-bold tracking-[-0.04em] text-[#0E1116]">
+                Less repetition. More progress.
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-[#4B5563] sm:text-lg">
+                Build visual flows, eligible follow-ups and rule-based automation workflows—without
+                losing human control when a buyer wants a real answer.
+              </p>
+              <PixelTransitionStrip className="mt-6 rounded-xl border border-[#E2E6ED] bg-white px-3 py-2" />
+            </div>
+
+            {/* Interactive Branching Flow Diagram */}
+            <div className="rounded-[22px] border border-[#E2E6ED] bg-white p-6 shadow-xs">
+              <div className="mb-4 flex items-center justify-between border-b border-[#E2E6ED] pb-3 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#0369A1]">
+                  <GitBranch className="size-4" aria-hidden="true" />
+                  Interactive Visual Flow Preview
+                </span>
+                <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0369A1]">
+                  Click any node
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {FLOW_NODES.map((node, i) => {
+                  const active = activeFlowNode === node.id;
+                  return (
+                    <div key={node.id}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveFlowNode(node.id)}
+                        className={cn(
+                          "w-full rounded-2xl border p-4 text-left transition-all",
+                          active
+                            ? "border-[#38BDF8] bg-[#E0F2FE]/60 ring-1 ring-[#38BDF8]"
+                            : "border-[#E2E6ED] bg-[#F5F6F8] hover:border-[#CBD5E1]",
+                        )}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] font-bold text-[#0369A1]">
+                            NODE 0{node.id}
+                          </span>
+                          <span
+                            className={cn(
+                              "size-2.5 rounded-full",
+                              active ? "bg-[#FACC15] ring-2 ring-[#0E1116]" : "bg-[#CBD5E1]",
+                            )}
+                          />
+                        </div>
+                        <p className="mt-1 text-sm font-bold text-[#0E1116]">{node.title}</p>
+                        <p className="mt-0.5 text-xs text-[#4B5563]">{node.desc}</p>
+                      </button>
+
+                      {i < FLOW_NODES.length - 1 ? (
+                        <div className="mx-auto h-3 w-px bg-[#38BDF8]" aria-hidden="true" />
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

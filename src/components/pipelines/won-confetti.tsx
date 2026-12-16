@@ -19,7 +19,7 @@ interface Particle {
   color: string;
 }
 
-const COLORS = ["#128C7E", "#25D3A5", "#16A34A", "#D97706", "#2563EB", "#ECEEF0"];
+const COLORS = ["#FACC15", "#38BDF8", "#0369A1", "#EAB308", "#E0F2FE", "#0E1116"];
 const DURATION_MS = 850;
 const PARTICLE_COUNT = 36;
 

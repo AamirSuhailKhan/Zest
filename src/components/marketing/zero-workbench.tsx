@@ -14,10 +14,12 @@ import {
   Kanban,
   Lock,
   Megaphone,
+  Plus,
   Search,
   Send,
   Sparkles,
-  Terminal,
+  UserCheck,
+  Users,
   X,
 } from "lucide-react";
 
@@ -25,23 +27,29 @@ import { SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
 import { EASING, SPRING, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-type WorkbenchTabId = "inbox" | "pipelines" | "campaigns" | "ai-api";
+type WorkbenchTabId =
+  | "inbox"
+  | "crm"
+  | "pipeline"
+  | "automation"
+  | "campaigns"
+  | "ai";
 
-interface WorkbenchThread {
+interface DemoThread {
   id: string;
-  name: string;
-  phone: string;
-  cityTag: string;
+  contactName: string;
+  maskedPhone: string;
   vertical: string;
+  tag: string;
   assignee: string;
-  unassigned: boolean;
-  hoursRemaining: number;
-  dealInr: number;
+  unread: boolean;
+  windowHoursLeft: number;
   lastMessage: string;
+  customFields: { label: string; value: string }[];
   messages: { sender: "customer" | "agent" | "note"; text: string; time: string }[];
 }
 
-interface WorkbenchDeal {
+interface DemoDeal {
   id: string;
   contact: string;
   title: string;
@@ -50,18 +58,22 @@ interface WorkbenchDeal {
   stageIdx: number;
 }
 
-const INITIAL_THREADS: WorkbenchThread[] = [
+const INITIAL_THREADS: DemoThread[] = [
   {
     id: "rohan",
-    name: "Rohan Deshmukh",
-    phone: "+91 98204 11904",
-    cityTag: "Whitefield · 3BHK",
+    contactName: "Rohan Deshmukh",
+    maskedPhone: "+91 98XXX XX104",
     vertical: "Real Estate",
+    tag: "Whitefield · 3BHK",
     assignee: "Ananya",
-    unassigned: false,
-    hoursRemaining: 22,
-    dealInr: 14500000,
+    unread: true,
+    windowHoursLeft: 22,
     lastMessage: SOLUTIONS_CATALOG[0].sampleEnquiry.message,
+    customFields: [
+      { label: "Preferred Area", value: "Whitefield East" },
+      { label: "Unit Type", value: "3BHK · Sample Flat" },
+      { label: "Budget", value: "₹1.45 Cr" },
+    ],
     messages: [
       {
         sender: "customer",
@@ -77,15 +89,19 @@ const INITIAL_THREADS: WorkbenchThread[] = [
   },
   {
     id: "meera",
-    name: "Meera Krishnan",
-    phone: "+91 98450 84210",
-    cityTag: "Foundation Batch",
+    contactName: "Meera Krishnan",
+    maskedPhone: "+91 98XXX XX842",
     vertical: "Coaching",
+    tag: "Foundation Batch",
     assignee: "Karthik",
-    unassigned: false,
-    hoursRemaining: 5,
-    dealInr: 68000,
+    unread: false,
+    windowHoursLeft: 5,
     lastMessage: SOLUTIONS_CATALOG[1].sampleEnquiry.message,
+    customFields: [
+      { label: "Program", value: "Evening Foundation" },
+      { label: "City", value: "Bengaluru" },
+      { label: "Counsellor", value: "Karthik" },
+    ],
     messages: [
       {
         sender: "customer",
@@ -101,15 +117,19 @@ const INITIAL_THREADS: WorkbenchThread[] = [
   },
   {
     id: "anjali",
-    name: "Anjali Kapoor",
-    phone: "+91 98111 40922",
-    cityTag: "VIP Buyer · Express",
+    contactName: "Anjali Kapoor",
+    maskedPhone: "+91 98XXX XX922",
     vertical: "E-Commerce",
+    tag: "Express Order",
     assignee: "Unassigned",
-    unassigned: true,
-    hoursRemaining: 19,
-    dealInr: 4850,
+    unread: true,
+    windowHoursLeft: 19,
     lastMessage: SOLUTIONS_CATALOG[3].sampleEnquiry.message,
+    customFields: [
+      { label: "Item Size", value: "Size M · Linen Kurta" },
+      { label: "Delivery City", value: "Pune" },
+      { label: "Shipping", value: "Express 48h" },
+    ],
     messages: [
       {
         sender: "customer",
@@ -120,15 +140,19 @@ const INITIAL_THREADS: WorkbenchThread[] = [
   },
   {
     id: "suresh",
-    name: "Suresh Iyer",
-    phone: "+91 99002 51877",
-    cityTag: "Returning Patient",
-    vertical: "Clinics",
+    contactName: "Suresh Iyer",
+    maskedPhone: "+91 99XXX XX877",
+    vertical: "Local Clinic",
+    tag: "Returning Patient",
     assignee: "Priya",
-    unassigned: false,
-    hoursRemaining: 14,
-    dealInr: 2500,
+    unread: false,
+    windowHoursLeft: 14,
     lastMessage: SOLUTIONS_CATALOG[4].sampleEnquiry.message,
+    customFields: [
+      { label: "Clinic", value: "Indiranagar Dental" },
+      { label: "Next Slot", value: "Saturday 10:30 AM" },
+      { label: "Visit Type", value: "6-Month Recall" },
+    ],
     messages: [
       {
         sender: "customer",
@@ -137,7 +161,7 @@ const INITIAL_THREADS: WorkbenchThread[] = [
       },
       {
         sender: "agent",
-        text: "Moved you to Saturday 10:30 AM. See you at Indiranagar clinic!",
+        text: "Confirmed Saturday 10:30 AM at Indiranagar. Looking forward to seeing you!",
         time: "08:50 AM",
       },
     ],
@@ -145,13 +169,13 @@ const INITIAL_THREADS: WorkbenchThread[] = [
 ];
 
 const PIPELINE_STAGES = [
-  "New Enquiry",
+  "New enquiry",
   "Qualified",
-  "Visit / Proposal",
-  "Closed Won",
+  "Visit / proposal",
+  "Closed won",
 ] as const;
 
-const INITIAL_DEALS: WorkbenchDeal[] = [
+const INITIAL_DEALS: DemoDeal[] = [
   {
     id: "d1",
     contact: "Rohan Deshmukh",
@@ -163,7 +187,7 @@ const INITIAL_DEALS: WorkbenchDeal[] = [
   {
     id: "d2",
     contact: "Vikram Malhotra",
-    title: "3-Clinic Meta Ads Retainer",
+    title: "3-Clinic Ads Retainer",
     valueInr: 85000,
     owner: "Rhea",
     stageIdx: 2,
@@ -171,7 +195,7 @@ const INITIAL_DEALS: WorkbenchDeal[] = [
   {
     id: "d3",
     contact: "Meera Krishnan",
-    title: "Foundation Annual Batch",
+    title: "Foundation Batch Seat",
     valueInr: 68000,
     owner: "Karthik",
     stageIdx: 1,
@@ -192,42 +216,39 @@ const WORKBENCH_TABS: ReadonlyArray<{
   label: string;
   icon: typeof Inbox;
 }> = [
-  { id: "inbox", num: "01", label: "Shared Inbox", icon: Inbox },
-  { id: "pipelines", num: "02", label: "CRM & Pipelines", icon: Kanban },
-  { id: "campaigns", num: "03", label: "Campaigns & Flows", icon: Megaphone },
-  { id: "ai-api", num: "04", label: "BYO AI & MCP", icon: Bot },
+  { id: "inbox", num: "01", label: "Inbox", icon: Inbox },
+  { id: "crm", num: "02", label: "CRM", icon: Users },
+  { id: "pipeline", num: "03", label: "Pipeline", icon: Kanban },
+  { id: "automation", num: "04", label: "Automation", icon: GitBranch },
+  { id: "campaigns", num: "05", label: "Campaigns", icon: Megaphone },
+  { id: "ai", num: "06", label: "AI Assist", icon: Bot },
 ];
+
+const AUTOMATION_NODES = [
+  { step: 1, title: "Incoming WhatsApp enquiry", detail: "Customer sends brochure or fee question" },
+  { step: 2, title: "Condition evaluation", detail: "Checks keyword match & active 24h customer window" },
+  { step: 3, title: "Eligible quick response", detail: "Shares interactive menu buttons or brochure" },
+  { step: 4, title: "Lead assignment", detail: "Routes conversation to territory specialist Ananya" },
+  { step: 5, title: "Delayed follow-up", detail: "Schedules gentle reminder if no reply in 24 hours" },
+  { step: 6, title: "Workflow completed", detail: "Updates contact profile & deal stage activity" },
+] as const;
 
 const CAMPAIGN_SEGMENTS = [
   {
     id: "whitefield",
-    label: "Whitefield 3BHK Leads",
-    recipients: 318,
-    templateName: "site_visit_saturday_reminder",
-    category: "UTILITY",
-    variableOne: "Rohan",
-    variableTwo: "Sat 11:00 AM · East Wing Model Flat",
-    buttons: ["Confirm slot", "Reschedule"],
+    label: "Whitefield Leads (318)",
+    template: "site_visit_confirmation",
+    preview:
+      "Hi Rohan, Saturday 11:00 AM is held for your Whitefield 3BHK walkthrough. Tap below to confirm or reschedule.",
+    stats: { sent: 318, delivered: 304, read: 261 },
   },
   {
-    id: "vip",
-    label: "Opted-in VIP Buyers",
-    recipients: 1240,
-    templateName: "express_dispatch_confirmation",
-    category: "UTILITY",
-    variableOne: "Anjali",
-    variableTwo: "Pune Express Dispatch · 48h",
-    buttons: ["Track dispatch", "Talk to support"],
-  },
-  {
-    id: "batch",
-    label: "Evening Batch Enquiries",
-    recipients: 490,
-    templateName: "demo_class_fee_schedule",
-    category: "UTILITY",
-    variableOne: "Meera",
-    variableTwo: "5:30 PM Evening Batch · ₹68,000",
-    buttons: ["Reserve demo seat", "Call counsellor"],
+    id: "batches",
+    label: "Evening Batch Enquiries (490)",
+    template: "batch_orientation_update",
+    preview:
+      "Hi Meera, Evening Foundation Batch orientation opens Monday at 5:30 PM. Reply below to reserve a seat.",
+    stats: { sent: 490, delivered: 472, read: 388 },
   },
 ] as const;
 
@@ -236,64 +257,66 @@ export function ZeroWorkbench() {
   const [activeTab, setActiveTab] = useState<WorkbenchTabId>("inbox");
 
   // 01 Inbox state
-  const [threads, setThreads] = useState<WorkbenchThread[]>(INITIAL_THREADS);
-  const [selectedThreadId, setSelectedThreadId] = useState<string>("rohan");
-  const [inboxQuery, setInboxQuery] = useState("");
-  const [inboxFilter, setInboxFilter] = useState<"all" | "unassigned" | "urgent">("all");
+  const [threads, setThreads] = useState<DemoThread[]>(INITIAL_THREADS);
+  const [selectedId, setSelectedId] = useState<string>("rohan");
+  const [searchQuery, setSearchQuery] = useState("");
   const [composeMode, setComposeMode] = useState<"reply" | "note">("reply");
-  const [draftText, setDraftText] = useState(
-    "Saturday 11:00 AM is reserved for you—sharing tower location pin now.",
+  const [composerText, setComposerText] = useState(
+    "Saturday 11:00 AM is confirmed—sharing location pin now.",
   );
-  const [deliveryState, setDeliveryState] = useState<"idle" | "sending" | "read">("read");
 
-  // 02 Pipeline state
-  const [deals, setDeals] = useState<WorkbenchDeal[]>(INITIAL_DEALS);
-  const [selectedDealId, setSelectedDealId] = useState<string>("d1");
+  // 02 CRM state
+  const [crmTagDraft, setCrmTagDraft] = useState("");
 
-  // 03 Campaigns & Flows state
-  const [segmentIdx, setSegmentIdx] = useState(0);
-  const [flowStep, setFlowStep] = useState<number>(0);
-  const flowTimersRef = useRef<number[]>([]);
+  // 03 Pipeline state
+  const [deals, setDeals] = useState<DemoDeal[]>(INITIAL_DEALS);
 
-  // 04 BYO AI & API state
-  const [aiStatus, setAiStatus] = useState<"idle" | "thinking" | "ready" | "accepted">("ready");
-  const [aiText, setAiText] = useState(
-    "Hi Rohan! Yes, Saturday 11:00 AM is available for our Whitefield 3BHK east-facing unit. Shall I share the brochure and parking pin?",
+  // 04 Automation state
+  const [autoStep, setAutoStep] = useState<number>(4);
+  const autoTimersRef = useRef<number[]>([]);
+
+  // 05 Campaigns state
+  const [campaignIdx, setCampaignIdx] = useState(0);
+
+  // 06 AI Assist state
+  const [aiStatus, setAiStatus] = useState<"ready" | "drafting" | "accepted" | "human">("ready");
+  const [aiDraftText, setAiDraftText] = useState(
+    "Hi Rohan! Yes, Saturday 11:00 AM is available for the east-facing 3BHK sample flat. Shall I share the brochure?",
   );
-  const [apiMode, setApiMode] = useState<"mcp" | "rest">("mcp");
 
   useEffect(() => {
     return () => {
-      flowTimersRef.current.forEach((id) => window.clearTimeout(id));
+      autoTimersRef.current.forEach((id) => window.clearTimeout(id));
     };
   }, []);
 
   const filteredThreads = threads.filter((t) => {
-    if (inboxFilter === "unassigned" && !t.unassigned) return false;
-    if (inboxFilter === "urgent" && t.hoursRemaining > 6) return false;
-    if (!inboxQuery.trim()) return true;
-    const q = inboxQuery.toLowerCase();
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
     return (
-      t.name.toLowerCase().includes(q) ||
-      t.cityTag.toLowerCase().includes(q) ||
+      t.contactName.toLowerCase().includes(q) ||
+      t.tag.toLowerCase().includes(q) ||
       t.vertical.toLowerCase().includes(q)
     );
   });
 
   const activeThread =
-    threads.find((t) => t.id === selectedThreadId) ?? filteredThreads[0] ?? threads[0];
+    threads.find((t) => t.id === selectedId) ?? filteredThreads[0] ?? threads[0];
 
-  const handleSendWorkbenchMessage = () => {
-    const trimmed = draftText.trim();
+  const handleSelectThread = (id: string) => {
+    setSelectedId(id);
+    setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, unread: false } : t)));
+  };
+
+  const handleSendSample = () => {
+    const trimmed = composerText.trim();
     if (!trimmed) return;
-    setDeliveryState("sending");
     setThreads((prev) =>
       prev.map((t) =>
         t.id === activeThread.id
           ? {
               ...t,
-              unassigned: false,
-              assignee: t.assignee === "Unassigned" ? "Ananya" : t.assignee,
+              unread: false,
               lastMessage: trimmed,
               messages: [
                 ...t.messages,
@@ -307,8 +330,47 @@ export function ZeroWorkbench() {
           : t,
       ),
     );
-    setDraftText("");
-    window.setTimeout(() => setDeliveryState("read"), 350);
+    setComposerText("");
+  };
+
+  const handleAssignNext = () => {
+    const owners = ["Ananya", "Karthik", "Priya", "Unassigned"];
+    const next = owners[(owners.indexOf(activeThread.assignee) + 1) % owners.length];
+    setThreads((prev) =>
+      prev.map((t) => (t.id === activeThread.id ? { ...t, assignee: next } : t)),
+    );
+  };
+
+  const handleSimulateArrival = () => {
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === "anjali"
+          ? {
+              ...t,
+              unread: true,
+              lastMessage: "Can you confirm if Saturday delivery to Pune is still available?",
+              messages: [
+                ...t.messages,
+                {
+                  sender: "customer",
+                  text: "Can you confirm if Saturday delivery to Pune is still available?",
+                  time: "Now",
+                },
+              ],
+            }
+          : t,
+      ),
+    );
+    setSelectedId("anjali");
+  };
+
+  const handleAddCrmTag = () => {
+    const tag = crmTagDraft.trim();
+    if (!tag) return;
+    setThreads((prev) =>
+      prev.map((t) => (t.id === activeThread.id ? { ...t, tag } : t)),
+    );
+    setCrmTagDraft("");
   };
 
   const moveDeal = (dealId: string, delta: -1 | 1) => {
@@ -321,240 +383,213 @@ export function ZeroWorkbench() {
     );
   };
 
-  const triggerFlowSimulation = () => {
-    flowTimersRef.current.forEach((id) => window.clearTimeout(id));
-    flowTimersRef.current = [];
-    setFlowStep(1);
-    flowTimersRef.current.push(window.setTimeout(() => setFlowStep(2), 380));
-    flowTimersRef.current.push(window.setTimeout(() => setFlowStep(3), 760));
-    flowTimersRef.current.push(window.setTimeout(() => setFlowStep(4), 1140));
-  };
-
-  const runAiDraft = () => {
-    setAiStatus("thinking");
-    window.setTimeout(() => {
-      setAiText(
-        "Whitefield 3BHK tours are open Saturday 10 AM – 6 PM. GST breakdown + RERA brochure attached below.",
+  const runAutomationSequence = () => {
+    autoTimersRef.current.forEach((id) => window.clearTimeout(id));
+    autoTimersRef.current = [];
+    setAutoStep(1);
+    [2, 3, 4, 5, 6].forEach((step, idx) => {
+      autoTimersRef.current.push(
+        window.setTimeout(() => setAutoStep(step), (idx + 1) * 320),
       );
-      setAiStatus("ready");
-    }, 520);
+    });
   };
 
-  const selectedSegment = CAMPAIGN_SEGMENTS[segmentIdx] ?? CAMPAIGN_SEGMENTS[0];
-  const selectedDeal = deals.find((d) => d.id === selectedDealId) ?? deals[0];
+  const activeCampaign = CAMPAIGN_SEGMENTS[campaignIdx] ?? CAMPAIGN_SEGMENTS[0];
 
   return (
-    <section id="workbench" className="scroll-mt-20 border-b border-[#E2E6ED] bg-[#F5F6F8] py-16 sm:py-20">
+    <section
+      id="workbench"
+      className="relative z-20 -mt-2 scroll-mt-20 border-b border-[#E2E6ED] bg-[#F5F6F8] pb-20 sm:pb-24"
+    >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        {/* Top editorial bar above the interactive frame */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-              Interactive Product Workbench
-            </p>
-            <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.03em] text-[#0E1116] sm:text-3xl">
-              Try every Zest workflow live in this frame.
-            </h2>
+        {/* Zero.inc-style floating pill tab bar bridging Hero and Product Workbench */}
+        <div className="mb-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+          <div
+            role="tablist"
+            aria-label="Interactive product demonstration tabs"
+            className="flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#E2E6ED] bg-white p-1.5 shadow-[0_10px_28px_-14px_rgba(14,17,22,0.12)]"
+          >
+            {WORKBENCH_TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none",
+                    active ? "text-[#0E1116]" : "text-[#4B5563] hover:text-[#0E1116]",
+                  )}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId={reducedMotion ? undefined : "zest-workbench-tab"}
+                      transition={SPRING.snappy}
+                      className="absolute inset-0 rounded-full border border-[#EAB308] bg-[#FACC15]"
+                    />
+                  ) : null}
+                  <span className="relative z-10 font-mono text-[10px] opacity-75 tabular-nums">
+                    {tab.num}
+                  </span>
+                  <Icon className="relative z-10 size-3.5" aria-hidden="true" />
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <Link
-            href="/demo"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E6ED] bg-white px-4 py-2 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#38BDF8] hover:bg-[#EFF6FF] hover:text-[#0369A1]"
-          >
-            <span>Open full-screen sandbox</span>
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
+          <span className="rounded-full border border-[#E2E6ED] bg-white px-3 py-1 font-mono text-[11px] text-[#64748B]">
+            Interactive Preview · Fictional SMB Data
+          </span>
         </div>
 
-        {/* Window Shell */}
-        <div className="overflow-hidden rounded-[20px] border border-[#E2E6ED] bg-white shadow-[0_24px_54px_-22px_rgba(14,17,22,0.12)]">
-          {/* App Chrome Header + Spring 01-04 Pill Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6ED] bg-[#EBEEF2]/65 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="size-2.5 rounded-full bg-[#CBD3DF]" />
-                <span className="size-2.5 rounded-full bg-[#CBD3DF]" />
+        {/* Product Window Container */}
+        <div className="overflow-hidden rounded-[22px] border border-[#E2E6ED] bg-white shadow-[0_28px_60px_-24px_rgba(14,17,22,0.14)]">
+          {/* App Top Utility Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6ED] bg-[#F5F6F8] px-4 py-2.5 sm:px-6">
+            <div className="flex items-center gap-2.5">
+              <span className="flex gap-1.5" aria-hidden="true">
+                <span className="size-2.5 rounded-full bg-[#CBD5E1]" />
+                <span className="size-2.5 rounded-full bg-[#CBD5E1]" />
                 <span className="size-2.5 rounded-full bg-[#38BDF8]" />
               </span>
-              <span className="rounded-md border border-[#E2E6ED] bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#4B5563]">
-                zest.app / workspace
+              <span className="font-mono text-[11px] font-medium text-[#4B5563]">
+                Zest Workspace Preview · No real messages sent
               </span>
             </div>
 
-            {/* Spring-animated 01-04 Tab Switcher */}
-            <div
-              role="tablist"
-              aria-label="Zest live product workbench tabs"
-              className="flex flex-wrap items-center gap-1 rounded-full border border-[#E2E6ED] bg-white p-1"
+            <Link
+              href="/demo"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0369A1] hover:underline"
             >
-              {WORKBENCH_TABS.map((tab) => {
-                const active = activeTab === tab.id;
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={cn(
-                      "relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none",
-                      active ? "text-[#0E1116]" : "text-[#4B5563] hover:text-[#0E1116]",
-                    )}
-                  >
-                    {active ? (
-                      <motion.span
-                        layoutId={reducedMotion ? undefined : "zest-workbench-pill"}
-                        transition={SPRING.snappy}
-                        className="absolute inset-0 rounded-full border border-[#FDE047] bg-[#FEF9C3]"
-                      />
-                    ) : null}
-                    <span className="relative z-10 font-mono text-[11px] text-[#0369A1] tabular-nums">
-                      {tab.num}
-                    </span>
-                    <Icon className="relative z-10 size-3.5" aria-hidden="true" />
-                    <span className="relative z-10 hidden sm:inline">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+              <span>Open dedicated demo page</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
-          {/* Active Workbench Content */}
-          <div className="min-h-[430px] p-4 sm:p-6">
+          <div className="min-h-[450px] p-4 sm:p-6">
             <AnimatePresence mode="wait">
               {activeTab === "inbox" ? (
                 <motion.div
-                  key="tab-inbox"
+                  key="wb-inbox"
                   initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
-                  className="grid gap-5 lg:grid-cols-[0.9fr_1.3fr]"
+                  transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
+                  className="grid gap-4 lg:grid-cols-[0.88fr_1.35fr_0.82fr]"
                 >
-                  {/* Left: Searchable + Filterable Thread Queue */}
-                  <div className="flex flex-col rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-3.5">
+                  {/* Column 1: Conversation List */}
+                  <div className="rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-3">
+                    <div className="flex items-center justify-between gap-2 pb-2">
+                      <span className="text-xs font-bold text-[#0E1116]">Shared Inbox</span>
+                      <button
+                        type="button"
+                        onClick={handleSimulateArrival}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#BAE6FD] bg-[#E0F2FE] px-2.5 py-0.5 text-[10px] font-semibold text-[#0369A1] hover:bg-[#BAE6FD]"
+                      >
+                        <Plus className="size-3" aria-hidden="true" />
+                        Simulate enquiry
+                      </button>
+                    </div>
+
                     <div className="relative">
                       <Search
-                        className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#8A94A6]"
+                        className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#64748B]"
                         aria-hidden="true"
                       />
                       <input
                         type="text"
-                        value={inboxQuery}
-                        onChange={(e) => setInboxQuery(e.target.value)}
-                        placeholder="Filter leads, city tags, or verticals..."
-                        aria-label="Filter workbench conversations"
-                        className="h-9 w-full rounded-xl border border-[#E2E6ED] bg-white pr-8 pl-9 text-xs text-[#0E1116] placeholder:text-[#8A94A6] focus:border-[#38BDF8] focus:outline-none"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search leads or tags..."
+                        aria-label="Search demo inbox"
+                        className="h-8 w-full rounded-lg border border-[#E2E6ED] bg-white pr-7 pl-8 text-xs text-[#0E1116] placeholder:text-[#64748B] focus:border-[#38BDF8] focus:outline-none"
                       />
-                      {inboxQuery ? (
+                      {searchQuery ? (
                         <button
                           type="button"
-                          onClick={() => setInboxQuery("")}
-                          aria-label="Clear filter"
-                          className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#8A94A6] hover:text-[#0E1116]"
+                          onClick={() => setSearchQuery("")}
+                          aria-label="Clear search"
+                          className="absolute top-1/2 right-2 -translate-y-1/2 text-[#64748B]"
                         >
                           <X className="size-3.5" />
                         </button>
                       ) : null}
                     </div>
 
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {[
-                        { id: "all", label: "All chats" },
-                        { id: "unassigned", label: "Unassigned" },
-                        { id: "urgent", label: "Window < 6h" },
-                      ].map((f) => (
-                        <button
-                          key={f.id}
-                          type="button"
-                          onClick={() => setInboxFilter(f.id as typeof inboxFilter)}
-                          className={cn(
-                            "rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
-                            inboxFilter === f.id
-                              ? "border border-[#BAE6FD] bg-[#E0F2FE] text-[#0369A1]"
-                              : "border border-[#E2E6ED] bg-white text-[#4B5563] hover:text-[#0E1116]",
-                          )}
-                        >
-                          {f.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="mt-3 space-y-2">
-                      {filteredThreads.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-[#E2E6ED] bg-white p-4 text-center text-xs text-[#4B5563]">
-                          No enquiries match &ldquo;{inboxQuery}&rdquo;.
-                        </p>
-                      ) : (
-                        filteredThreads.map((t) => {
-                          const selected = t.id === activeThread.id;
-                          return (
-                            <button
-                              key={t.id}
-                              type="button"
-                              onClick={() => setSelectedThreadId(t.id)}
-                              className={cn(
-                                "w-full rounded-xl border p-3 text-left transition-colors",
-                                selected
-                                  ? "border-[#38BDF8] bg-[#EFF6FF]"
-                                  : "border-[#E2E6ED] bg-white hover:bg-[#EBEEF2]/45",
-                              )}
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-[#0E1116]">{t.name}</span>
-                                <span
-                                  className={cn(
-                                    "rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums",
-                                    t.hoursRemaining <= 6
-                                      ? "bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]"
-                                      : "bg-white text-[#4B5563] ring-1 ring-[#E2E6ED]",
-                                  )}
-                                >
-                                  {t.hoursRemaining}h window
-                                </span>
-                              </div>
-                              <p className="mt-1 truncate text-[11px] text-[#4B5563]">{t.lastMessage}</p>
-                              <div className="mt-2 flex items-center justify-between text-[10px]">
-                                <span className="rounded bg-[#E0F2FE] px-1.5 py-0.5 font-medium text-[#0369A1]">
-                                  {t.cityTag}
-                                </span>
-                                <span className="font-mono text-[#8A94A6]">Owner: {t.assignee}</span>
-                              </div>
-                            </button>
-                          );
-                        })
-                      )}
+                    <div className="mt-2.5 space-y-1.5">
+                      {filteredThreads.map((t) => {
+                        const selected = t.id === activeThread.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => handleSelectThread(t.id)}
+                            className={cn(
+                              "w-full rounded-xl border p-2.5 text-left transition-colors",
+                              selected
+                                ? "border-[#38BDF8] bg-[#E0F2FE]/65"
+                                : "border-[#E2E6ED] bg-white hover:bg-[#EBEEF2]/40",
+                            )}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="flex items-center gap-1.5 text-xs font-bold text-[#0E1116]">
+                                {t.unread ? (
+                                  <span className="size-2 rounded-full bg-[#FACC15] ring-1 ring-[#0E1116]/30" />
+                                ) : null}
+                                {t.contactName}
+                              </span>
+                              <span className="font-mono text-[10px] text-[#64748B]">
+                                {t.assignee}
+                              </span>
+                            </div>
+                            <p className="mt-1 truncate text-[11px] text-[#4B5563]">
+                              {t.lastMessage}
+                            </p>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  {/* Right: Active Chat + 24h Window + Reply/Note Composer */}
+                  {/* Column 2: Chat Thread & Composer */}
                   <div className="flex flex-col justify-between rounded-2xl border border-[#E2E6ED] bg-white p-4">
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6ED] pb-3">
                         <div>
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-bold text-[#0E1116]">{activeThread.name}</p>
-                            <span className="rounded-full bg-[#FEF9C3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0E1116] ring-1 ring-[#FDE047]">
-                              {activeThread.vertical}
-                            </span>
-                          </div>
-                          <p className="font-mono text-[11px] text-[#8A94A6]">{activeThread.phone}</p>
+                          <p className="text-sm font-bold text-[#0E1116]">
+                            {activeThread.contactName}
+                          </p>
+                          <p className="font-mono text-[11px] text-[#64748B]">
+                            {activeThread.maskedPhone}
+                          </p>
                         </div>
 
-                        <div className="flex items-center gap-2 rounded-full border border-[#BAE6FD] bg-[#EFF6FF] px-3 py-1 text-[11px] font-semibold text-[#0369A1] tabular-nums">
-                          <Clock className="size-3.5" aria-hidden="true" />
-                          <span>{activeThread.hoursRemaining}h 24h-window open</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleAssignNext}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-1 text-[11px] font-semibold text-[#0E1116] hover:border-[#38BDF8]"
+                          >
+                            <UserCheck className="size-3 text-[#0369A1]" aria-hidden="true" />
+                            Owner: {activeThread.assignee}
+                          </button>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#E0F2FE] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0369A1]">
+                            <Clock className="size-3" aria-hidden="true" />
+                            {activeThread.windowHoursLeft}h open
+                          </span>
                         </div>
                       </div>
 
-                      {/* Messages list */}
-                      <div className="mt-4 space-y-2.5">
-                        {activeThread.messages.map((m, idx) => (
+                      <div className="mt-3 max-h-[225px] space-y-2 overflow-y-auto pr-1">
+                        {activeThread.messages.map((m, i) => (
                           <div
-                            key={`${m.time}-${idx}`}
+                            key={`${m.time}-${i}`}
                             className={cn(
-                              "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed",
+                              "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed",
                               m.sender === "customer"
                                 ? "border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116]"
                                 : m.sender === "note"
@@ -563,21 +598,15 @@ export function ZeroWorkbench() {
                             )}
                           >
                             {m.sender === "note" ? (
-                              <span className="mb-1 flex items-center gap-1 font-mono text-[10px] font-semibold uppercase">
-                                <Lock className="size-3" aria-hidden="true" /> Internal Team Note
+                              <span className="mb-1 flex items-center gap-1 font-mono text-[10px] font-bold uppercase">
+                                <Lock className="size-3" aria-hidden="true" /> Team Note (Private)
                               </span>
                             ) : null}
                             <p>{m.text}</p>
-                            <div className="mt-1 flex items-center justify-end gap-1 font-mono text-[10px] text-[#4B5563]">
+                            <div className="mt-1 flex items-center justify-end gap-1 font-mono text-[10px] text-[#64748B]">
                               <span>{m.time}</span>
                               {m.sender === "agent" ? (
-                                <CheckCheck
-                                  className={cn(
-                                    "size-3.5",
-                                    deliveryState === "read" ? "text-[#0369A1]" : "text-[#8A94A6]",
-                                  )}
-                                  aria-hidden="true"
-                                />
+                                <CheckCheck className="size-3.5 text-[#0369A1]" aria-hidden="true" />
                               ) : null}
                             </div>
                           </div>
@@ -585,26 +614,25 @@ export function ZeroWorkbench() {
                       </div>
                     </div>
 
-                    {/* Interactive Reply / Private Note composer */}
-                    <div className="mt-4 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3">
+                    <div className="mt-3 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-2.5">
                       <div className="mb-2 flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setComposeMode("reply")}
                           className={cn(
-                            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors",
+                            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
                             composeMode === "reply"
                               ? "bg-[#E0F2FE] text-[#0369A1] ring-1 ring-[#38BDF8]"
                               : "bg-white text-[#4B5563]",
                           )}
                         >
-                          WhatsApp Reply
+                          Reply
                         </button>
                         <button
                           type="button"
                           onClick={() => setComposeMode("note")}
                           className={cn(
-                            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors",
+                            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
                             composeMode === "note"
                               ? "bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]"
                               : "bg-white text-[#4B5563]",
@@ -613,135 +641,220 @@ export function ZeroWorkbench() {
                           Internal Note
                         </button>
                       </div>
-                      <div className="flex flex-col gap-2 sm:flex-row">
+                      <div className="flex gap-2">
                         <input
                           type="text"
-                          value={draftText}
-                          onChange={(e) => setDraftText(e.target.value)}
+                          value={composerText}
+                          onChange={(e) => setComposerText(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
-                              handleSendWorkbenchMessage();
+                              handleSendSample();
                             }
                           }}
-                          aria-label="Workbench composer input"
+                          aria-label="Reply or internal note input"
                           placeholder={
                             composeMode === "note"
-                              ? "Leave a team-only internal note..."
-                              : "Type WhatsApp reply inside active 24h window..."
+                              ? "Write a private team note..."
+                              : "Type example reply..."
                           }
-                          className="h-9 flex-1 rounded-xl border border-[#E2E6ED] bg-white px-3 text-xs text-[#0E1116] focus:border-[#38BDF8] focus:outline-none"
+                          className="h-9 flex-1 rounded-lg border border-[#E2E6ED] bg-white px-3 text-xs text-[#0E1116] focus:border-[#38BDF8] focus:outline-none"
                         />
                         <button
                           type="button"
-                          onClick={handleSendWorkbenchMessage}
-                          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FACC15] px-4 text-xs font-semibold text-[#0E1116] ring-1 ring-[#EAB308] transition-colors hover:bg-[#EAB308]"
+                          onClick={handleSendSample}
+                          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#FACC15] px-3.5 text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308] hover:bg-[#EAB308]"
                         >
                           <Send className="size-3.5" aria-hidden="true" />
-                          <span>{composeMode === "note" ? "Save note" : "Send reply"}</span>
+                          <span>{composeMode === "note" ? "Add note" : "Send"}</span>
                         </button>
                       </div>
                     </div>
                   </div>
+
+                  {/* Column 3: Contact Info Panel */}
+                  <div className="rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-3.5 text-xs">
+                    <p className="font-mono text-[10px] font-semibold text-[#64748B] uppercase">
+                      Customer Context
+                    </p>
+                    <p className="mt-2 font-bold text-[#0E1116]">{activeThread.contactName}</p>
+                    <span className="mt-1 inline-block rounded-full bg-[#FEF9C3] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0E1116] ring-1 ring-[#FDE047]">
+                      {activeThread.tag}
+                    </span>
+                    <div className="mt-3 space-y-2 border-t border-[#E2E6ED] pt-3">
+                      {activeThread.customFields.map((cf) => (
+                        <div key={cf.label} className="rounded-lg border border-[#E2E6ED] bg-white p-2">
+                          <p className="text-[10px] text-[#64748B]">{cf.label}</p>
+                          <p className="font-semibold text-[#0E1116]">{cf.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </motion.div>
-              ) : activeTab === "pipelines" ? (
+              ) : activeTab === "crm" ? (
                 <motion.div
-                  key="tab-pipelines"
+                  key="wb-crm"
                   initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
+                  transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
+                  className="grid gap-5 lg:grid-cols-[0.95fr_1.35fr]"
+                >
+                  <div className="space-y-2 rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-3.5">
+                    <p className="font-mono text-[10px] font-semibold text-[#64748B] uppercase">
+                      Customer Directory
+                    </p>
+                    {threads.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => handleSelectThread(t.id)}
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-xl border p-3 text-left text-xs transition-colors",
+                          t.id === activeThread.id
+                            ? "border-[#38BDF8] bg-[#E0F2FE]/70"
+                            : "border-[#E2E6ED] bg-white hover:bg-[#EBEEF2]/40",
+                        )}
+                      >
+                        <div>
+                          <p className="font-bold text-[#0E1116]">{t.contactName}</p>
+                          <p className="font-mono text-[11px] text-[#64748B]">{t.maskedPhone}</p>
+                        </div>
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#0369A1] ring-1 ring-[#BAE6FD]">
+                          {t.tag}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="rounded-2xl border border-[#E2E6ED] bg-white p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6ED] pb-4">
+                      <div>
+                        <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0369A1]">
+                          {activeThread.vertical}
+                        </span>
+                        <h3 className="mt-1.5 text-lg font-bold text-[#0E1116]">
+                          {activeThread.contactName}
+                        </h3>
+                        <p className="font-mono text-xs text-[#64748B]">{activeThread.maskedPhone}</p>
+                      </div>
+                      <div className="text-right text-xs">
+                        <p className="text-[#64748B]">Assigned owner</p>
+                        <p className="font-bold text-[#0E1116]">{activeThread.assignee}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                      {activeThread.customFields.map((f) => (
+                        <div key={f.label} className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3">
+                          <p className="font-mono text-[10px] text-[#64748B] uppercase">{f.label}</p>
+                          <p className="mt-1 text-xs font-bold text-[#0E1116]">{f.value}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E2E6ED] pt-4">
+                      <input
+                        type="text"
+                        value={crmTagDraft}
+                        onChange={(e) => setCrmTagDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleAddCrmTag();
+                          }
+                        }}
+                        placeholder="Update customer tag (e.g. Hot Buyer)..."
+                        aria-label="Update sample customer tag"
+                        className="h-9 flex-1 rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] px-3 text-xs text-[#0E1116] focus:border-[#38BDF8] focus:bg-white focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddCrmTag}
+                        className="h-9 rounded-lg bg-[#FACC15] px-4 text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308] hover:bg-[#EAB308]"
+                      >
+                        Update record
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              ) : activeTab === "pipeline" ? (
+                <motion.div
+                  key="wb-pipeline"
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
                   className="space-y-4"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-[#4B5563]">
-                      Click any deal card or use <span className="font-semibold text-[#0E1116]">Move ← / →</span> to watch live ₹ column totals recalculate.
-                    </p>
-                    <span className="rounded-full bg-[#EFF6FF] px-3 py-1 font-mono text-xs font-semibold text-[#0369A1] tabular-nums">
-                      Pipeline Total: ₹
-                      {deals.reduce((sum, d) => sum + d.valueInr, 0).toLocaleString("en-IN")}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-[#4B5563]">
+                      Use <strong className="text-[#0E1116]">← / →</strong> buttons to move any enquiry across Kanban sales stages.
+                    </span>
+                    <span className="rounded-full bg-[#E0F2FE] px-3 py-1 font-mono font-bold text-[#0369A1] tabular-nums">
+                      Total Tracked: ₹{deals.reduce((s, d) => s + d.valueInr, 0).toLocaleString("en-IN")}
                     </span>
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-4">
                     {PIPELINE_STAGES.map((stageName, sIdx) => {
                       const stageDeals = deals.filter((d) => d.stageIdx === sIdx);
-                      const stageTotal = stageDeals.reduce((sum, d) => sum + d.valueInr, 0);
+                      const sum = stageDeals.reduce((acc, d) => acc + d.valueInr, 0);
                       return (
                         <div
                           key={stageName}
                           className={cn(
                             "rounded-2xl border p-3",
                             sIdx === PIPELINE_STAGES.length - 1
-                              ? "border-[#FDE047] bg-[#FEF9C3]/40"
+                              ? "border-[#FDE047] bg-[#FEF9C3]/55"
                               : "border-[#E2E6ED] bg-[#F5F6F8]",
                           )}
                         >
-                          <div className="flex items-center justify-between gap-2 pb-2.5">
-                            <span className="text-xs font-bold text-[#0E1116]">{stageName}</span>
-                            <span className="font-mono text-[11px] font-semibold text-[#0369A1] tabular-nums">
-                              ₹{stageTotal.toLocaleString("en-IN")}
+                          <div className="flex items-center justify-between pb-2.5 text-xs">
+                            <span className="font-bold text-[#0E1116]">{stageName}</span>
+                            <span className="font-mono text-[11px] font-bold text-[#0369A1] tabular-nums">
+                              ₹{sum.toLocaleString("en-IN")}
                             </span>
                           </div>
                           <div className="space-y-2">
                             {stageDeals.length === 0 ? (
-                              <div className="rounded-xl border border-dashed border-[#E2E6ED] bg-white/60 p-3 text-center text-[11px] text-[#8A94A6]">
-                                Drop or move deal here
+                              <div className="rounded-xl border border-dashed border-[#E2E6ED] bg-white/70 p-3 text-center text-[11px] text-[#64748B]">
+                                Move opportunity here
                               </div>
                             ) : (
-                              stageDeals.map((deal) => {
-                                const isSel = deal.id === selectedDeal.id;
-                                return (
-                                  <div
-                                    key={deal.id}
-                                    onClick={() => setSelectedDealId(deal.id)}
-                                    className={cn(
-                                      "cursor-pointer rounded-xl border bg-white p-3 transition-colors",
-                                      isSel
-                                        ? "border-[#38BDF8] ring-1 ring-[#38BDF8]"
-                                        : "border-[#E2E6ED] hover:border-[#CBD3DF]",
-                                    )}
-                                  >
-                                    <p className="text-xs font-semibold text-[#0E1116]">
-                                      {deal.title}
-                                    </p>
-                                    <p className="mt-0.5 text-[11px] text-[#4B5563]">
-                                      {deal.contact} · {deal.owner}
-                                    </p>
-                                    <div className="mt-2.5 flex items-center justify-between">
-                                      <span className="font-mono text-xs font-bold text-[#0E1116] tabular-nums">
-                                        ₹{deal.valueInr.toLocaleString("en-IN")}
-                                      </span>
-                                      <div className="flex items-center gap-1">
-                                        <button
-                                          type="button"
-                                          disabled={deal.stageIdx === 0}
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            moveDeal(deal.id, -1);
-                                          }}
-                                          aria-label={`Move ${deal.title} back`}
-                                          className="inline-flex size-6 items-center justify-center rounded-md border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116] disabled:opacity-35 hover:bg-[#E0F2FE]"
-                                        >
-                                          <ArrowLeft className="size-3" />
-                                        </button>
-                                        <button
-                                          type="button"
-                                          disabled={deal.stageIdx === PIPELINE_STAGES.length - 1}
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            moveDeal(deal.id, 1);
-                                          }}
-                                          aria-label={`Advance ${deal.title}`}
-                                          className="inline-flex size-6 items-center justify-center rounded-md border border-[#FDE047] bg-[#FEF9C3] text-[#0E1116] disabled:opacity-35 hover:bg-[#FACC15]"
-                                        >
-                                          <ArrowRight className="size-3" />
-                                        </button>
-                                      </div>
+                              stageDeals.map((d) => (
+                                <div key={d.id} className="rounded-xl border border-[#E2E6ED] bg-white p-3">
+                                  <p className="text-xs font-bold text-[#0E1116]">{d.title}</p>
+                                  <p className="mt-0.5 text-[11px] text-[#4B5563]">
+                                    {d.contact} · {d.owner}
+                                  </p>
+                                  <div className="mt-2.5 flex items-center justify-between">
+                                    <span className="font-mono text-xs font-bold text-[#0E1116] tabular-nums">
+                                      ₹{d.valueInr.toLocaleString("en-IN")}
+                                    </span>
+                                    <div className="flex gap-1">
+                                      <button
+                                        type="button"
+                                        disabled={d.stageIdx === 0}
+                                        onClick={() => moveDeal(d.id, -1)}
+                                        aria-label={`Move ${d.title} back`}
+                                        className="inline-flex size-6 items-center justify-center rounded border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116] disabled:opacity-35 hover:bg-[#E0F2FE]"
+                                      >
+                                        <ArrowLeft className="size-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={d.stageIdx === PIPELINE_STAGES.length - 1}
+                                        onClick={() => moveDeal(d.id, 1)}
+                                        aria-label={`Move ${d.title} forward`}
+                                        className="inline-flex size-6 items-center justify-center rounded border border-[#EAB308] bg-[#FACC15] text-[#0E1116] disabled:opacity-35 hover:bg-[#EAB308]"
+                                      >
+                                        <ArrowRight className="size-3" />
+                                      </button>
                                     </div>
                                   </div>
-                                );
-                              })
+                                </div>
+                              ))
                             )}
                           </div>
                         </div>
@@ -749,37 +862,91 @@ export function ZeroWorkbench() {
                     })}
                   </div>
                 </motion.div>
-              ) : activeTab === "campaigns" ? (
+              ) : activeTab === "automation" ? (
                 <motion.div
-                  key="tab-campaigns"
+                  key="wb-automation"
                   initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
+                  transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
+                  className="space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-[#4B5563]">
+                      Watch how Zest qualifies incoming enquiries, routes owners, and schedules follow-ups safely.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={runAutomationSequence}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15] px-4 py-1.5 text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308] hover:bg-[#EAB308]"
+                    >
+                      <span>Simulate automation run</span>
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {AUTOMATION_NODES.map((node) => {
+                      const active = autoStep === node.step;
+                      const done = autoStep > node.step;
+                      return (
+                        <div
+                          key={node.step}
+                          className={cn(
+                            "rounded-2xl border p-4 transition-colors",
+                            active
+                              ? "border-[#EAB308] bg-[#FEF9C3]"
+                              : done
+                                ? "border-[#BAE6FD] bg-[#E0F2FE]/60"
+                                : "border-[#E2E6ED] bg-[#F5F6F8]",
+                          )}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-[11px] font-bold text-[#0369A1]">
+                              STEP 0{node.step}
+                            </span>
+                            <span
+                              className={cn(
+                                "size-2.5 rounded-full",
+                                active
+                                  ? "bg-[#0E1116]"
+                                  : done
+                                    ? "bg-[#38BDF8]"
+                                    : "bg-[#CBD5E1]",
+                              )}
+                            />
+                          </div>
+                          <p className="mt-2 text-sm font-bold text-[#0E1116]">{node.title}</p>
+                          <p className="mt-1 text-xs text-[#4B5563]">{node.detail}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              ) : activeTab === "campaigns" ? (
+                <motion.div
+                  key="wb-campaigns"
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
                   className="grid gap-5 lg:grid-cols-2"
                 >
-                  {/* Meta Template Broadcast Preview */}
-                  <div className="rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#0369A1] uppercase">
-                        Template Broadcast Wizard
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-[#0E1116] tabular-nums">
-                        {selectedSegment.recipients.toLocaleString("en-IN")} opted-in contacts
-                      </span>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
+                  <div className="rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-5">
+                    <span className="font-mono text-[11px] font-bold text-[#0369A1] uppercase">
+                      Approved Template Broadcast (Sample Preview)
+                    </span>
+                    <div className="mt-3 flex flex-wrap gap-2">
                       {CAMPAIGN_SEGMENTS.map((seg, i) => (
                         <button
                           key={seg.id}
                           type="button"
-                          onClick={() => setSegmentIdx(i)}
+                          onClick={() => setCampaignIdx(i)}
                           className={cn(
-                            "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                            i === segmentIdx
-                              ? "border border-[#FDE047] bg-[#FACC15] text-[#0E1116]"
-                              : "border border-[#E2E6ED] bg-white text-[#4B5563] hover:text-[#0E1116]",
+                            "rounded-full px-3.5 py-1.5 text-xs font-semibold",
+                            i === campaignIdx
+                              ? "bg-[#FACC15] text-[#0E1116] ring-1 ring-[#EAB308]"
+                              : "border border-[#E2E6ED] bg-white text-[#4B5563]",
                           )}
                         >
                           {seg.label}
@@ -787,212 +954,115 @@ export function ZeroWorkbench() {
                       ))}
                     </div>
 
-                    <div className="mt-4 rounded-2xl border border-[#E2E6ED] bg-white p-4 shadow-sm">
-                      <div className="flex items-center justify-between font-mono text-[11px] text-[#8A94A6]">
-                        <span>{selectedSegment.templateName}</span>
-                        <span className="rounded bg-[#E0F2FE] px-1.5 py-0.5 font-semibold text-[#0369A1]">
-                          {selectedSegment.category}
-                        </span>
-                      </div>
-                      <p className="mt-3 text-xs leading-relaxed text-[#0E1116]">
-                        Hi{" "}
-                        <span className="rounded bg-[#FEF9C3] px-1.5 py-0.5 font-mono font-semibold text-[#0E1116] ring-1 ring-[#FDE047]">
-                          {selectedSegment.variableOne}
-                        </span>
-                        , your scheduled update for{" "}
-                        <span className="rounded bg-[#E0F2FE] px-1.5 py-0.5 font-mono font-semibold text-[#0369A1] ring-1 ring-[#BAE6FD]">
-                          {selectedSegment.variableTwo}
-                        </span>{" "}
-                        is ready. Reply below to update your slot.
+                    <div className="mt-4 rounded-2xl border border-[#E2E6ED] bg-white p-4">
+                      <p className="font-mono text-[11px] text-[#64748B]">
+                        Template: {activeCampaign.template}
                       </p>
-                      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#E2E6ED] pt-3">
-                        {selectedSegment.buttons.map((b) => (
-                          <span
-                            key={b}
-                            className="rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] py-1.5 text-center text-xs font-semibold text-[#0369A1]"
-                          >
-                            {b}
-                          </span>
-                        ))}
-                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#0E1116]">
+                        {activeCampaign.preview}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Interactive Flow Trace Simulation */}
-                  <div className="flex flex-col justify-between rounded-2xl border border-[#E2E6ED] bg-white p-4">
+                  <div className="flex flex-col justify-between rounded-2xl border border-[#E2E6ED] bg-white p-5">
                     <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0369A1] uppercase">
-                          <GitBranch className="size-3.5" aria-hidden="true" />
-                          Flow Builder Execution (Beta)
-                        </span>
-                        <button
-                          type="button"
-                          onClick={triggerFlowSimulation}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#FACC15] hover:text-[#0E1116]"
-                        >
-                          <span>Run flow trace</span>
-                          <ArrowRight className="size-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-
-                      <div className="mt-4 space-y-2.5">
+                      <p className="font-mono text-[11px] font-bold text-[#0369A1] uppercase">
+                        Example Delivery Report
+                      </p>
+                      <p className="mt-1 text-xs text-[#4B5563]">
+                        Synthetic numbers only — no live messages are transmitted from this preview.
+                      </p>
+                      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
                         {[
-                          { step: 1, title: "01 · Trigger: First Inbound WhatsApp", detail: "Matches Click-to-WA keyword or brochure scan" },
-                          { step: 2, title: "02 · Send Reply Buttons", detail: "Buyer taps 'Schedule Visit' or 'Request Brochure'" },
-                          { step: 3, title: "03 · Auto-Tag & Create Deal", detail: "Applies vertical custom fields + currency stage" },
-                          { step: 4, title: "04 · Route to Territory Rep", detail: "Assigns owner & opens 24h inbox timer" },
-                        ].map((node) => {
-                          const done = flowStep >= node.step;
-                          const active = flowStep === node.step;
-                          return (
-                            <div
-                              key={node.step}
-                              className={cn(
-                                "flex items-center justify-between rounded-xl border p-3 transition-colors",
-                                active
-                                  ? "border-[#FDE047] bg-[#FEF9C3]"
-                                  : done
-                                    ? "border-[#BAE6FD] bg-[#EFF6FF]"
-                                    : "border-[#E2E6ED] bg-[#F5F6F8]",
-                              )}
-                            >
-                              <div>
-                                <p className="font-mono text-xs font-semibold text-[#0E1116]">
-                                  {node.title}
-                                </p>
-                                <p className="text-[11px] text-[#4B5563]">{node.detail}</p>
-                              </div>
-                              <span
-                                className={cn(
-                                  "size-2.5 rounded-full",
-                                  active
-                                    ? "bg-[#0E1116]"
-                                    : done
-                                      ? "bg-[#38BDF8]"
-                                      : "bg-[#CBD3DF]",
-                                )}
-                              />
-                            </div>
-                          );
-                        })}
+                          { label: "Sent", val: activeCampaign.stats.sent },
+                          { label: "Delivered", val: activeCampaign.stats.delivered },
+                          { label: "Read", val: activeCampaign.stats.read },
+                        ].map((stat) => (
+                          <div key={stat.label} className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3">
+                            <p className="text-[11px] text-[#64748B]">{stat.label}</p>
+                            <p className="mt-1 font-mono text-lg font-bold text-[#0E1116] tabular-nums">
+                              {stat.val}
+                            </p>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
                 </motion.div>
               ) : (
                 <motion.div
-                  key="tab-ai-api"
+                  key="wb-ai"
                   initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
+                  transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
                   className="grid gap-5 lg:grid-cols-2"
                 >
-                  {/* Optional BYO AI Assistant */}
-                  <div className="flex flex-col justify-between rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-4">
+                  <div className="flex flex-col justify-between rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-5">
                     <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0369A1] uppercase">
-                          <Sparkles className="size-3.5" aria-hidden="true" />
-                          Optional BYO AI Assistant
-                        </span>
-                        <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#0369A1]">
-                          Zero AI Seat Tax
-                        </span>
-                      </div>
-
-                      <p className="mt-2 text-xs text-[#4B5563]">
-                        Attach your own OpenAI or Anthropic key cleanly in Settings. Suggestions render
-                        as reviewable drafts inside the composer—never auto-sent without permission.
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#0369A1] uppercase">
+                        <Sparkles className="size-3.5" aria-hidden="true" />
+                        Optional AI Reply Drafts
+                      </span>
+                      <p className="mt-2 text-xs leading-relaxed text-[#4B5563]">
+                        Connect your own optional AI provider key in Settings to draft answers from
+                        your company FAQs. Agents review or edit before anything goes to a customer.
                       </p>
-
-                      <div className="mt-4 rounded-2xl border border-dashed border-[#38BDF8] bg-[#EFF6FF] p-4">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-mono font-semibold text-[#0369A1]">
-                            {aiStatus === "thinking"
-                              ? "Reading Knowledge Base..."
-                              : aiStatus === "accepted"
-                                ? "Inserted into Composer"
-                                : "Suggested Reply Draft"}
-                          </span>
-                          <span className="font-mono text-[#4B5563]">Ctrl + Enter</span>
-                        </div>
-                        <p className="mt-2 text-xs leading-relaxed text-[#0E1116]">
-                          {aiStatus === "thinking"
-                            ? "Searching indexed PDFs & Whitefield brochure pricing..."
-                            : aiText}
-                        </p>
-                      </div>
                     </div>
 
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button
                         type="button"
-                        onClick={runAiDraft}
-                        className="rounded-full border border-[#E2E6ED] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0E1116] hover:bg-[#EBEEF2]"
+                        onClick={() => {
+                          setAiStatus("drafting");
+                          window.setTimeout(() => {
+                            setAiDraftText(
+                              "Saturday 11:00 AM is available for your site visit. Brochure & location pin attached below.",
+                            );
+                            setAiStatus("ready");
+                          }, 450);
+                        }}
+                        className="rounded-full border border-[#E2E6ED] bg-white px-4 py-1.5 text-xs font-semibold text-[#0E1116] hover:bg-[#E0F2FE]"
                       >
-                        Regenerate from KB
+                        Draft example reply
                       </button>
                       <button
                         type="button"
-                        onClick={() => setAiStatus("accepted")}
-                        className="rounded-full bg-[#FACC15] px-4 py-1.5 text-xs font-semibold text-[#0E1116] ring-1 ring-[#EAB308] hover:bg-[#EAB308]"
+                        onClick={() => setAiStatus("human")}
+                        className="rounded-full bg-[#FACC15] px-4 py-1.5 text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308]"
                       >
-                        Accept Draft (Ctrl+Enter)
+                        Human takeover
                       </button>
                     </div>
                   </div>
 
-                  {/* REST API v1 & MCP Server Inspector */}
-                  <div className="rounded-2xl border border-[#E2E6ED] bg-[#0E1116] p-4 text-white">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#FACC15]">
-                        <Terminal className="size-3.5" aria-hidden="true" />
-                        Extensible Stack
+                  <div className="rounded-2xl border border-[#BAE6FD] bg-[#E0F2FE]/55 p-5">
+                    <div className="flex items-center justify-between font-mono text-[11px] text-[#0369A1]">
+                      <span className="font-bold">
+                        {aiStatus === "drafting"
+                          ? "Generating local preview..."
+                          : aiStatus === "human"
+                            ? "Agent replying manually"
+                            : aiStatus === "accepted"
+                              ? "Inserted into composer"
+                              : "Suggested Draft Ready"}
                       </span>
-                      <div className="flex gap-1 rounded-full bg-white/10 p-0.5">
-                        {(["mcp", "rest"] as const).map((mode) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            onClick={() => setApiMode(mode)}
-                            className={cn(
-                              "rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition-colors",
-                              apiMode === mode
-                                ? "bg-[#FACC15] text-[#0E1116]"
-                                : "text-white/75 hover:text-white",
-                            )}
-                          >
-                            {mode === "mcp" ? "wacrm-mcp" : "REST /api/v1"}
-                          </button>
-                        ))}
-                      </div>
+                      <span>Synthetic Demo</span>
                     </div>
-
-                    <pre className="mt-3 overflow-x-auto font-mono text-[11px] leading-relaxed text-[#E0F2FE]">
-                      {apiMode === "mcp"
-                        ? `{
-  "mcpServers": {
-    "zest": {
-      "command": "npx",
-      "args": ["-y", "wacrm-mcp"],
-      "scopes": ["conversations:read", "contacts:read"]
-    }
-  }
-}
-// Ask Claude or Cursor:
-// "Show open WhatsApp leads waiting > 15m"`
-                        : `POST /api/v1/messages
-Authorization: Bearer wacrm_live_•••••
-X-Idempotency-Key: msg_2026_12_whitefield
-
-{
-  "contact_id": "rohan_deshmukh",
-  "type": "template",
-  "template_name": "site_visit_saturday_reminder"
-}`}
-                    </pre>
+                    <p className="mt-3 rounded-xl border border-[#E2E6ED] bg-white p-4 text-xs leading-relaxed text-[#0E1116]">
+                      {aiStatus === "human"
+                        ? "AI assistance paused. Team member has direct control of the reply composer."
+                        : aiDraftText}
+                    </p>
+                    {aiStatus !== "human" ? (
+                      <button
+                        type="button"
+                        onClick={() => setAiStatus("accepted")}
+                        className="mt-3 rounded-full bg-[#0E1116] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1E2430]"
+                      >
+                        Accept draft into composer
+                      </button>
+                    ) : null}
                   </div>
                 </motion.div>
               )}

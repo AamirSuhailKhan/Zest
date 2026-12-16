@@ -18,9 +18,8 @@
   --color-info: var(--info);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-  --font-display: var(--font-sans);
-  --font-heading: var(--font-sans);
+  --font-display: var(--font-marketing-sans);
+  --font-heading: var(--font-marketing-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -54,162 +53,190 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-2: var(--primary-soft-2);
+  --color-cta-bg: var(--cta-bg);
+  --color-cta-fg: var(--cta-fg);
+  --color-cta-hover: var(--cta-hover);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
   --color-status-good: var(--status-good);
   --color-status-warning: var(--status-warning);
   --color-status-serious: var(--status-serious);
   --color-status-critical: var(--status-critical);
   --shadow-soft-1: var(--shadow-1);
   --shadow-soft-2: var(--shadow-2);
-  --radius-sm: 0.375rem;   /* 6px: inputs, buttons */
-  --radius-md: 0.5rem;     /* 8px */
-  --radius-lg: 0.625rem;   /* 10px: cards */
-  --radius-xl: 0.875rem;   /* 14px: modals */
-  --radius-2xl: 1.125rem;  /* 18px */
-  --radius-3xl: 1.375rem;  /* 22px */
-  --radius-4xl: 999px;     /* pills & avatars */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.375rem;
+  --radius-4xl: 999px;
 }
 
 /* ============================================================
- * THEMING — Zest Editorial Emerald Identity (Cyera-Inspired)
+ * THEMING — Unified Zest Design System
  *
- *   Midnight Emerald #071F19 | Deep Emerald #105641 | Jade #45A982
- *   Mint Highlight #BDF9B5   | Warm Ivory #F6F5EF   | Soft Border #D8E1D8
- *   Dark Ink #14221B         | Secondary Ink #64736A
+ *   Signal Yellow #FACC15 (Dark Ink #0E1116)
+ *   Light Grey    #F5F6F8 | White #FFFFFF | Border #E2E6ED
+ *   Ice Blue      #E0F2FE | Sky Blue #38BDF8 | Slate Blue #0369A1
  *
- *   1. MODE   (light / dark) → neutral/emerald surfaces.
- *   2. ACCENT (zest / …)     → primary actions & semantic contrast.
+ *   --primary holds accessible interaction & nav blue (#0369A1 / #38BDF8),
+ *   while --cta-bg / --cta-fg holds Signal Yellow primary actions (#FACC15 / #0E1116)
+ *   so every link, badge, nav state, and primary CTA clears WCAG contrast.
  * ============================================================ */
-
-/* ---- MODE: light-first Warm Ivory surfaces ---- */
 
 :root,
 html[data-mode="light"] {
-  --background: #F6F5EF;
+  --background: #F5F6F8;
   --surface: #FFFFFF;
-  --surface-muted: #ECECE3;
-  --border: #D8E1D8;
-  --input: #D8E1D8;
-  --text-primary: #14221B;
-  --text-secondary: #64736A;
-  --text-tertiary: #75857C;
-  --success: #105641;
+  --surface-muted: #EBEEF2;
+  --border: #E2E6ED;
+  --input: #E2E6ED;
+  --text-primary: #0E1116;
+  --text-secondary: #4B5563;
+  --text-tertiary: #64748B;
+  --success: #15803D;
   --warning: #B45309;
   --danger: #DC2626;
-  --info: #1D4ED8;
+  --info: #0369A1;
 
-  --foreground: #14221B;
+  --foreground: #0E1116;
   --card: #FFFFFF;
-  --card-2: #ECECE3;
-  --card-foreground: #14221B;
+  --card-2: #EBEEF2;
+  --card-foreground: #0E1116;
   --popover: #FFFFFF;
-  --popover-foreground: #14221B;
-  --secondary: #ECECE3;
-  --secondary-foreground: #14221B;
-  --muted: #ECECE3;
-  --muted-foreground: #64736A;
-  --accent: #ECECE3;
-  --accent-foreground: #14221B;
+  --popover-foreground: #0E1116;
+  --secondary: #EBEEF2;
+  --secondary-foreground: #0E1116;
+  --muted: #EBEEF2;
+  --muted-foreground: #4B5563;
+  --accent: #E0F2FE;
+  --accent-foreground: #0369A1;
   --destructive: #DC2626;
 
-  --chart-2: #45A982;
-  --chart-3: #64736A;
-  --chart-4: #C7D4CA;
-  --chart-5: #D8E1D8;
-  --radius: 0.625rem;
-  --sidebar: #F6F5EF;
-  --sidebar-foreground: #14221B;
-  --sidebar-accent: #E5F2EB;
-  --sidebar-accent-foreground: #105641;
-  --sidebar-border: #D8E1D8;
+  --signal: #FACC15;
+  --signal-soft: #FEF9C3;
 
-  --status-good: #105641;
+  --chart-1: #0369A1;
+  --chart-2: #FACC15;
+  --chart-3: #38BDF8;
+  --chart-4: #94A3B8;
+  --chart-5: #E2E6ED;
+  --radius: 0.625rem;
+
+  --sidebar: #F5F6F8;
+  --sidebar-foreground: #0E1116;
+  --sidebar-accent: #E0F2FE;
+  --sidebar-accent-foreground: #0369A1;
+  --sidebar-border: #E2E6ED;
+
+  --status-good: #15803D;
   --status-warning: #B45309;
   --status-serious: #C2410C;
   --status-critical: #DC2626;
 
-  --shadow-1: 0 1px 2px rgba(7, 31, 25, 0.05), 0 1px 1px rgba(7, 31, 25, 0.03);
-  --shadow-2: 0 14px 34px -10px rgba(7, 31, 25, 0.12), 0 4px 10px -2px rgba(7, 31, 25, 0.05);
+  --shadow-1: 0 1px 2px rgba(14, 17, 22, 0.04), 0 1px 1px rgba(14, 17, 22, 0.02);
+  --shadow-2: 0 18px 40px -14px rgba(14, 17, 22, 0.1), 0 4px 12px -2px rgba(14, 17, 22, 0.04);
 }
 
 html[data-mode="dark"] {
-  --background: #071F19;
-  --surface: #0C2A22;
-  --surface-muted: #11362C;
-  --border: #1D483B;
-  --input: #1D483B;
-  --text-primary: #F6F5EF;
-  --text-secondary: #A8BDB2;
-  --text-tertiary: #7C968A;
-  --success: #45A982;
+  --background: #0B0E14;
+  --surface: #131822;
+  --surface-muted: #1B2230;
+  --border: #252F3F;
+  --input: #252F3F;
+  --text-primary: #F5F6F8;
+  --text-secondary: #9CA3AF;
+  --text-tertiary: #64748B;
+  --success: #22C55E;
   --warning: #F59E0B;
   --danger: #EF4444;
-  --info: #60A5FA;
+  --info: #38BDF8;
 
-  --foreground: #F6F5EF;
-  --card: #0C2A22;
-  --card-2: #11362C;
-  --card-foreground: #F6F5EF;
-  --popover: #0C2A22;
-  --popover-foreground: #F6F5EF;
-  --secondary: #11362C;
-  --secondary-foreground: #F6F5EF;
-  --muted: #11362C;
-  --muted-foreground: #A8BDB2;
-  --accent: #11362C;
-  --accent-foreground: #F6F5EF;
+  --foreground: #F5F6F8;
+  --card: #131822;
+  --card-2: #1B2230;
+  --card-foreground: #F5F6F8;
+  --popover: #131822;
+  --popover-foreground: #F5F6F8;
+  --secondary: #1B2230;
+  --secondary-foreground: #F5F6F8;
+  --muted: #1B2230;
+  --muted-foreground: #9CA3AF;
+  --accent: #0F2537;
+  --accent-foreground: #38BDF8;
   --destructive: #EF4444;
 
-  --chart-2: #BDF9B5;
-  --chart-3: #A8BDB2;
-  --chart-4: #245748;
-  --chart-5: #1D483B;
-  --radius: 0.625rem;
-  --sidebar: #051813;
-  --sidebar-foreground: #F6F5EF;
-  --sidebar-accent: #10392E;
-  --sidebar-accent-foreground: #BDF9B5;
-  --sidebar-border: #16372D;
+  --signal: #FACC15;
+  --signal-soft: rgba(250, 204, 21, 0.14);
 
-  --status-good: #45A982;
+  --chart-1: #38BDF8;
+  --chart-2: #FACC15;
+  --chart-3: #BAE6FD;
+  --chart-4: #475569;
+  --chart-5: #252F3F;
+  --radius: 0.625rem;
+
+  --sidebar: #090C11;
+  --sidebar-foreground: #F5F6F8;
+  --sidebar-accent: #0F2537;
+  --sidebar-accent-foreground: #38BDF8;
+  --sidebar-border: #1E2736;
+
+  --status-good: #22C55E;
   --status-warning: #F59E0B;
   --status-serious: #FB923C;
   --status-critical: #EF4444;
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(0, 0, 0, 0.25);
-  --shadow-2: 0 16px 36px -10px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 1px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
 }
 
-/* ---- ACCENT: primary color (default: zest = Deep Emerald / Mint) ---- */
+/* ---- ACCENT: Default Zest Signal (Yellow CTA + Ice/Sky Blue UI) ---- */
 
 :root,
 html[data-theme="zest"] {
-  --primary: #105641;
+  --primary: #0369A1;
   --primary-foreground: #FFFFFF;
-  --primary-hover: #0B4131;
-  --primary-soft: #E5F2EB;
-  --primary-soft-2: #CEE7DA;
-  --ring: #105641;
-  --chart-1: #105641;
-  --chart-2: #45A982;
-  --sidebar-primary: #105641;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-ring: #105641;
+  --primary-hover: #075985;
+  --primary-soft: #E0F2FE;
+  --primary-soft-2: #BAE6FD;
+  --cta-bg: #FACC15;
+  --cta-fg: #0E1116;
+  --cta-hover: #EAB308;
+  --badge-bg: #FEF9C3;
+  --badge-fg: #0E1116;
+  --badge-border: #FDE047;
+  --ring: #38BDF8;
+  --chart-1: #0369A1;
+  --chart-2: #FACC15;
+  --sidebar-primary: #FACC15;
+  --sidebar-primary-foreground: #0E1116;
+  --sidebar-ring: #38BDF8;
 }
 
 html[data-mode="dark"]:not([data-theme]),
 html[data-mode="dark"][data-theme="zest"] {
-  --primary: #BDF9B5;
-  --primary-foreground: #071F19;
-  --primary-hover: #A4F39B;
-  --primary-soft: #10392E;
-  --primary-soft-2: #184D3E;
-  --ring: #BDF9B5;
-  --chart-1: #BDF9B5;
-  --chart-2: #45A982;
-  --sidebar-primary: #105641;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-ring: #105641;
+  --primary: #38BDF8;
+  --primary-foreground: #0E1116;
+  --primary-hover: #7DD3FC;
+  --primary-soft: #0F2537;
+  --primary-soft-2: #16334D;
+  --cta-bg: #FACC15;
+  --cta-fg: #0E1116;
+  --cta-hover: #FDE047;
+  --badge-bg: rgba(250, 204, 21, 0.16);
+  --badge-fg: #FDE047;
+  --badge-border: rgba(250, 204, 21, 0.35);
+  --ring: #38BDF8;
+  --chart-1: #38BDF8;
+  --chart-2: #FACC15;
+  --sidebar-primary: #FACC15;
+  --sidebar-primary-foreground: #0E1116;
+  --sidebar-ring: #38BDF8;
 }
+
+/* ---- Alternate user-selectable themes preserved intact ---- */
 
 html[data-theme="emerald"] {
   --primary: #128C7E;
@@ -217,6 +244,12 @@ html[data-theme="emerald"] {
   --primary-hover: #0E7367;
   --primary-soft: #E6F4F1;
   --primary-soft-2: #CCE9E3;
+  --cta-bg: var(--primary);
+  --cta-fg: var(--primary-foreground);
+  --cta-hover: var(--primary-hover);
+  --badge-bg: var(--primary-soft);
+  --badge-fg: var(--primary);
+  --badge-border: color-mix(in srgb, var(--primary) 22%, transparent);
   --ring: #128C7E;
   --chart-1: #128C7E;
   --chart-2: #16A34A;
@@ -231,6 +264,12 @@ html[data-mode="dark"][data-theme="emerald"] {
   --primary-hover: #1FB88F;
   --primary-soft: #0F2A25;
   --primary-soft-2: #163B34;
+  --cta-bg: var(--primary);
+  --cta-fg: var(--primary-foreground);
+  --cta-hover: var(--primary-hover);
+  --badge-bg: var(--primary-soft);
+  --badge-fg: var(--primary);
+  --badge-border: color-mix(in srgb, var(--primary) 30%, transparent);
   --ring: #25D3A5;
   --chart-1: #25D3A5;
   --chart-2: #22C55E;
@@ -245,6 +284,12 @@ html[data-theme="violet"] {
   --primary-hover: oklch(0.6 0.22 293);
   --primary-soft: oklch(0.526 0.247 293 / 0.12);
   --primary-soft-2: oklch(0.526 0.247 293 / 0.2);
+  --cta-bg: var(--primary);
+  --cta-fg: var(--primary-foreground);
+  --cta-hover: var(--primary-hover);
+  --badge-bg: var(--primary-soft);
+  --badge-fg: var(--primary);
+  --badge-border: oklch(0.526 0.247 293 / 0.25);
   --ring: oklch(0.526 0.247 293);
   --chart-1: oklch(0.526 0.247 293);
   --sidebar-primary: oklch(0.526 0.247 293);
@@ -258,6 +303,12 @@ html[data-theme="cobalt"] {
   --primary-hover: oklch(0.66 0.18 254);
   --primary-soft: oklch(0.585 0.2 254 / 0.12);
   --primary-soft-2: oklch(0.585 0.2 254 / 0.22);
+  --cta-bg: var(--primary);
+  --cta-fg: var(--primary-foreground);
+  --cta-hover: var(--primary-hover);
+  --badge-bg: var(--primary-soft);
+  --badge-fg: var(--primary);
+  --badge-border: oklch(0.585 0.2 254 / 0.25);
   --ring: oklch(0.585 0.2 254);
   --chart-1: oklch(0.585 0.2 254);
   --chart-2: oklch(0.7 0.15 220);
@@ -272,6 +323,12 @@ html[data-theme="amber"] {
   --primary-hover: oklch(0.8 0.15 65);
   --primary-soft: oklch(0.745 0.16 65 / 0.12);
   --primary-soft-2: oklch(0.745 0.16 65 / 0.22);
+  --cta-bg: var(--primary);
+  --cta-fg: var(--primary-foreground);
+  --cta-hover: var(--primary-hover);
+  --badge-bg: var(--primary-soft);
+  --badge-fg: var(--primary);
+  --badge-border: oklch(0.745 0.16 65 / 0.25);
   --ring: oklch(0.745 0.16 65);
   --chart-1: oklch(0.745 0.16 65);
   --chart-2: oklch(0.7 0.15 35);
@@ -286,6 +343,12 @@ html[data-theme="rose"] {
   --primary-hover: oklch(0.71 0.2 16);
   --primary-soft: oklch(0.645 0.22 16 / 0.12);
   --primary-soft-2: oklch(0.645 0.22 16 / 0.22);
+  --cta-bg: var(--primary);
+  --cta-fg: var(--primary-foreground);
+  --cta-hover: var(--primary-hover);
+  --badge-bg: var(--primary-soft);
+  --badge-fg: var(--primary);
+  --badge-border: oklch(0.645 0.22 16 / 0.25);
   --ring: oklch(0.645 0.22 16);
   --chart-1: oklch(0.645 0.22 16);
   --chart-2: oklch(0.7 0.18 340);
@@ -335,16 +398,13 @@ html[data-theme="rose"] {
     line-height: 1.5;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-  .font-serif {
-    font-family: var(--font-serif), Georgia, serif;
-  }
   h1, h2 {
     font-family: var(--font-heading);
-    letter-spacing: -0.028em;
-    line-height: 1.08;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
   }
   h3, h4, h5, h6 {
-    letter-spacing: -0.018em;
+    letter-spacing: -0.02em;
     line-height: 1.2;
   }
   .font-display {
@@ -356,9 +416,9 @@ html[data-theme="rose"] {
 }
 
 /* ============================================================
- * SCOPED PUBLIC MARKETING & AUTH DESIGN SYSTEM
- * Zero.inc Swiss-Grid Architecture x Yellow / Light Grey / Light Blue
- * Keeps the logged-in CRM workspace tokens & dark mode untouched.
+ * SCOPED LIGHT-FIRST MARKETING & AUTH SURFACE OVERRIDES
+ * Guarantees crisp Zero-inspired daylight presentation even if
+ * the user enabled dark mode inside the logged-in CRM workspace.
  * ============================================================ */
 .zest-marketing,
 html[data-mode="dark"] .zest-marketing {
@@ -378,37 +438,27 @@ html[data-mode="dark"] .zest-marketing {
   --popover-foreground: #0E1116;
   --border: #E2E6ED;
   --input: #E2E6ED;
-
   --text-primary: #0E1116;
   --text-secondary: #4B5563;
-  --text-tertiary: #8A94A6;
-
-  --primary: #0E1116;
+  --text-tertiary: #64748B;
+  --primary: #0369A1;
   --primary-foreground: #FFFFFF;
-  --primary-hover: #1E2430;
+  --primary-hover: #075985;
   --primary-soft: #E0F2FE;
   --primary-soft-2: #BAE6FD;
-
+  --cta-bg: #FACC15;
+  --cta-fg: #0E1116;
+  --cta-hover: #EAB308;
+  --badge-bg: #FEF9C3;
+  --badge-fg: #0E1116;
+  --badge-border: #FDE047;
   --secondary: #EBEEF2;
   --secondary-foreground: #0E1116;
   --muted: #EBEEF2;
   --muted-foreground: #4B5563;
-  --accent: #EFF6FF;
+  --accent: #E0F2FE;
   --accent-foreground: #0369A1;
   --ring: #38BDF8;
-  --destructive: #DC2626;
-
-  --success: #0369A1;
-  --warning: #B45309;
-  --danger: #DC2626;
-  --info: #1D4ED8;
-  --status-good: #0369A1;
-  --status-warning: #B45309;
-  --status-serious: #C2410C;
-  --status-critical: #DC2626;
-
-  --shadow-1: 0 1px 2px rgba(14, 17, 22, 0.04), 0 1px 1px rgba(14, 17, 22, 0.02);
-  --shadow-2: 0 20px 44px -16px rgba(14, 17, 22, 0.1), 0 4px 12px -2px rgba(14, 17, 22, 0.04);
 
   font-family: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
   background-color: #F5F6F8;
@@ -420,7 +470,7 @@ html[data-mode="dark"] .zest-marketing {
 .zest-marketing .font-display {
   font-family: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
   letter-spacing: -0.04em;
-  line-height: 1.06;
+  line-height: 1.04;
 }
 
 @keyframes zest-marquee-scroll {

@@ -63,7 +63,7 @@ const INITIAL_THREADS: SandboxThread[] = [
   {
     id: "rohan",
     contactName: "Rohan Deshmukh",
-    phone: "+91 98204 ••119",
+    phone: "+91 98XXX XX119",
     businessType: "Real Estate Lead",
     assignee: "Ananya",
     tags: ["Whitefield", "3BHK"],
@@ -86,7 +86,7 @@ const INITIAL_THREADS: SandboxThread[] = [
   {
     id: "meera",
     contactName: "Meera Krishnan",
-    phone: "+91 98450 ••842",
+    phone: "+91 98XXX XX842",
     businessType: "Coaching Parent",
     assignee: "Vikram",
     tags: ["NEET 2027", "Evening Batch"],
@@ -103,7 +103,7 @@ const INITIAL_THREADS: SandboxThread[] = [
   {
     id: "kiran",
     contactName: "Kiran Furniture Mart",
-    phone: "+91 99102 ••774",
+    phone: "+91 99XXX XX774",
     businessType: "B2B Retail Order",
     assignee: "Priya",
     tags: ["Hyderabad", "Bulk Quote"],

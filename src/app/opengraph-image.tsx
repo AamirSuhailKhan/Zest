@@ -35,16 +35,11 @@ export default function OpenGraphImage() {
                 justifyContent: "center",
               }}
             >
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M5 7H17.5L6.5 17H19"
-                  stroke="#0E1116"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="17.5" cy="7" r="2.1" fill="#0369A1" />
-                <circle cx="6.5" cy="17" r="2.1" fill="#0E1116" />
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <rect x="3.5" y="4.5" width="9" height="6.5" rx="1.75" stroke="#0E1116" strokeWidth="1.9" />
+                <rect x="11.5" y="13" width="9" height="6.5" rx="1.75" stroke="#0E1116" strokeWidth="1.9" />
+                <path d="M12.5 7.75H16.5L7.5 16.25H11.5" stroke="#0E1116" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="17.25" cy="7.75" r="2.2" fill="#0369A1" />
               </svg>
             </div>
             <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.04em" }}>
@@ -56,7 +51,6 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 10,
               background: "#E0F2FE",
               border: "1px solid #BAE6FD",
               borderRadius: 9999,
@@ -66,7 +60,7 @@ export default function OpenGraphImage() {
               color: "#0369A1",
             }}
           >
-            <span>0% Meta Markup · Cloud API Direct</span>
+            <span>WhatsApp CRM · Shared Inbox &amp; Pipelines</span>
           </div>
         </div>
 
@@ -75,19 +69,19 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               flexDirection: "column",
-              fontSize: 66,
+              fontSize: 68,
               fontWeight: 700,
-              lineHeight: 1.05,
+              lineHeight: 1.04,
               letterSpacing: "-0.04em",
               color: "#0E1116",
             }}
           >
-            <span>Every WhatsApp chat,</span>
-            <span>turned into closed revenue.</span>
+            <span>From first hello</span>
+            <span>to closed deal.</span>
           </div>
-          <div style={{ fontSize: 25, lineHeight: 1.45, color: "#4B5563" }}>
-            Shared team inbox, visual ₹ pipelines, Meta-approved campaigns, and interactive Flows
-            built cleanly on your own Cloud API connection.
+          <div style={{ fontSize: 26, lineHeight: 1.4, color: "#4B5563" }}>
+            Manage WhatsApp conversations, organize your customers, track sales, and automate
+            follow-ups — all from one workspace.
           </div>
         </div>
 
@@ -102,7 +96,7 @@ export default function OpenGraphImage() {
             color: "#4B5563",
           }}
         >
-          <span>01 Inbox · 02 Pipelines · 03 Broadcasts &amp; Flows · 04 BYO AI &amp; MCP</span>
+          <span>01 Connect · 02 Organize · 03 Convert · 04 Automate</span>
           <span
             style={{
               background: "#FEF9C3",
@@ -113,7 +107,7 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            Plans from ₹299/mo
+            Provisional tiers from ₹299/mo
           </span>
         </div>
       </div>

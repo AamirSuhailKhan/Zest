@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { MarketingShell } from "@/components/marketing/marketing-shell";
-import { ZeroBento } from "@/components/marketing/zero-bento";
 import { ZeroClosingCta } from "@/components/marketing/zero-closing-cta";
+import { ZeroFeatureBands } from "@/components/marketing/zero-feature-bands";
 import { ZeroHero } from "@/components/marketing/zero-hero";
 import { ZeroManifesto } from "@/components/marketing/zero-manifesto";
 import { ZeroPillars } from "@/components/marketing/zero-pillars";
@@ -14,10 +14,10 @@ import { resolveSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${BRAND.name} — Every WhatsApp chat, turned into closed revenue.`,
+    absolute: `${BRAND.name} — From first hello to closed deal.`,
   },
   description:
-    "Bring WhatsApp conversations, customer profiles, Kanban sales pipelines, approved campaigns, and automated Flows into one light, Swiss-grid workspace.",
+    "Manage WhatsApp conversations, organize your customers, track sales and automate follow-ups — all from one workspace.",
   alternates: {
     canonical: "/",
   },
@@ -33,15 +33,15 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: BRAND.name,
-    title: `${BRAND.name} — Every WhatsApp chat, turned into closed revenue.`,
+    title: `${BRAND.name} — From first hello to closed deal.`,
     description:
-      "Shared team inbox, visual ₹ sales pipelines, campaigns, and Flows built directly on the WhatsApp Cloud API with 0% markup.",
+      "Shared team inbox, customer profiles, visual sales pipelines, and eligible follow-up automation on the official WhatsApp Cloud API.",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND.name} — Every WhatsApp chat, turned into closed revenue.`,
+    title: `${BRAND.name} — From first hello to closed deal.`,
     description:
-      "Shared team inbox, sales pipelines, campaigns, and automations built cleanly on the Cloud API.",
+      "Shared team inbox, sales pipelines, campaigns, and automations built on the official Cloud API.",
   },
 };
 
@@ -56,7 +56,7 @@ export default function HomePage() {
     operatingSystem: "Web",
     url: siteUrl,
     description:
-      "WhatsApp CRM, shared inbox, customer profiles, Kanban pipelines, campaigns, and workflow automations.",
+      "WhatsApp CRM, shared inbox, customer profiles, visual sales pipelines, campaigns, and workflow automations.",
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
@@ -75,8 +75,8 @@ export default function HomePage() {
       <ZeroTrustMarquee />
       <ZeroManifesto />
       <ZeroPillars />
+      <ZeroFeatureBands />
       <ZeroStoriesGrid />
-      <ZeroBento />
       <ZeroClosingCta />
     </MarketingShell>
   );
