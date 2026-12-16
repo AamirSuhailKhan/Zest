@@ -34,7 +34,7 @@ export function PricingClient() {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
       {/* Header */}
       <div className="mx-auto max-w-3xl text-center">
-        <Badge variant="default" className="mb-4">
+        <Badge className="mb-4 border-[#FDE047] bg-[#FEF9C3] font-mono text-[#0E1116]">
           Provisional Pricing · Validation Mode
         </Badge>
         <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
@@ -79,11 +79,11 @@ export function PricingClient() {
       </div>
 
       {/* Interactive Sandbox Notice */}
-      <div className="mt-8 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs leading-relaxed text-foreground">
-        <Info className="mt-0.5 size-4 shrink-0 text-status-warning" aria-hidden="true" />
+      <div className="mt-8 flex items-start gap-3 rounded-xl border border-[#FDE047] bg-[#FEF9C3] px-4 py-3 text-xs leading-relaxed text-[#0E1116]">
+        <Info className="mt-0.5 size-4 shrink-0 text-[#0E1116]" aria-hidden="true" />
         <p>
           <span className="font-semibold">Billing status:</span> {BILLING_TRANSPARENCY.billingStatus}{" "}
-          Explore our <Link href="/demo" className="font-semibold text-primary underline">Interactive Demo</Link> or create a local workspace free during setup.
+          Explore our <Link href="/demo" className="font-semibold text-[#0369A1] underline">Interactive Demo</Link> or create a local workspace free during setup.
         </p>
       </div>
 
@@ -99,9 +99,9 @@ export function PricingClient() {
               className={cn(
                 "flex flex-col justify-between rounded-2xl border bg-surface p-6 transition-colors",
                 plan.highlighted
-                  ? "border-primary shadow-soft-2"
+                  ? "border-[#FACC15] shadow-soft-2 ring-1 ring-[#FDE047]"
                   : isRec
-                    ? "border-primary/50"
+                    ? "border-[#38BDF8]"
                     : "border-border",
               )}
             >
@@ -110,7 +110,11 @@ export function PricingClient() {
                   <h2 className="font-display text-xl font-semibold text-foreground">
                     {plan.name}
                   </h2>
-                  {plan.highlighted ? <Badge variant="default">Popular</Badge> : null}
+                  {plan.highlighted ? (
+                    <Badge className="border-[#EAB308] bg-[#FACC15] font-mono text-[#0E1116]">
+                      Popular
+                    </Badge>
+                  ) : null}
                 </div>
                 <p className="mt-2 min-h-[40px] text-xs leading-relaxed text-text-secondary">
                   {plan.tagline}
@@ -177,8 +181,12 @@ export function PricingClient() {
                 <Link
                   href="/signup"
                   className={cn(
-                    buttonVariants({ variant: plan.highlighted ? "default" : "outline" }),
-                    "min-h-[44px] w-full justify-center gap-1.5 text-xs font-semibold",
+                    plan.highlighted
+                      ? "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-[#FACC15] text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308] transition-colors hover:bg-[#EAB308]"
+                      : cn(
+                          buttonVariants({ variant: "outline" }),
+                          "min-h-[44px] w-full justify-center gap-1.5 rounded-full text-xs font-semibold",
+                        ),
                   )}
                 >
                   <span>Start {plan.name} setup</span>

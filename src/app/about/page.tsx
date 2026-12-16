@@ -3,14 +3,11 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 
 import { MarketingShell } from "@/components/marketing/marketing-shell";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About Zest",
   description:
-    "How Zest is building a calm, transparent WhatsApp CRM powered directly by the official WhatsApp Cloud API.",
+    "How Zest is building a fast, transparent Swiss-grid WhatsApp CRM powered directly by the official WhatsApp Cloud API.",
   alternates: { canonical: "/about" },
   robots: { index: true, follow: true },
 };
@@ -20,16 +17,16 @@ export default function AboutPage() {
     <MarketingShell>
       <div className="mx-auto max-w-4xl space-y-12 px-4 py-14 sm:px-6 sm:py-24">
         <div>
-          <Badge variant="default" className="mb-4">
+          <span className="inline-flex items-center rounded-full border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-1 font-mono text-xs font-semibold text-[#0369A1]">
             About Zest
-          </Badge>
-          <h1 className="font-serif text-4xl font-normal tracking-tight text-foreground sm:text-6xl">
-            Better conversations{" "}
-            <span className="italic text-[#105641] dark:text-[#BDF9B5]">
-              change the way businesses grow.
+          </span>
+          <h1 className="mt-4 text-4xl font-bold tracking-[-0.04em] text-[#0E1116] sm:text-6xl">
+            Every WhatsApp chat,{" "}
+            <span className="rounded-lg bg-[#FEF9C3] px-2 py-0.5 ring-1 ring-[#FDE047]">
+              turned into organized growth.
             </span>
           </h1>
-          <p className="mt-5 text-base leading-relaxed text-text-secondary sm:text-lg">
+          <p className="mt-5 text-base leading-relaxed text-[#4B5563] sm:text-lg">
             Businesses across India close deals, book site visits, confirm coaching admissions, and
             serve repeat buyers on WhatsApp every single day—yet most teams still juggle chats on
             personal phones without shared visibility or pipeline discipline.
@@ -37,24 +34,24 @@ export default function AboutPage() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-            <h2 className="text-xl font-semibold text-foreground">Built for Direct Control</h2>
-            <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-              Zest pairs a warm editorial interface with Meta&apos;s official WhatsApp Cloud API so
-              organizations own their contacts, conversations, and Meta billing directly without
+          <div className="rounded-2xl border border-[#E2E6ED] bg-white p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-[#0E1116]">Built for Direct Control</h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
+              Zest pairs a fast Swiss-grid workspace with Meta&apos;s official WhatsApp Cloud API
+              so organizations own their contacts, conversations, and Meta billing directly without
               hidden per-message surcharges.
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-            <h2 className="text-xl font-semibold text-foreground">Honest Software Principles</h2>
-            <ul className="mt-3 space-y-2.5 text-sm text-text-secondary">
+          <div className="rounded-2xl border border-[#E2E6ED] bg-white p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-[#0E1116]">Honest Software Principles</h2>
+            <ul className="mt-3 space-y-2.5 text-sm text-[#4B5563]">
               {[
-                "Real Supabase Postgres tenancy and encrypted credentials.",
-                "Optional customer-owned AI keys with human takeover.",
+                "Real Supabase Postgres tenancy and AES-256-GCM credentials.",
+                "Optional customer-owned AI keys with instant human takeover.",
                 "Open MIT software heritage preserved cleanly.",
               ].map((pt) => (
                 <li key={pt} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#105641] dark:text-[#BDF9B5]" />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#0369A1]" />
                   <span>{pt}</span>
                 </li>
               ))}
@@ -62,24 +59,21 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-[#071F19] p-8 text-[#F6F5EF] sm:p-10">
+        <div className="rounded-[20px] border border-[#BAE6FD] bg-[#EFF6FF] p-8 text-[#0E1116] sm:p-10">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#BDF9B5] uppercase">
+              <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
                 <ShieldCheck className="size-4" />
                 <span>Self-Guided Exploration</span>
               </p>
-              <h2 className="mt-2 font-serif text-3xl text-white">
-                Experience the Zest workflow yourself.
+              <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em]">
+                Experience the Zest workbench yourself.
               </h2>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/demo"
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "min-h-[44px] gap-2 rounded-full bg-[#BDF9B5] px-5 text-[#071F19] hover:bg-[#A4F39B]",
-                )}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FACC15] px-6 text-sm font-bold text-[#0E1116] ring-1 ring-[#EAB308] transition-colors hover:bg-[#EAB308]"
               >
                 <span>Open interactive demo</span>
                 <ArrowRight className="size-4" />

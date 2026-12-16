@@ -8,15 +8,15 @@
 export const BRAND = {
   name: "Zest",
   shortName: "Z",
-  tagline: "Better conversations change the way businesses grow.",
+  tagline: "Every WhatsApp chat, turned into closed revenue.",
   titleTemplate: "%s — Zest",
-  themeColorLight: "#F6F5EF",
-  themeColorDark: "#071F19",
-  midnightEmerald: "#071F19",
-  deepEmerald: "#105641",
-  jade: "#45A982",
-  mintHighlight: "#BDF9B5",
-  warmIvory: "#F6F5EF",
+  themeColorLight: "#F5F6F8",
+  themeColorDark: "#0E1116",
+  signalYellow: "#FACC15",
+  iceBlue: "#E0F2FE",
+  skyBlue: "#38BDF8",
+  deepInk: "#0E1116",
+  surfaceGrey: "#F5F6F8",
 } as const;
 
 export const BRAND_NAME = BRAND.name;

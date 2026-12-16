@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   BookOpen,
@@ -19,13 +20,10 @@ import {
   ShoppingBag,
   Sparkles,
   Store,
-  Users,
-  Workflow,
 } from "lucide-react";
 
 import { ZestLogo } from "@/components/brand/zest-logo";
-import { ModeToggle } from "@/components/layout/mode-toggle";
-import { buttonVariants } from "@/components/ui/button";
+import { MagneticWrap } from "@/components/marketing/motion-primitives";
 import {
   Sheet,
   SheetContent,
@@ -35,51 +33,38 @@ import {
 import { useLandingSession } from "@/hooks/use-landing-session";
 import { SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
 import { resolveLandingAuthCta } from "@/lib/landing/helpers";
+import { EASING, SPRING, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type DropdownKey = "platform" | "solutions" | "resources" | null;
 
-const PLATFORM_ITEMS = [
+const PILLAR_NAV_ITEMS = [
   {
-    href: "/#feature-tabs",
-    title: "Shared Inbox",
-    desc: "Multi-agent WhatsApp conversations with clear ownership.",
+    index: "01",
+    href: "/#workbench",
+    title: "Shared Team Inbox",
+    desc: "Multi-agent queues, 24h reply timer, private team notes & delivery ticks.",
     icon: Inbox,
   },
   {
-    href: "/demo",
-    title: "Contacts",
-    desc: "Unified buyer records, tags, custom fields & history.",
-    icon: Users,
-  },
-  {
-    href: "/#feature-tabs",
-    title: "Sales CRM",
-    desc: "Kanban opportunity tracking connected to every chat.",
+    index: "02",
+    href: "/#pillars",
+    title: "Contacts & Kanban CRM",
+    desc: "Phone-deduped CSV profiles, custom fields, and ₹ stage pipelines.",
     icon: Kanban,
   },
   {
-    href: "/#feature-tabs",
-    title: "Campaigns",
-    desc: "Meta-approved template broadcasts with live delivery.",
-    icon: Megaphone,
-  },
-  {
-    href: "/#feature-tabs",
-    title: "Automations",
-    desc: "Rule-based assignment, tagging & timely follow-ups.",
+    index: "03",
+    href: "/#workbench",
+    title: "Campaigns & Visual Flows",
+    desc: "Meta-approved templates, interactive button menus & follow-up rules.",
     icon: GitBranch,
   },
   {
-    href: "/#feature-tabs",
-    title: "Flows",
-    desc: "Visual branching menus & button responses (Beta).",
-    icon: Workflow,
-  },
-  {
-    href: "/#feature-tabs",
-    title: "AI Agents",
-    desc: "Optional BYO-key draft suggestions & human handover.",
+    index: "04",
+    href: "/#pillars",
+    title: "Cloud API, BYO AI & MCP",
+    desc: "0% markup Cloud API, optional BYO OpenAI/Anthropic key & REST/MCP.",
     icon: Bot,
   },
 ] as const;
@@ -88,25 +73,25 @@ const RESOURCE_ITEMS = [
   {
     href: "/demo",
     title: "Interactive Sandbox",
-    desc: "Try Zest live with fictional SMB workflows immediately.",
+    desc: "Test inbox, deals & rules in memory without signup.",
     icon: PlayCircle,
+  },
+  {
+    href: "/pricing",
+    title: "Transparent INR Pricing",
+    desc: "Starter ₹299 to Agency ₹2,499 with 0% Meta markup.",
+    icon: Scale,
   },
   {
     href: "/help",
     title: "Documentation & Setup",
-    desc: "WhatsApp Cloud API pairing, 24h rules & DB setup.",
+    desc: "WABA keys, 24h Meta policy & Supabase schema setup.",
     icon: BookOpen,
   },
   {
     href: "/compare",
-    title: "Compare Alternatives",
-    desc: "Direct Meta API connection vs markup resellers.",
-    icon: Scale,
-  },
-  {
-    href: "/about",
-    title: "About Zest",
-    desc: "Our mission, transparent approach & MIT core.",
+    title: "Direct API vs Resellers",
+    desc: "See how self-owned Cloud API beats markup tiers.",
     icon: Sparkles,
   },
 ] as const;
@@ -120,20 +105,22 @@ const SOLUTION_ICONS: Record<string, typeof Building2> = {
 };
 
 interface ZestNavbarProps {
-  /** True on dark Midnight Emerald hero routes so header starts transparent light-on-dark. */
+  /** Retained for prop compatibility across public pages. */
   heroOverlay?: boolean;
 }
 
 export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
+  const reducedMotion = useReducedMotion();
   const { isAuthenticated } = useLandingSession();
   const authCta = resolveLandingAuthCta(isAuthenticated);
   const [openMenu, setOpenMenu] = useState<DropdownKey>(null);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -156,8 +143,6 @@ export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
     };
   }, []);
 
-  const isTransparentHero = heroOverlay && !scrolled;
-
   const toggleMenu = (key: Exclude<DropdownKey, null>) => {
     setOpenMenu((prev) => (prev === key ? null : key));
   };
@@ -165,113 +150,144 @@ export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
   return (
     <header
       ref={navRef}
+      data-hero-overlay={heroOverlay ? "true" : "false"}
       className={cn(
-        "sticky top-0 z-40 transition-all duration-300",
-        isTransparentHero
-          ? "bg-[#071F19] text-[#F6F5EF]"
-          : scrolled
-            ? "px-3 pt-2.5 sm:px-6"
-            : "border-b border-border bg-background/95 text-foreground supports-backdrop-filter:backdrop-blur-md",
+        "sticky top-0 z-40 border-b transition-colors duration-200 supports-backdrop-filter:backdrop-blur-[14px]",
+        scrolled
+          ? "border-[#E2E6ED] bg-[#F5F6F8]/88 shadow-[0_6px_24px_-12px_rgba(14,17,22,0.08)]"
+          : "border-[#E2E6ED]/80 bg-[#F5F6F8]/82",
       )}
     >
-      <div
-        className={cn(
-          "mx-auto flex items-center justify-between gap-4 transition-all duration-300",
-          scrolled
-            ? "h-14 max-w-6xl rounded-full border border-[#D8E1D8] bg-[#FFFFFF]/95 px-4 text-[#14221B] shadow-soft-2 supports-backdrop-filter:backdrop-blur-md dark:border-[#1D483B] dark:bg-[#0C2A22]/95 dark:text-[#F6F5EF] sm:px-6"
-            : "h-16 max-w-6xl px-4 sm:px-6 lg:px-8",
-        )}
-      >
-        <div className="flex items-center gap-7">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-8">
           <Link
             href="/"
             aria-label="Zest home"
-            className="inline-flex min-h-[44px] items-center rounded-sm px-1 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none md:min-h-0"
+            className="inline-flex min-h-[44px] items-center rounded-md px-1 focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none md:min-h-0"
           >
-            <ZestLogo size="md" tone={isTransparentHero ? "inverse" : "default"} />
+            <ZestLogo size="md" />
           </Link>
 
-          <nav aria-label="Primary marketing" className="hidden items-center gap-1 lg:flex">
-            {/* Platform mega-menu */}
-            <div className="relative">
+          <nav
+            aria-label="Primary marketing"
+            onMouseLeave={() => setHoveredNav(null)}
+            className="hidden items-center gap-1 lg:flex"
+          >
+            {/* 01-04 Platform Mega Dropdown */}
+            <div className="relative" onMouseEnter={() => setHoveredNav("platform")}>
               <button
                 type="button"
                 aria-expanded={openMenu === "platform"}
                 aria-haspopup="true"
                 onClick={() => toggleMenu("platform")}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
-                  isTransparentHero
-                    ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
-                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
-                )}
+                className="relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-[#0E1116] transition-colors focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
               >
+                {hoveredNav === "platform" || openMenu === "platform" ? (
+                  <motion.span
+                    layoutId={reducedMotion ? undefined : "zest-nav-hover-pill"}
+                    transition={SPRING.snappy}
+                    className="absolute inset-0 -z-10 rounded-full bg-[#EBEEF2]"
+                  />
+                ) : null}
                 <span>Platform</span>
                 <ChevronDown
                   className={cn(
-                    "size-3.5 transition-transform duration-150",
+                    "size-3.5 text-[#4B5563] transition-transform duration-150",
                     openMenu === "platform" && "rotate-180",
                   )}
                   aria-hidden="true"
                 />
               </button>
 
-              {openMenu === "platform" ? (
-                <div className="absolute top-full left-0 mt-3 w-[560px] rounded-2xl border border-[#D8E1D8] bg-[#FFFFFF] p-3.5 text-[#14221B] shadow-soft-2 dark:border-[#1D483B] dark:bg-[#0C2A22] dark:text-[#F6F5EF]">
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {PLATFORM_ITEMS.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <Link
-                          key={item.title}
-                          href={item.href}
-                          onClick={() => setOpenMenu(null)}
-                          className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F6F5EF] dark:hover:bg-[#11362C]"
-                        >
-                          <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E5F2EB] text-[#105641] dark:bg-[#11362C] dark:text-[#BDF9B5]">
-                            <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
-                          </span>
-                          <span>
-                            <span className="block text-sm font-semibold">{item.title}</span>
-                            <span className="mt-0.5 block text-xs leading-snug text-[#64736A] dark:text-[#A8BDB2]">
-                              {item.desc}
+              <AnimatePresence>
+                {openMenu === "platform" ? (
+                  <motion.div
+                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: EASING.emphasizedOut }}
+                    data-lenis-prevent
+                    className="absolute top-full left-0 mt-3 w-[560px] overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white p-3 shadow-[0_24px_48px_-16px_rgba(14,17,22,0.14)]"
+                  >
+                    <div className="mb-2 flex items-center justify-between border-b border-[#E2E6ED] px-2.5 pb-2">
+                      <span className="font-mono text-[11px] font-semibold tracking-wider text-[#8A94A6] uppercase">
+                        Platform Pillars · 01 — 04
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E0F2FE] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#0369A1]">
+                        Cloud API Direct
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {PILLAR_NAV_ITEMS.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link
+                            key={item.index}
+                            href={item.href}
+                            onClick={() => setOpenMenu(null)}
+                            className="group flex items-start gap-3 rounded-xl border border-transparent p-2.5 transition-colors hover:border-[#E2E6ED] hover:bg-[#F5F6F8]"
+                          >
+                            <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#BAE6FD] bg-[#EFF6FF] text-[#0369A1] transition-colors group-hover:border-[#FDE047] group-hover:bg-[#FEF9C3] group-hover:text-[#0E1116]">
+                              <Icon className="size-4" strokeWidth={1.7} aria-hidden="true" />
                             </span>
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : null}
+                            <span className="min-w-0">
+                              <span className="flex items-center gap-1.5">
+                                <span className="font-mono text-[11px] font-semibold text-[#8A94A6] tabular-nums">
+                                  {item.index}
+                                </span>
+                                <span className="text-sm font-semibold text-[#0E1116]">
+                                  {item.title}
+                                </span>
+                              </span>
+                              <span className="mt-0.5 block text-xs leading-snug text-[#4B5563]">
+                                {item.desc}
+                              </span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
             </div>
 
-            {/* Solutions mega-menu */}
-            <div className="relative">
+            {/* Solutions dropdown */}
+            <div className="relative" onMouseEnter={() => setHoveredNav("solutions")}>
               <button
                 type="button"
                 aria-expanded={openMenu === "solutions"}
                 aria-haspopup="true"
                 onClick={() => toggleMenu("solutions")}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
-                  isTransparentHero
-                    ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
-                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
-                )}
+                className="relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-[#0E1116] transition-colors focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
               >
+                {hoveredNav === "solutions" || openMenu === "solutions" ? (
+                  <motion.span
+                    layoutId={reducedMotion ? undefined : "zest-nav-hover-pill"}
+                    transition={SPRING.snappy}
+                    className="absolute inset-0 -z-10 rounded-full bg-[#EBEEF2]"
+                  />
+                ) : null}
                 <span>Solutions</span>
                 <ChevronDown
                   className={cn(
-                    "size-3.5 transition-transform duration-150",
+                    "size-3.5 text-[#4B5563] transition-transform duration-150",
                     openMenu === "solutions" && "rotate-180",
                   )}
                   aria-hidden="true"
                 />
               </button>
 
-              {openMenu === "solutions" ? (
-                <div className="absolute top-full left-0 mt-3 w-[380px] rounded-2xl border border-[#D8E1D8] bg-[#FFFFFF] p-3 text-[#14221B] shadow-soft-2 dark:border-[#1D483B] dark:bg-[#0C2A22] dark:text-[#F6F5EF]">
-                  <div className="space-y-1">
+              <AnimatePresence>
+                {openMenu === "solutions" ? (
+                  <motion.div
+                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: EASING.emphasizedOut }}
+                    data-lenis-prevent
+                    className="absolute top-full left-0 mt-3 w-[360px] rounded-2xl border border-[#E2E6ED] bg-white p-2.5 shadow-[0_24px_48px_-16px_rgba(14,17,22,0.14)]"
+                  >
                     {SOLUTIONS_CATALOG.map((vertical) => {
                       const Icon = SOLUTION_ICONS[vertical.slug] ?? Building2;
                       return (
@@ -279,254 +295,228 @@ export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
                           key={vertical.slug}
                           href={`/solutions/${vertical.slug}`}
                           onClick={() => setOpenMenu(null)}
-                          className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F6F5EF] dark:hover:bg-[#11362C]"
+                          className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F5F6F8]"
                         >
-                          <Icon
-                            className="mt-0.5 size-4 shrink-0 text-[#105641] dark:text-[#BDF9B5]"
-                            aria-hidden="true"
-                          />
+                          <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116] transition-colors group-hover:border-[#BAE6FD] group-hover:bg-[#E0F2FE] group-hover:text-[#0369A1]">
+                            <Icon className="size-4" strokeWidth={1.7} aria-hidden="true" />
+                          </span>
                           <span>
-                            <span className="block text-sm font-semibold">
+                            <span className="block text-sm font-semibold text-[#0E1116]">
                               {vertical.shortLabel}
                             </span>
-                            <span className="mt-0.5 block text-xs text-[#64736A] dark:text-[#A8BDB2]">
+                            <span className="mt-0.5 block text-xs text-[#4B5563]">
                               {vertical.audience}
                             </span>
                           </span>
                         </Link>
                       );
                     })}
-                  </div>
-                </div>
-              ) : null}
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
             </div>
 
             <Link
               href="/pricing"
-              className={cn(
-                "rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
-                isTransparentHero
-                  ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
-                  : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
-              )}
+              onMouseEnter={() => setHoveredNav("pricing")}
+              className="relative inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-[#0E1116] transition-colors focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
             >
-              Pricing
+              {hoveredNav === "pricing" ? (
+                <motion.span
+                  layoutId={reducedMotion ? undefined : "zest-nav-hover-pill"}
+                  transition={SPRING.snappy}
+                  className="absolute inset-0 -z-10 rounded-full bg-[#EBEEF2]"
+                />
+              ) : null}
+              <span>Pricing</span>
             </Link>
 
-            {/* Resources mega-menu */}
-            <div className="relative">
+            <Link
+              href="/demo"
+              onMouseEnter={() => setHoveredNav("demo")}
+              className="relative inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-[#0E1116] transition-colors focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+            >
+              {hoveredNav === "demo" ? (
+                <motion.span
+                  layoutId={reducedMotion ? undefined : "zest-nav-hover-pill"}
+                  transition={SPRING.snappy}
+                  className="absolute inset-0 -z-10 rounded-full bg-[#EBEEF2]"
+                />
+              ) : null}
+              <span>Interactive Demo</span>
+            </Link>
+
+            {/* Resources dropdown */}
+            <div className="relative" onMouseEnter={() => setHoveredNav("resources")}>
               <button
                 type="button"
                 aria-expanded={openMenu === "resources"}
                 aria-haspopup="true"
                 onClick={() => toggleMenu("resources")}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
-                  isTransparentHero
-                    ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
-                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
-                )}
+                className="relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-[#0E1116] transition-colors focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
               >
+                {hoveredNav === "resources" || openMenu === "resources" ? (
+                  <motion.span
+                    layoutId={reducedMotion ? undefined : "zest-nav-hover-pill"}
+                    transition={SPRING.snappy}
+                    className="absolute inset-0 -z-10 rounded-full bg-[#EBEEF2]"
+                  />
+                ) : null}
                 <span>Resources</span>
                 <ChevronDown
                   className={cn(
-                    "size-3.5 transition-transform duration-150",
+                    "size-3.5 text-[#4B5563] transition-transform duration-150",
                     openMenu === "resources" && "rotate-180",
                   )}
                   aria-hidden="true"
                 />
               </button>
 
-              {openMenu === "resources" ? (
-                <div className="absolute top-full left-0 mt-3 w-[360px] rounded-2xl border border-[#D8E1D8] bg-[#FFFFFF] p-3 text-[#14221B] shadow-soft-2 dark:border-[#1D483B] dark:bg-[#0C2A22] dark:text-[#F6F5EF]">
-                  <div className="space-y-1">
+              <AnimatePresence>
+                {openMenu === "resources" ? (
+                  <motion.div
+                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: EASING.emphasizedOut }}
+                    data-lenis-prevent
+                    className="absolute top-full left-0 mt-3 w-[340px] rounded-2xl border border-[#E2E6ED] bg-white p-2.5 shadow-[0_24px_48px_-16px_rgba(14,17,22,0.14)]"
+                  >
                     {RESOURCE_ITEMS.map((item) => {
                       const Icon = item.icon;
                       return (
                         <Link
-                          key={item.href + item.title}
+                          key={item.href}
                           href={item.href}
                           onClick={() => setOpenMenu(null)}
-                          className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F6F5EF] dark:hover:bg-[#11362C]"
+                          className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F5F6F8]"
                         >
-                          <Icon
-                            className="mt-0.5 size-4 shrink-0 text-[#105641] dark:text-[#BDF9B5]"
-                            aria-hidden="true"
-                          />
+                          <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116] transition-colors group-hover:border-[#BAE6FD] group-hover:bg-[#E0F2FE] group-hover:text-[#0369A1]">
+                            <Icon className="size-4" strokeWidth={1.7} aria-hidden="true" />
+                          </span>
                           <span>
-                            <span className="block text-sm font-semibold">{item.title}</span>
-                            <span className="mt-0.5 block text-xs leading-snug text-[#64736A] dark:text-[#A8BDB2]">
+                            <span className="block text-sm font-semibold text-[#0E1116]">
+                              {item.title}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-[#4B5563]">
                               {item.desc}
                             </span>
                           </span>
                         </Link>
                       );
                     })}
-                  </div>
-                </div>
-              ) : null}
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
             </div>
-
-            <Link
-              href="/about"
-              className={cn(
-                "rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
-                isTransparentHero
-                  ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
-                  : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
-              )}
-            >
-              Company
-            </Link>
           </nav>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          <ModeToggle
-            className={
-              isTransparentHero
-                ? "text-[#F6F5EF] hover:bg-white/10 hover:text-[#BDF9B5]"
-                : undefined
-            }
-          />
+        {/* Desktop actions (no dark mode switch on public marketing bar) */}
+        <div className="hidden items-center gap-3 md:flex">
+          <Link
+            href={authCta.secondaryHref}
+            className="inline-flex min-h-[38px] items-center rounded-full px-3.5 text-sm font-medium text-[#4B5563] transition-colors hover:bg-[#EBEEF2] hover:text-[#0E1116]"
+          >
+            {authCta.mode === "signedIn" ? "Open inbox" : "Log in"}
+          </Link>
 
-          {authCta.mode === "signedIn" ? (
+          <MagneticWrap>
             <Link
               href={authCta.primaryHref}
-              className={cn(
-                "hidden min-h-[38px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors sm:inline-flex",
-                isTransparentHero
-                  ? "bg-[#BDF9B5] text-[#071F19] hover:bg-[#A4F39B]"
-                  : "bg-[#105641] text-white hover:bg-[#0B4131]",
-              )}
+              className="group inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#0E1116] px-4.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#FACC15] hover:text-[#0E1116] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
             >
-              <span>Open dashboard</span>
-              <ArrowRight className="size-3.5" aria-hidden="true" />
+              <span>{authCta.mode === "signedIn" ? "Open dashboard" : "Get started"}</span>
+              <ArrowRight
+                className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
-          ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Link
-                href="/login"
-                className={cn(
-                  "inline-flex min-h-[38px] items-center rounded-full px-3.5 text-sm font-medium transition-colors",
-                  isTransparentHero
-                    ? "text-[#F6F5EF] hover:bg-white/10"
-                    : "text-foreground hover:bg-surface-muted",
-                )}
-              >
-                Login
-              </Link>
-              <Link
-                href="/signup"
-                className={cn(
-                  "inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
-                  isTransparentHero
-                    ? "bg-[#BDF9B5] text-[#071F19] hover:bg-[#A4F39B]"
-                    : "bg-[#105641] text-white hover:bg-[#0B4131]",
-                )}
-              >
-                <span>Get started</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={mobileOpen}
-            className={cn(
-              "inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none lg:hidden",
-              isTransparentHero
-                ? "text-[#F6F5EF] hover:bg-white/10"
-                : "text-foreground hover:bg-surface-muted",
-            )}
-          >
-            <Menu className="size-5" strokeWidth={1.6} aria-hidden="true" />
-          </button>
+          </MagneticWrap>
         </div>
+
+        {/* Mobile menu button */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open navigation menu"
+          className="inline-flex size-11 items-center justify-center rounded-full border border-[#E2E6ED] bg-white text-[#0E1116] transition-colors hover:bg-[#EBEEF2] lg:hidden"
+        >
+          <Menu className="size-5" aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer (44px touch targets + Lenis prevent) */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="right" className="w-[88vw] max-w-sm gap-0 overflow-y-auto p-0">
-          <SheetHeader className="border-b border-border px-5 py-4">
+        <SheetContent
+          side="right"
+          data-lenis-prevent
+          className="w-[88vw] max-w-sm border-l border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116]"
+        >
+          <SheetHeader className="border-b border-[#E2E6ED] pb-4 text-left">
             <SheetTitle>
-              <ZestLogo size="sm" />
+              <ZestLogo size="md" />
             </SheetTitle>
           </SheetHeader>
 
-          <div className="space-y-6 p-5">
-            <div className="space-y-1">
-              <p className="px-2 text-xs font-semibold tracking-wider text-text-tertiary uppercase">
-                Platform &amp; Resources
+          <div className="mt-5 flex flex-col gap-5 overflow-y-auto pb-8">
+            <div className="space-y-1.5">
+              <p className="px-2 font-mono text-[11px] font-semibold tracking-wider text-[#8A94A6] uppercase">
+                Platform Pillars
+              </p>
+              {PILLAR_NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.index}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-[#0E1116] hover:bg-white"
+                >
+                  <span>{item.title}</span>
+                  <span className="font-mono text-xs text-[#8A94A6]">{item.index}</span>
+                </Link>
+              ))}
+            </div>
+
+            <div className="space-y-1.5 border-t border-[#E2E6ED] pt-4">
+              <p className="px-2 font-mono text-[11px] font-semibold tracking-wider text-[#8A94A6] uppercase">
+                Explore
               </p>
               {[
-                { href: "/#platform-architecture", label: "Platform Overview" },
                 { href: "/demo", label: "Interactive Demo" },
                 { href: "/pricing", label: "Pricing (from ₹299/mo)" },
-                { href: "/help", label: "Help & Documentation" },
-                { href: "/compare", label: "Compare Options" },
+                { href: "/solutions", label: "Industry Solutions" },
+                { href: "/compare", label: "Compare Tools" },
+                { href: "/help", label: "Help & Setup Docs" },
                 { href: "/about", label: "About Zest" },
-              ].map((l) => (
+              ].map((link) => (
                 <Link
-                  key={l.href}
-                  href={l.href}
+                  key={link.href}
+                  href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
+                  className="flex min-h-[44px] items-center rounded-xl px-3 py-2 text-sm font-medium text-[#0E1116] hover:bg-white"
                 >
-                  {l.label}
+                  {link.label}
                 </Link>
               ))}
             </div>
 
-            <div className="space-y-1">
-              <p className="px-2 text-xs font-semibold tracking-wider text-text-tertiary uppercase">
-                Solutions
-              </p>
-              {SOLUTIONS_CATALOG.map((vertical) => (
-                <Link
-                  key={vertical.slug}
-                  href={`/solutions/${vertical.slug}`}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-text-secondary hover:bg-surface-muted hover:text-foreground"
-                >
-                  {vertical.shortLabel}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-auto flex flex-col gap-2.5 border-t border-border p-5">
-            {authCta.mode === "signedIn" ? (
+            <div className="space-y-2.5 border-t border-[#E2E6ED] pt-4">
+              <Link
+                href={authCta.secondaryHref}
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-[46px] w-full items-center justify-center rounded-full border border-[#E2E6ED] bg-white px-4 text-sm font-semibold text-[#0E1116]"
+              >
+                {authCta.mode === "signedIn" ? "Open inbox" : "Log in"}
+              </Link>
               <Link
                 href={authCta.primaryHref}
                 onClick={() => setMobileOpen(false)}
-                className={cn(buttonVariants(), "min-h-[44px] w-full justify-center gap-1.5 rounded-full")}
+                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#FACC15] px-4 text-sm font-semibold text-[#0E1116] ring-1 ring-[#EAB308]"
               >
-                <span>Open dashboard</span>
+                <span>{authCta.mode === "signedIn" ? "Open dashboard" : "Start free workspace"}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
-            ) : (
-              <>
-                <Link
-                  href="/signup"
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(buttonVariants(), "min-h-[44px] w-full justify-center gap-1.5 rounded-full")}
-                >
-                  <span>Get started</span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(buttonVariants({ variant: "outline" }), "min-h-[44px] w-full justify-center rounded-full")}
-                >
-                  Login
-                </Link>
-              </>
-            )}
+            </div>
           </div>
         </SheetContent>
       </Sheet>

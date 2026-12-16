@@ -15,60 +15,79 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 84px",
-          background: "linear-gradient(135deg, #071F19 0%, #0D382B 60%, #105641 100%)",
-          color: "#F6F5EF",
+          background: "#F5F6F8",
+          color: "#0E1116",
           fontFamily: "sans-serif",
+          borderTop: "8px solid #FACC15",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div
+              style={{
+                width: 52,
+                height: 52,
+                borderRadius: 12,
+                background: "#FACC15",
+                border: "2px solid #EAB308",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 7H17.5L6.5 17H19"
+                  stroke="#0E1116"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="17.5" cy="7" r="2.1" fill="#0369A1" />
+                <circle cx="6.5" cy="17" r="2.1" fill="#0E1116" />
+              </svg>
+            </div>
+            <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.04em" }}>
+              {BRAND.name}
+            </span>
+          </div>
+
           <div
             style={{
-              width: 56,
-              height: 56,
-              borderRadius: 14,
-              background: "#BDF9B5",
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
+              gap: 10,
+              background: "#E0F2FE",
+              border: "1px solid #BAE6FD",
+              borderRadius: 9999,
+              padding: "10px 20px",
+              fontSize: 20,
+              fontWeight: 600,
+              color: "#0369A1",
             }}
           >
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5 7H17.5L6.5 17H19"
-                stroke="#071F19"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="17.5" cy="7" r="2" fill="#071F19" />
-              <circle cx="6.5" cy="17" r="2" fill="#105641" />
-            </svg>
+            <span>0% Meta Markup · Cloud API Direct</span>
           </div>
-          <span style={{ fontSize: 36, fontWeight: 600, letterSpacing: "-0.03em" }}>
-            {BRAND.name}
-          </span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 940 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 960 }}>
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              fontSize: 68,
-              fontWeight: 500,
-              lineHeight: 1.06,
-              letterSpacing: "-0.03em",
-              color: "#FFFFFF",
+              fontSize: 66,
+              fontWeight: 700,
+              lineHeight: 1.05,
+              letterSpacing: "-0.04em",
+              color: "#0E1116",
             }}
           >
-            <span>More conversations.</span>
-            <span style={{ color: "#BDF9B5", fontStyle: "italic", fontFamily: "serif" }}>
-              More customers.
-            </span>
+            <span>Every WhatsApp chat,</span>
+            <span>turned into closed revenue.</span>
           </div>
-          <div style={{ fontSize: 26, lineHeight: 1.4, color: "#D8E1D8" }}>
-            Bring WhatsApp conversations, customer relationships, sales pipelines, and calm
-            automations into one intelligent emerald workspace.
+          <div style={{ fontSize: 25, lineHeight: 1.45, color: "#4B5563" }}>
+            Shared team inbox, visual ₹ pipelines, Meta-approved campaigns, and interactive Flows
+            built cleanly on your own Cloud API connection.
           </div>
         </div>
 
@@ -77,14 +96,25 @@ export default function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(189, 249, 181, 0.25)",
+            borderTop: "2px solid #E2E6ED",
             paddingTop: 26,
             fontSize: 22,
-            color: "#D8E1D8",
+            color: "#4B5563",
           }}
         >
-          <span>Official WhatsApp Cloud API CRM</span>
-          <span style={{ color: "#BDF9B5", fontWeight: 600 }}>Plans from ₹299/mo</span>
+          <span>01 Inbox · 02 Pipelines · 03 Broadcasts &amp; Flows · 04 BYO AI &amp; MCP</span>
+          <span
+            style={{
+              background: "#FEF9C3",
+              border: "1px solid #FDE047",
+              color: "#0E1116",
+              padding: "8px 18px",
+              borderRadius: 9999,
+              fontWeight: 700,
+            }}
+          >
+            Plans from ₹299/mo
+          </span>
         </div>
       </div>
     ),

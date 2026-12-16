@@ -354,3 +354,97 @@ html[data-theme="rose"] {
     fill: var(--muted-foreground);
   }
 }
+
+/* ============================================================
+ * SCOPED PUBLIC MARKETING & AUTH DESIGN SYSTEM
+ * Zero.inc Swiss-Grid Architecture x Yellow / Light Grey / Light Blue
+ * Keeps the logged-in CRM workspace tokens & dark mode untouched.
+ * ============================================================ */
+.zest-marketing,
+html[data-mode="dark"] .zest-marketing {
+  color-scheme: light;
+  --font-sans: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-heading: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --background: #F5F6F8;
+  --foreground: #0E1116;
+  --surface: #FFFFFF;
+  --surface-muted: #EBEEF2;
+  --card: #FFFFFF;
+  --card-2: #EBEEF2;
+  --card-foreground: #0E1116;
+  --popover: #FFFFFF;
+  --popover-foreground: #0E1116;
+  --border: #E2E6ED;
+  --input: #E2E6ED;
+
+  --text-primary: #0E1116;
+  --text-secondary: #4B5563;
+  --text-tertiary: #8A94A6;
+
+  --primary: #0E1116;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #1E2430;
+  --primary-soft: #E0F2FE;
+  --primary-soft-2: #BAE6FD;
+
+  --secondary: #EBEEF2;
+  --secondary-foreground: #0E1116;
+  --muted: #EBEEF2;
+  --muted-foreground: #4B5563;
+  --accent: #EFF6FF;
+  --accent-foreground: #0369A1;
+  --ring: #38BDF8;
+  --destructive: #DC2626;
+
+  --success: #0369A1;
+  --warning: #B45309;
+  --danger: #DC2626;
+  --info: #1D4ED8;
+  --status-good: #0369A1;
+  --status-warning: #B45309;
+  --status-serious: #C2410C;
+  --status-critical: #DC2626;
+
+  --shadow-1: 0 1px 2px rgba(14, 17, 22, 0.04), 0 1px 1px rgba(14, 17, 22, 0.02);
+  --shadow-2: 0 20px 44px -16px rgba(14, 17, 22, 0.1), 0 4px 12px -2px rgba(14, 17, 22, 0.04);
+
+  font-family: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  background-color: #F5F6F8;
+  color: #0E1116;
+}
+
+.zest-marketing h1,
+.zest-marketing h2,
+.zest-marketing .font-display {
+  font-family: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+
+@keyframes zest-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.zest-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: zest-marquee-scroll 34s linear infinite;
+}
+
+.zest-marquee:hover .zest-marquee-track,
+.zest-marquee:focus-within .zest-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zest-marquee-track {
+    animation: none;
+  }
+}
