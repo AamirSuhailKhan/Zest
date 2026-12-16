@@ -15,8 +15,8 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 84px",
-          background: "#FAF9F5",
-          color: "#141413",
+          background: "linear-gradient(135deg, #071F19 0%, #0D382B 60%, #105641 100%)",
+          color: "#F6F5EF",
           fontFamily: "sans-serif",
         }}
       >
@@ -26,7 +26,7 @@ export default function OpenGraphImage() {
               width: 56,
               height: 56,
               borderRadius: 14,
-              background: "#C83E0E",
+              background: "#BDF9B5",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -34,40 +34,41 @@ export default function OpenGraphImage() {
           >
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
               <path
-                d="M5.5 6.75H16.25C17.2 6.75 17.65 7.9 16.95 8.55L7.05 15.45C6.35 16.1 6.8 17.25 7.75 17.25H18.5"
-                stroke="#FFFFFF"
+                d="M5 7H17.5L6.5 17H19"
+                stroke="#071F19"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              <circle cx="18.25" cy="6.75" r="1.85" fill="#FFFFFF" />
+              <circle cx="17.5" cy="7" r="2" fill="#071F19" />
+              <circle cx="6.5" cy="17" r="2" fill="#105641" />
             </svg>
           </div>
-          <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.03em" }}>
+          <span style={{ fontSize: 36, fontWeight: 600, letterSpacing: "-0.03em" }}>
             {BRAND.name}
           </span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 900 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 940 }}>
           <div
             style={{
-              fontSize: 66,
-              fontWeight: 700,
-              lineHeight: 1.08,
+              display: "flex",
+              flexDirection: "column",
+              fontSize: 68,
+              fontWeight: 500,
+              lineHeight: 1.06,
               letterSpacing: "-0.03em",
-              color: "#141413",
+              color: "#FFFFFF",
             }}
           >
-            Every WhatsApp conversation, turned into organized growth.
+            <span>More conversations.</span>
+            <span style={{ color: "#BDF9B5", fontStyle: "italic", fontFamily: "serif" }}>
+              More customers.
+            </span>
           </div>
-          <div
-            style={{
-              fontSize: 28,
-              lineHeight: 1.4,
-              color: "#52504C",
-            }}
-          >
-            Shared team inbox, visual sales pipeline, campaign broadcasts, and calm workflow automation.
+          <div style={{ fontSize: 26, lineHeight: 1.4, color: "#D8E1D8" }}>
+            Bring WhatsApp conversations, customer relationships, sales pipelines, and calm
+            automations into one intelligent emerald workspace.
           </div>
         </div>
 
@@ -76,14 +77,14 @@ export default function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "2px solid #E5E0D8",
-            paddingTop: 28,
+            borderTop: "1px solid rgba(189, 249, 181, 0.25)",
+            paddingTop: 26,
             fontSize: 22,
-            color: "#52504C",
+            color: "#D8E1D8",
           }}
         >
           <span>Official WhatsApp Cloud API CRM</span>
-          <span style={{ color: "#C83E0E", fontWeight: 600 }}>Plans from ₹299/mo</span>
+          <span style={{ color: "#BDF9B5", fontWeight: 600 }}>Plans from ₹299/mo</span>
         </div>
       </div>
     ),

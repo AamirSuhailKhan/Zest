@@ -74,6 +74,7 @@ const PUBLIC_MARKETING_SOURCES = [
   "/solutions/:path*",
   "/help",
   "/compare",
+  "/about",
   "/privacy",
   "/terms",
   "/contact",

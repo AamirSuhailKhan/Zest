@@ -1,8 +1,15 @@
 import type { ReactNode } from "react";
+import { AnnouncementBar } from "@/components/marketing/announcement-bar";
 import { ZestFooter } from "@/components/marketing/zest-footer";
 import { ZestNavbar } from "@/components/marketing/zest-navbar";
 
-export function MarketingShell({ children }: { children: ReactNode }) {
+export function MarketingShell({
+  children,
+  heroOverlay = false,
+}: {
+  children: ReactNode;
+  heroOverlay?: boolean;
+}) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <a
@@ -11,7 +18,8 @@ export function MarketingShell({ children }: { children: ReactNode }) {
       >
         Skip to main content
       </a>
-      <ZestNavbar />
+      <AnnouncementBar />
+      <ZestNavbar heroOverlay={heroOverlay} />
       <main id="main-content">{children}</main>
       <ZestFooter />
     </div>

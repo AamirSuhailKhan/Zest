@@ -35,6 +35,7 @@ describe("next.config Cache-Control", () => {
     "/solutions/real-estate",
     "/help",
     "/compare",
+    "/about",
     "/privacy",
     "/terms",
     "/contact",

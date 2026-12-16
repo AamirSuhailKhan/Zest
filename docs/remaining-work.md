@@ -7,7 +7,7 @@
    - **Fix:** Follow `docs/database-repair.md` (`npx supabase login` → `link` → `db push` → `npm run db:check`).
 2. **Run Chrome Visual, Screenshot & Lighthouse Audit**
    - **Blocker:** Chrome DevTools MCP returned `ENOENT` on `DevToolsActivePort` (remote debugging disabled on host browser).
-   - **Fix:** Enable `chrome://inspect/#remote-debugging`, click Allow, and inspect `/`, `/pricing`, `/demo`, `/solutions/*`, `/help`, `/compare`, `/login`, `/signup`, `/onboarding`, `/dashboard`, `/inbox`, `/contacts`, `/pipelines`, `/flows`, `/settings` across `320px–1920px` and capture before/after visuals.
+   - **Fix:** Enable `chrome://inspect/#remote-debugging`, click Allow, inspect `https://www.cyera.com/` plus Zest routes (`/`, `/pricing`, `/demo`, `/solutions/*`, `/help`, `/compare`, `/about`, `/login`, `/signup`, `/onboarding`, `/dashboard`, `/inbox`, `/contacts`, `/pipelines`, `/flows`, `/settings`) across `320px–1920px`, and capture live before/after screenshots.
 3. **Configure Live WhatsApp Credentials**
    - Populate `META_APP_SECRET` in `.env.local` and configure Meta Test Number or WABA inside **Settings → WhatsApp** after DB migrations apply.
 

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 
-import { CapabilityShowcases } from "@/components/marketing/capability-showcases";
-import { HeroJourneyShowcase } from "@/components/marketing/hero-journey";
+import { FaqAndClosingCta } from "@/components/marketing/faq-and-closing";
+import { HeroEmeraldWorld } from "@/components/marketing/hero-emerald-world";
+import { JourneyAndIndustries } from "@/components/marketing/journey-and-industries";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
-import { ProblemAndStoryTour } from "@/components/marketing/problem-and-tour";
-import { SolutionsTrustAndFaq } from "@/components/marketing/solutions-trust-faq";
+import { PlatformAndTabs } from "@/components/marketing/platform-and-tabs";
+import { ProblemAndStatement } from "@/components/marketing/problem-editorial";
+import { UpdatesCarousel } from "@/components/marketing/updates-carousel";
 import { BRAND } from "@/lib/brand";
 import { resolveSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${BRAND.name} — WhatsApp CRM & Shared Inbox for Growing Businesses`,
+    absolute: `${BRAND.name} — More conversations. More customers.`,
   },
   description:
-    "Bring WhatsApp customer enquiries, shared team inbox, visual sales pipelines, approved campaigns, and calm follow-ups into one workspace built on the official Cloud API.",
+    "Bring WhatsApp conversations, customer relationships, sales pipelines, and business automations together in one intelligent workspace.",
   alternates: {
     canonical: "/",
   },
@@ -29,15 +31,15 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: BRAND.name,
-    title: `${BRAND.name} — Every conversation is an opportunity`,
+    title: `${BRAND.name} — More conversations. More customers.`,
     description:
-      "WhatsApp CRM for Indian businesses & growing teams — shared inbox, sales pipeline, campaigns & workflows.",
+      "WhatsApp CRM, shared team inbox, visual sales pipelines, and calm business automations.",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND.name} — WhatsApp CRM & Shared Inbox`,
+    title: `${BRAND.name} — More conversations. More customers.`,
     description:
-      "Shared team inbox, visual sales pipeline, and calm follow-up automation on Meta's official Cloud API.",
+      "Shared team inbox, sales pipelines, campaigns, and automations built cleanly on the Cloud API.",
   },
 };
 
@@ -52,7 +54,7 @@ export default function HomePage() {
     operatingSystem: "Web",
     url: siteUrl,
     description:
-      "WhatsApp CRM platform uniting shared team inbox, contacts, sales pipelines, approved broadcasts, and workflows on the official WhatsApp Cloud API.",
+      "WhatsApp CRM, shared inbox, customer profiles, sales pipelines, campaigns, and workflow automations.",
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
@@ -61,15 +63,17 @@ export default function HomePage() {
   };
 
   return (
-    <MarketingShell>
+    <MarketingShell heroOverlay>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <HeroJourneyShowcase />
-      <ProblemAndStoryTour />
-      <CapabilityShowcases />
-      <SolutionsTrustAndFaq />
+      <HeroEmeraldWorld />
+      <UpdatesCarousel />
+      <ProblemAndStatement />
+      <PlatformAndTabs />
+      <JourneyAndIndustries />
+      <FaqAndClosingCta />
     </MarketingShell>
   );
 }

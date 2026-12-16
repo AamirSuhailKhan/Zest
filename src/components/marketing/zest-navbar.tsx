@@ -6,16 +6,21 @@ import {
   ArrowRight,
   BookOpen,
   Bot,
+  Building2,
   ChevronDown,
   GitBranch,
+  GraduationCap,
   Inbox,
   Kanban,
   Megaphone,
   Menu,
   PlayCircle,
   Scale,
+  ShoppingBag,
   Sparkles,
+  Store,
   Users,
+  Workflow,
 } from "lucide-react";
 
 import { ZestLogo } from "@/components/brand/zest-logo";
@@ -32,43 +37,49 @@ import { SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
 import { resolveLandingAuthCta } from "@/lib/landing/helpers";
 import { cn } from "@/lib/utils";
 
-type DropdownKey = "product" | "solutions" | "resources" | null;
+type DropdownKey = "platform" | "solutions" | "resources" | null;
 
-const PRODUCT_ITEMS = [
+const PLATFORM_ITEMS = [
   {
-    href: "/#inbox-showcase",
+    href: "/#feature-tabs",
     title: "Shared Inbox",
-    desc: "Manage every customer conversation across one team desk.",
+    desc: "Multi-agent WhatsApp conversations with clear ownership.",
     icon: Inbox,
   },
   {
     href: "/demo",
-    title: "Contacts & CRM",
-    desc: "Customer profiles, tags, and custom notes beside every chat.",
+    title: "Contacts",
+    desc: "Unified buyer records, tags, custom fields & history.",
     icon: Users,
   },
   {
-    href: "/#pipeline-showcase",
-    title: "Sales Pipeline",
-    desc: "Visual deal boards from first enquiry to closed booking.",
+    href: "/#feature-tabs",
+    title: "Sales CRM",
+    desc: "Kanban opportunity tracking connected to every chat.",
     icon: Kanban,
   },
   {
-    href: "/#campaigns-showcase",
+    href: "/#feature-tabs",
     title: "Campaigns",
-    desc: "Compliant WhatsApp template outreach with delivery tracking.",
+    desc: "Meta-approved template broadcasts with live delivery.",
     icon: Megaphone,
   },
   {
-    href: "/#automation-showcase",
-    title: "Automations & Flows",
-    desc: "Auto-assign enquiries, guide button menus, schedule follow-ups.",
+    href: "/#feature-tabs",
+    title: "Automations",
+    desc: "Rule-based assignment, tagging & timely follow-ups.",
     icon: GitBranch,
   },
   {
-    href: "/#ai-showcase",
-    title: "Optional AI Assistant",
-    desc: "Suggested replies with your own API key and human handover.",
+    href: "/#feature-tabs",
+    title: "Flows",
+    desc: "Visual branching menus & button responses (Beta).",
+    icon: Workflow,
+  },
+  {
+    href: "/#feature-tabs",
+    title: "AI Agents",
+    desc: "Optional BYO-key draft suggestions & human handover.",
     icon: Bot,
   },
 ] as const;
@@ -76,31 +87,44 @@ const PRODUCT_ITEMS = [
 const RESOURCE_ITEMS = [
   {
     href: "/demo",
-    title: "Interactive Sandbox Demo",
-    desc: "Try Zest live with sample Indian SMB leads — no signup needed.",
+    title: "Interactive Sandbox",
+    desc: "Try Zest live with fictional SMB workflows immediately.",
     icon: PlayCircle,
   },
   {
     href: "/help",
-    title: "Setup & Help Center",
-    desc: "Connect WhatsApp Cloud API, invite staff, and troubleshoot setup.",
+    title: "Documentation & Setup",
+    desc: "WhatsApp Cloud API pairing, 24h rules & DB setup.",
     icon: BookOpen,
   },
   {
     href: "/compare",
     title: "Compare Alternatives",
-    desc: "Direct Cloud API model vs per-message markup providers.",
+    desc: "Direct Meta API connection vs markup resellers.",
     icon: Scale,
   },
   {
-    href: "/concepts",
-    title: "Creative Concept Studio",
-    desc: "Compare the 3 editorial & interactive Zest hero concepts.",
+    href: "/about",
+    title: "About Zest",
+    desc: "Our mission, transparent approach & MIT core.",
     icon: Sparkles,
   },
 ] as const;
 
-export function ZestNavbar() {
+const SOLUTION_ICONS: Record<string, typeof Building2> = {
+  "real-estate": Building2,
+  coaching: GraduationCap,
+  agencies: Megaphone,
+  ecommerce: ShoppingBag,
+  "local-businesses": Store,
+};
+
+interface ZestNavbarProps {
+  /** True on dark Midnight Emerald hero routes so header starts transparent light-on-dark. */
+  heroOverlay?: boolean;
+}
+
+export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
   const { isAuthenticated } = useLandingSession();
   const authCta = resolveLandingAuthCta(isAuthenticated);
   const [openMenu, setOpenMenu] = useState<DropdownKey>(null);
@@ -109,7 +133,7 @@ export function ZestNavbar() {
   const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 32);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -132,6 +156,8 @@ export function ZestNavbar() {
     };
   }, []);
 
+  const isTransparentHero = heroOverlay && !scrolled;
+
   const toggleMenu = (key: Exclude<DropdownKey, null>) => {
     setOpenMenu((prev) => (prev === key ? null : key));
   };
@@ -140,67 +166,74 @@ export function ZestNavbar() {
     <header
       ref={navRef}
       className={cn(
-        "sticky top-0 z-40 border-b transition-colors duration-150",
-        scrolled
-          ? "border-border bg-background/90 supports-backdrop-filter:backdrop-blur-md"
-          : "border-border/50 bg-background",
+        "sticky top-0 z-40 transition-all duration-300",
+        isTransparentHero
+          ? "bg-[#071F19] text-[#F6F5EF]"
+          : scrolled
+            ? "px-3 pt-2.5 sm:px-6"
+            : "border-b border-border bg-background/95 text-foreground supports-backdrop-filter:backdrop-blur-md",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div
+        className={cn(
+          "mx-auto flex items-center justify-between gap-4 transition-all duration-300",
+          scrolled
+            ? "h-14 max-w-6xl rounded-full border border-[#D8E1D8] bg-[#FFFFFF]/95 px-4 text-[#14221B] shadow-soft-2 supports-backdrop-filter:backdrop-blur-md dark:border-[#1D483B] dark:bg-[#0C2A22]/95 dark:text-[#F6F5EF] sm:px-6"
+            : "h-16 max-w-6xl px-4 sm:px-6 lg:px-8",
+        )}
+      >
         <div className="flex items-center gap-7">
           <Link
             href="/"
             aria-label="Zest home"
             className="inline-flex min-h-[44px] items-center rounded-sm px-1 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none md:min-h-0"
           >
-            <ZestLogo size="md" />
+            <ZestLogo size="md" tone={isTransparentHero ? "inverse" : "default"} />
           </Link>
 
           <nav aria-label="Primary marketing" className="hidden items-center gap-1 lg:flex">
-            {/* Product dropdown */}
+            {/* Platform mega-menu */}
             <div className="relative">
               <button
                 type="button"
-                aria-expanded={openMenu === "product"}
+                aria-expanded={openMenu === "platform"}
                 aria-haspopup="true"
-                onClick={() => toggleMenu("product")}
+                onClick={() => toggleMenu("platform")}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
-                  openMenu === "product"
-                    ? "bg-surface-muted text-foreground"
-                    : "text-text-secondary hover:bg-surface-muted/70 hover:text-foreground",
+                  "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
+                  isTransparentHero
+                    ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
+                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
                 )}
               >
-                <span>Product</span>
+                <span>Platform</span>
                 <ChevronDown
                   className={cn(
                     "size-3.5 transition-transform duration-150",
-                    openMenu === "product" && "rotate-180",
+                    openMenu === "platform" && "rotate-180",
                   )}
                   aria-hidden="true"
                 />
               </button>
 
-              {openMenu === "product" ? (
-                <div className="absolute top-full left-0 mt-2 w-[540px] rounded-xl border border-border bg-popover p-3 shadow-soft-2">
+              {openMenu === "platform" ? (
+                <div className="absolute top-full left-0 mt-3 w-[560px] rounded-2xl border border-[#D8E1D8] bg-[#FFFFFF] p-3.5 text-[#14221B] shadow-soft-2 dark:border-[#1D483B] dark:bg-[#0C2A22] dark:text-[#F6F5EF]">
                   <div className="grid grid-cols-2 gap-1.5">
-                    {PRODUCT_ITEMS.map((item) => {
+                    {PLATFORM_ITEMS.map((item) => {
                       const Icon = item.icon;
                       return (
                         <Link
                           key={item.title}
                           href={item.href}
                           onClick={() => setOpenMenu(null)}
-                          className="flex items-start gap-3 rounded-lg p-2.5 transition-colors hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
+                          className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F6F5EF] dark:hover:bg-[#11362C]"
                         >
-                          <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+                          <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E5F2EB] text-[#105641] dark:bg-[#11362C] dark:text-[#BDF9B5]">
                             <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
                           </span>
                           <span>
-                            <span className="block text-sm font-medium text-foreground">
-                              {item.title}
-                            </span>
-                            <span className="mt-0.5 block text-xs leading-snug text-text-secondary">
+                            <span className="block text-sm font-semibold">{item.title}</span>
+                            <span className="mt-0.5 block text-xs leading-snug text-[#64736A] dark:text-[#A8BDB2]">
                               {item.desc}
                             </span>
                           </span>
@@ -212,7 +245,7 @@ export function ZestNavbar() {
               ) : null}
             </div>
 
-            {/* Solutions dropdown */}
+            {/* Solutions mega-menu */}
             <div className="relative">
               <button
                 type="button"
@@ -220,10 +253,10 @@ export function ZestNavbar() {
                 aria-haspopup="true"
                 onClick={() => toggleMenu("solutions")}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
-                  openMenu === "solutions"
-                    ? "bg-surface-muted text-foreground"
-                    : "text-text-secondary hover:bg-surface-muted/70 hover:text-foreground",
+                  "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
+                  isTransparentHero
+                    ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
+                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
                 )}
               >
                 <span>Solutions</span>
@@ -237,33 +270,32 @@ export function ZestNavbar() {
               </button>
 
               {openMenu === "solutions" ? (
-                <div className="absolute top-full left-0 mt-2 w-[380px] rounded-xl border border-border bg-popover p-2.5 shadow-soft-2">
+                <div className="absolute top-full left-0 mt-3 w-[380px] rounded-2xl border border-[#D8E1D8] bg-[#FFFFFF] p-3 text-[#14221B] shadow-soft-2 dark:border-[#1D483B] dark:bg-[#0C2A22] dark:text-[#F6F5EF]">
                   <div className="space-y-1">
-                    {SOLUTIONS_CATALOG.map((vertical) => (
-                      <Link
-                        key={vertical.slug}
-                        href={`/solutions/${vertical.slug}`}
-                        onClick={() => setOpenMenu(null)}
-                        className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
-                      >
-                        <span className="block text-sm font-medium text-foreground">
-                          {vertical.shortLabel}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-text-secondary">
-                          {vertical.audience}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="mt-2 border-t border-border pt-2">
-                    <Link
-                      href="/solutions"
-                      onClick={() => setOpenMenu(null)}
-                      className="flex items-center justify-between rounded-md px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary-soft"
-                    >
-                      <span>View all industry workflows</span>
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </Link>
+                    {SOLUTIONS_CATALOG.map((vertical) => {
+                      const Icon = SOLUTION_ICONS[vertical.slug] ?? Building2;
+                      return (
+                        <Link
+                          key={vertical.slug}
+                          href={`/solutions/${vertical.slug}`}
+                          onClick={() => setOpenMenu(null)}
+                          className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#F6F5EF] dark:hover:bg-[#11362C]"
+                        >
+                          <Icon
+                            className="mt-0.5 size-4 shrink-0 text-[#105641] dark:text-[#BDF9B5]"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            <span className="block text-sm font-semibold">
+                              {vertical.shortLabel}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-[#64736A] dark:text-[#A8BDB2]">
+                              {vertical.audience}
+                            </span>
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               ) : null}
@@ -271,12 +303,17 @@ export function ZestNavbar() {
 
             <Link
               href="/pricing"
-              className="rounded-sm px-3 py-1.5 text-sm font-medium text-text-secondary transition-colors duration-150 hover:bg-surface-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
+              className={cn(
+                "rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
+                isTransparentHero
+                  ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
+                  : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
+              )}
             >
               Pricing
             </Link>
 
-            {/* Resources dropdown */}
+            {/* Resources mega-menu */}
             <div className="relative">
               <button
                 type="button"
@@ -284,10 +321,10 @@ export function ZestNavbar() {
                 aria-haspopup="true"
                 onClick={() => toggleMenu("resources")}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
-                  openMenu === "resources"
-                    ? "bg-surface-muted text-foreground"
-                    : "text-text-secondary hover:bg-surface-muted/70 hover:text-foreground",
+                  "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
+                  isTransparentHero
+                    ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
+                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
                 )}
               >
                 <span>Resources</span>
@@ -301,7 +338,7 @@ export function ZestNavbar() {
               </button>
 
               {openMenu === "resources" ? (
-                <div className="absolute top-full left-0 mt-2 w-[360px] rounded-xl border border-border bg-popover p-2.5 shadow-soft-2">
+                <div className="absolute top-full left-0 mt-3 w-[360px] rounded-2xl border border-[#D8E1D8] bg-[#FFFFFF] p-3 text-[#14221B] shadow-soft-2 dark:border-[#1D483B] dark:bg-[#0C2A22] dark:text-[#F6F5EF]">
                   <div className="space-y-1">
                     {RESOURCE_ITEMS.map((item) => {
                       const Icon = item.icon;
@@ -310,16 +347,15 @@ export function ZestNavbar() {
                           key={item.href + item.title}
                           href={item.href}
                           onClick={() => setOpenMenu(null)}
-                          className="flex items-start gap-3 rounded-lg p-2.5 transition-colors hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
+                          className="flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#F6F5EF] dark:hover:bg-[#11362C]"
                         >
-                          <span className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-surface-muted text-foreground">
-                            <Icon className="size-3.5" aria-hidden="true" />
-                          </span>
+                          <Icon
+                            className="mt-0.5 size-4 shrink-0 text-[#105641] dark:text-[#BDF9B5]"
+                            aria-hidden="true"
+                          />
                           <span>
-                            <span className="block text-sm font-medium text-foreground">
-                              {item.title}
-                            </span>
-                            <span className="mt-0.5 block text-xs leading-snug text-text-secondary">
+                            <span className="block text-sm font-semibold">{item.title}</span>
+                            <span className="mt-0.5 block text-xs leading-snug text-[#64736A] dark:text-[#A8BDB2]">
                               {item.desc}
                             </span>
                           </span>
@@ -330,30 +366,52 @@ export function ZestNavbar() {
                 </div>
               ) : null}
             </div>
+
+            <Link
+              href="/about"
+              className={cn(
+                "rounded-full px-3 py-1.5 text-[15px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
+                isTransparentHero
+                  ? "text-[#F6F5EF]/90 hover:bg-white/10 hover:text-[#BDF9B5]"
+                  : "text-foreground/80 hover:bg-surface-muted hover:text-foreground",
+              )}
+            >
+              Company
+            </Link>
           </nav>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <ModeToggle />
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <ModeToggle
+            className={
+              isTransparentHero
+                ? "text-[#F6F5EF] hover:bg-white/10 hover:text-[#BDF9B5]"
+                : undefined
+            }
+          />
 
           {authCta.mode === "signedIn" ? (
             <Link
               href={authCta.primaryHref}
               className={cn(
-                buttonVariants({ size: "sm" }),
-                "hidden min-h-[36px] gap-1.5 px-3.5 sm:inline-flex",
+                "hidden min-h-[38px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors sm:inline-flex",
+                isTransparentHero
+                  ? "bg-[#BDF9B5] text-[#071F19] hover:bg-[#A4F39B]"
+                  : "bg-[#105641] text-white hover:bg-[#0B4131]",
               )}
             >
               <span>Open dashboard</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           ) : (
-            <div className="hidden items-center gap-1.5 sm:flex">
+            <div className="hidden items-center gap-2 sm:flex">
               <Link
                 href="/login"
                 className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "min-h-[36px] px-3",
+                  "inline-flex min-h-[38px] items-center rounded-full px-3.5 text-sm font-medium transition-colors",
+                  isTransparentHero
+                    ? "text-[#F6F5EF] hover:bg-white/10"
+                    : "text-foreground hover:bg-surface-muted",
                 )}
               >
                 Login
@@ -361,8 +419,10 @@ export function ZestNavbar() {
               <Link
                 href="/signup"
                 className={cn(
-                  buttonVariants({ size: "sm" }),
-                  "min-h-[36px] gap-1.5 px-3.5",
+                  "inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
+                  isTransparentHero
+                    ? "bg-[#BDF9B5] text-[#071F19] hover:bg-[#A4F39B]"
+                    : "bg-[#105641] text-white hover:bg-[#0B4131]",
                 )}
               >
                 <span>Get started</span>
@@ -376,14 +436,19 @@ export function ZestNavbar() {
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-text-secondary transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none lg:hidden"
+            className={cn(
+              "inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none lg:hidden",
+              isTransparentHero
+                ? "text-[#F6F5EF] hover:bg-white/10"
+                : "text-foreground hover:bg-surface-muted",
+            )}
           >
             <Menu className="size-5" strokeWidth={1.6} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* Mobile navigation sheet */}
+      {/* Mobile Drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="right" className="w-[88vw] max-w-sm gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
@@ -393,41 +458,30 @@ export function ZestNavbar() {
           </SheetHeader>
 
           <div className="space-y-6 p-5">
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <p className="px-2 text-xs font-semibold tracking-wider text-text-tertiary uppercase">
-                Explore
+                Platform &amp; Resources
               </p>
-              <Link
-                href="/demo"
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
-              >
-                Interactive Demo
-              </Link>
-              <Link
-                href="/pricing"
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
-              >
-                Pricing (from ₹299/mo)
-              </Link>
-              <Link
-                href="/help"
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
-              >
-                Help Center
-              </Link>
-              <Link
-                href="/compare"
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
-              >
-                Compare Tools
-              </Link>
+              {[
+                { href: "/#platform-architecture", label: "Platform Overview" },
+                { href: "/demo", label: "Interactive Demo" },
+                { href: "/pricing", label: "Pricing (from ₹299/mo)" },
+                { href: "/help", label: "Help & Documentation" },
+                { href: "/compare", label: "Compare Options" },
+                { href: "/about", label: "About Zest" },
+              ].map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-foreground hover:bg-surface-muted"
+                >
+                  {l.label}
+                </Link>
+              ))}
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <p className="px-2 text-xs font-semibold tracking-wider text-text-tertiary uppercase">
                 Solutions
               </p>
@@ -436,7 +490,7 @@ export function ZestNavbar() {
                   key={vertical.slug}
                   href={`/solutions/${vertical.slug}`}
                   onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-md px-2.5 text-sm font-medium text-text-secondary hover:bg-surface-muted hover:text-foreground"
+                  className="flex min-h-[44px] items-center rounded-lg px-2.5 text-sm font-medium text-text-secondary hover:bg-surface-muted hover:text-foreground"
                 >
                   {vertical.shortLabel}
                 </Link>
@@ -449,10 +503,7 @@ export function ZestNavbar() {
               <Link
                 href={authCta.primaryHref}
                 onClick={() => setMobileOpen(false)}
-                className={cn(
-                  buttonVariants(),
-                  "min-h-[44px] w-full justify-center gap-1.5 text-sm",
-                )}
+                className={cn(buttonVariants(), "min-h-[44px] w-full justify-center gap-1.5 rounded-full")}
               >
                 <span>Open dashboard</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -462,10 +513,7 @@ export function ZestNavbar() {
                 <Link
                   href="/signup"
                   onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    buttonVariants(),
-                    "min-h-[44px] w-full justify-center gap-1.5 text-sm",
-                  )}
+                  className={cn(buttonVariants(), "min-h-[44px] w-full justify-center gap-1.5 rounded-full")}
                 >
                   <span>Get started</span>
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -473,10 +521,7 @@ export function ZestNavbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    buttonVariants({ variant: "outline" }),
-                    "min-h-[44px] w-full justify-center text-sm",
-                  )}
+                  className={cn(buttonVariants({ variant: "outline" }), "min-h-[44px] w-full justify-center rounded-full")}
                 >
                   Login
                 </Link>

@@ -6,11 +6,11 @@
 |---|---|---|---|
 | TypeScript | `npm.cmd run typecheck` (`tsc --noEmit`) | **Passed** | `0` errors across all routes, marketing components, commercial configs, and unit tests |
 | ESLint | `npm.cmd run lint` (`eslint`) | **Passed** | `0` errors, `21` pre-existing hook/legacy navigation warnings (`0` new warnings introduced) |
-| Unit & Config Tests | `npm.cmd test` (`vitest run`) | **Passed** | **191 test files passed (191)**, **2,101 tests passed (2,101)** in `28.63s` |
-| Production Build | `npm.cmd run build` (`next build`) | **Passed** | Compiled cleanly; TypeScript passed; **74/74 static pages generated** including `/`, `/pricing`, `/demo`, `/solutions/*`, `/help`, `/compare`, `/privacy`, `/terms`, `/contact`, `/onboarding`, `/concepts`, `/robots.txt`, `/sitemap.xml`, `/icon`, `/opengraph-image` |
+| Unit & Config Tests | `npm.cmd test` (`vitest run`) | **Passed** | **191 test files passed (191)**, **2,102 tests passed (2,102)** in `27.81s` |
+| Production Build | `npm.cmd run build` (`next build`) | **Passed** | Compiled cleanly; TypeScript passed; **75/75 static pages generated** including `/`, `/about`, `/pricing`, `/demo`, `/solutions/*`, `/help`, `/compare`, `/privacy`, `/terms`, `/contact`, `/onboarding`, `/concepts`, `/robots.txt`, `/sitemap.xml`, `/icon`, `/opengraph-image` |
 | Live Schema Check | `npm.cmd run db:check` | **Failed (Expected)** | Exited `1` accurately reporting `0/21` tables & `0/3` buckets (`PGRST205`) because remote migrations `001`–`070` await owner `supabase db push` |
 
-### Key Suites Verified Inside Vitest (`2,101` tests)
+### Key Suites Verified Inside Vitest (`2,102` tests)
 - `src/next-config.test.ts` — dynamic discovery of `(auth)` & `(dashboard)` routes asserting `private, no-store`, while verifying public marketing pages use `public, max-age=0, must-revalidate` and API/auth callbacks use `no-store`.
 - `src/middleware.test.ts` — confirms `/dashboard`, `/onboarding`, `/inbox`, `/flows`, `/agents`, etc. redirect unauthenticated users to `/login` (`307`) and preserve rotated cookies.
 - `src/i18n/messages.test.ts` & `src/i18n/icu-safety.test.ts` — confirms 100% key and ICU placeholder parity across `en.json`, `es.json`, `ko.json`, `pt.json`.

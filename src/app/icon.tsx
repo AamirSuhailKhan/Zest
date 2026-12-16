@@ -13,24 +13,20 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#C83E0E",
+          background: "#071F19",
           borderRadius: 7,
         }}
       >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-        >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
           <path
-            d="M5.5 6.75H16.25C17.2 6.75 17.65 7.9 16.95 8.55L7.05 15.45C6.35 16.1 6.8 17.25 7.75 17.25H18.5"
-            stroke="#FFFFFF"
+            d="M5 7H17.5L6.5 17H19"
+            stroke="#BDF9B5"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="18.25" cy="6.75" r="1.85" fill="#FFFFFF" />
+          <circle cx="17.5" cy="7" r="2.1" fill="#BDF9B5" />
+          <circle cx="6.5" cy="17" r="2.1" fill="#45A982" />
         </svg>
       </div>
     ),

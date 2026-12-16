@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export interface ZestLogoProps {
   /** Lockup layout: standalone mark, wordmark only, compact badge, or horizontal lockup. */
   variant?: "mark" | "wordmark" | "horizontal" | "compact";
-  /** Surface tone: default brand accent, monochrome ink, or inverse white-on-dark. */
+  /** Surface tone: default emerald, inverse mint-on-midnight, or monochrome ink. */
   tone?: "default" | "mono" | "inverse";
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -17,15 +17,16 @@ const MARK_SIZE = {
 } as const;
 
 const WORDMARK_SIZE = {
-  sm: "text-sm",
-  md: "text-base",
-  lg: "text-xl",
+  sm: "text-base",
+  md: "text-lg",
+  lg: "text-2xl",
 } as const;
 
 /**
- * Original Zest emblem ("Spark Nexus"): two crisp geometric conversational
- * ribbons intersecting into a forward momentum Z-vector — distinct from any
- * chat bubble or messaging app icon.
+ * Original Zest emblem ("Conversation Momentum"):
+ * Three precision-angled geometric ribbons conveying connected customer dialogues,
+ * pipeline handoff, and forward commercial momentum — without copying Cyera's circle
+ * or WhatsApp's phone/chat bubble.
  */
 export function ZestMark({
   className,
@@ -36,10 +37,10 @@ export function ZestMark({
 }) {
   const containerStyle =
     tone === "inverse"
-      ? "bg-white text-[#141413]"
+      ? "bg-[#BDF9B5] text-[#071F19]"
       : tone === "mono"
         ? "bg-foreground text-background"
-        : "bg-primary text-primary-foreground shadow-soft-1";
+        : "bg-[#105641] text-[#BDF9B5] shadow-soft-1";
 
   return (
     <span
@@ -53,17 +54,18 @@ export function ZestMark({
       <svg
         viewBox="0 0 24 24"
         fill="none"
-        className="size-[62%]"
+        className="size-[64%]"
         xmlns="http://www.w3.org/2000/svg"
       >
         <path
-          d="M5.5 6.75H16.25C17.2 6.75 17.65 7.9 16.95 8.55L7.05 15.45C6.35 16.1 6.8 17.25 7.75 17.25H18.5"
+          d="M5 7H17.5L6.5 17H19"
           stroke="currentColor"
-          strokeWidth="2.4"
+          strokeWidth="2.35"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="18.25" cy="6.75" r="1.75" fill="currentColor" />
+        <circle cx="17.5" cy="7" r="2" fill="currentColor" />
+        <circle cx="6.5" cy="17" r="2" fill="currentColor" />
       </svg>
     </span>
   );
@@ -76,7 +78,7 @@ export function ZestLogo({
   className,
 }: ZestLogoProps) {
   const textTone =
-    tone === "inverse" ? "text-white" : "text-foreground";
+    tone === "inverse" ? "text-[#F6F5EF]" : "text-foreground";
 
   if (variant === "mark") {
     return <ZestMark tone={tone} className={cn(MARK_SIZE[size], className)} />;
@@ -86,7 +88,7 @@ export function ZestLogo({
     return (
       <span
         className={cn(
-          "font-display font-semibold tracking-[-0.03em]",
+          "font-sans font-semibold tracking-[-0.035em]",
           WORDMARK_SIZE[size],
           textTone,
           className,
@@ -101,14 +103,14 @@ export function ZestLogo({
     <span
       className={cn(
         "inline-flex items-center select-none",
-        variant === "compact" ? "gap-1.5" : "gap-2.5",
+        variant === "compact" ? "gap-2" : "gap-2.5",
         className,
       )}
     >
       <ZestMark tone={tone} className={MARK_SIZE[size]} />
       <span
         className={cn(
-          "font-display font-semibold tracking-[-0.03em] leading-none",
+          "font-sans font-semibold tracking-[-0.035em] leading-none",
           WORDMARK_SIZE[size],
           textTone,
         )}

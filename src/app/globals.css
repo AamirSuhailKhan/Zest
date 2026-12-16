@@ -18,8 +18,9 @@
   --color-info: var(--info);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-display: var(--font-display);
-  --font-heading: var(--font-display);
+  --font-serif: var(--font-serif);
+  --font-display: var(--font-sans);
+  --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -69,145 +70,145 @@
 }
 
 /* ============================================================
- * THEMING — Zest Editorial System ("Warm Paper, Deep Ink & Citrus")
+ * THEMING — Zest Editorial Emerald Identity (Cyera-Inspired)
  *
- *   1. MODE   (light / dark) → neutral surfaces. Selected with
- *      `document.documentElement.dataset.mode`. Defaults to light.
- *   2. ACCENT (zest / …)     → primary color only. Selected with
- *      `document.documentElement.dataset.theme`. Defaults to zest
- *      (#C83E0E light / #FF6B3D dark). Semantic WhatsApp channel state
- *      uses Jade (#0F7A53 light / #34D399 dark) strictly where meaningful.
+ *   Midnight Emerald #071F19 | Deep Emerald #105641 | Jade #45A982
+ *   Mint Highlight #BDF9B5   | Warm Ivory #F6F5EF   | Soft Border #D8E1D8
+ *   Dark Ink #14221B         | Secondary Ink #64736A
+ *
+ *   1. MODE   (light / dark) → neutral/emerald surfaces.
+ *   2. ACCENT (zest / …)     → primary actions & semantic contrast.
  * ============================================================ */
 
-/* ---- MODE: light-first warm paper surfaces ---- */
+/* ---- MODE: light-first Warm Ivory surfaces ---- */
 
 :root,
 html[data-mode="light"] {
-  --background: #FAF9F5;
+  --background: #F6F5EF;
   --surface: #FFFFFF;
-  --surface-muted: #F2EFE9;
-  --border: #E5E0D8;
-  --input: #E5E0D8;
-  --text-primary: #141413;
-  --text-secondary: #52504C;
-  --text-tertiary: #736E67;
-  --success: #0F7A53;
+  --surface-muted: #ECECE3;
+  --border: #D8E1D8;
+  --input: #D8E1D8;
+  --text-primary: #14221B;
+  --text-secondary: #64736A;
+  --text-tertiary: #75857C;
+  --success: #105641;
   --warning: #B45309;
   --danger: #DC2626;
-  --info: #2563EB;
+  --info: #1D4ED8;
 
-  --foreground: #141413;
+  --foreground: #14221B;
   --card: #FFFFFF;
-  --card-2: #F2EFE9;
-  --card-foreground: #141413;
+  --card-2: #ECECE3;
+  --card-foreground: #14221B;
   --popover: #FFFFFF;
-  --popover-foreground: #141413;
-  --secondary: #F2EFE9;
-  --secondary-foreground: #141413;
-  --muted: #F2EFE9;
-  --muted-foreground: #52504C;
-  --accent: #F2EFE9;
-  --accent-foreground: #141413;
+  --popover-foreground: #14221B;
+  --secondary: #ECECE3;
+  --secondary-foreground: #14221B;
+  --muted: #ECECE3;
+  --muted-foreground: #64736A;
+  --accent: #ECECE3;
+  --accent-foreground: #14221B;
   --destructive: #DC2626;
 
-  --chart-2: #52504C;
-  --chart-3: #736E67;
-  --chart-4: #D6D0C5;
-  --chart-5: #E5E0D8;
+  --chart-2: #45A982;
+  --chart-3: #64736A;
+  --chart-4: #C7D4CA;
+  --chart-5: #D8E1D8;
   --radius: 0.625rem;
-  --sidebar: #FAF9F5;
-  --sidebar-foreground: #141413;
-  --sidebar-accent: #F2EFE9;
-  --sidebar-accent-foreground: #141413;
-  --sidebar-border: #E5E0D8;
+  --sidebar: #F6F5EF;
+  --sidebar-foreground: #14221B;
+  --sidebar-accent: #E5F2EB;
+  --sidebar-accent-foreground: #105641;
+  --sidebar-border: #D8E1D8;
 
-  --status-good: #0F7A53;
+  --status-good: #105641;
   --status-warning: #B45309;
   --status-serious: #C2410C;
   --status-critical: #DC2626;
 
-  --shadow-1: 0 1px 2px rgba(20, 20, 19, 0.04), 0 1px 1px rgba(20, 20, 19, 0.02);
-  --shadow-2: 0 10px 28px -8px rgba(20, 20, 19, 0.09), 0 2px 6px -2px rgba(20, 20, 19, 0.04);
+  --shadow-1: 0 1px 2px rgba(7, 31, 25, 0.05), 0 1px 1px rgba(7, 31, 25, 0.03);
+  --shadow-2: 0 14px 34px -10px rgba(7, 31, 25, 0.12), 0 4px 10px -2px rgba(7, 31, 25, 0.05);
 }
 
 html[data-mode="dark"] {
-  --background: #0D0E10;
-  --surface: #141619;
-  --surface-muted: #1C1F24;
-  --border: #282C32;
-  --input: #282C32;
-  --text-primary: #F5F3EE;
-  --text-secondary: #A6A198;
-  --text-tertiary: #7B766E;
-  --success: #34D399;
+  --background: #071F19;
+  --surface: #0C2A22;
+  --surface-muted: #11362C;
+  --border: #1D483B;
+  --input: #1D483B;
+  --text-primary: #F6F5EF;
+  --text-secondary: #A8BDB2;
+  --text-tertiary: #7C968A;
+  --success: #45A982;
   --warning: #F59E0B;
   --danger: #EF4444;
-  --info: #3B82F6;
+  --info: #60A5FA;
 
-  --foreground: #F5F3EE;
-  --card: #141619;
-  --card-2: #1C1F24;
-  --card-foreground: #F5F3EE;
-  --popover: #141619;
-  --popover-foreground: #F5F3EE;
-  --secondary: #1C1F24;
-  --secondary-foreground: #F5F3EE;
-  --muted: #1C1F24;
-  --muted-foreground: #A6A198;
-  --accent: #1C1F24;
-  --accent-foreground: #F5F3EE;
+  --foreground: #F6F5EF;
+  --card: #0C2A22;
+  --card-2: #11362C;
+  --card-foreground: #F6F5EF;
+  --popover: #0C2A22;
+  --popover-foreground: #F6F5EF;
+  --secondary: #11362C;
+  --secondary-foreground: #F6F5EF;
+  --muted: #11362C;
+  --muted-foreground: #A8BDB2;
+  --accent: #11362C;
+  --accent-foreground: #F6F5EF;
   --destructive: #EF4444;
 
-  --chart-2: #A6A198;
-  --chart-3: #7B766E;
-  --chart-4: #373C44;
-  --chart-5: #282C32;
+  --chart-2: #BDF9B5;
+  --chart-3: #A8BDB2;
+  --chart-4: #245748;
+  --chart-5: #1D483B;
   --radius: 0.625rem;
-  --sidebar: #101215;
-  --sidebar-foreground: #F5F3EE;
-  --sidebar-accent: #1C1F24;
-  --sidebar-accent-foreground: #F5F3EE;
-  --sidebar-border: #282C32;
+  --sidebar: #051813;
+  --sidebar-foreground: #F6F5EF;
+  --sidebar-accent: #10392E;
+  --sidebar-accent-foreground: #BDF9B5;
+  --sidebar-border: #16372D;
 
-  --status-good: #34D399;
+  --status-good: #45A982;
   --status-warning: #F59E0B;
   --status-serious: #FB923C;
   --status-critical: #EF4444;
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.36), 0 1px 1px rgba(0, 0, 0, 0.22);
-  --shadow-2: 0 14px 30px -8px rgba(0, 0, 0, 0.52), 0 4px 10px -2px rgba(0, 0, 0, 0.32);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 16px 36px -10px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
 }
 
-/* ---- ACCENT: primary color (default: zest = citrus editorial) ---- */
+/* ---- ACCENT: primary color (default: zest = Deep Emerald / Mint) ---- */
 
 :root,
 html[data-theme="zest"] {
-  --primary: #C83E0E;
+  --primary: #105641;
   --primary-foreground: #FFFFFF;
-  --primary-hover: #B8370B;
-  --primary-soft: #FFF1EC;
-  --primary-soft-2: #FDE0D5;
-  --ring: #C83E0E;
-  --chart-1: #C83E0E;
-  --chart-2: #0F7A53;
-  --sidebar-primary: #C83E0E;
+  --primary-hover: #0B4131;
+  --primary-soft: #E5F2EB;
+  --primary-soft-2: #CEE7DA;
+  --ring: #105641;
+  --chart-1: #105641;
+  --chart-2: #45A982;
+  --sidebar-primary: #105641;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-ring: #C83E0E;
+  --sidebar-ring: #105641;
 }
 
 html[data-mode="dark"]:not([data-theme]),
 html[data-mode="dark"][data-theme="zest"] {
-  --primary: #FF6B3D;
-  --primary-foreground: #0D0E10;
-  --primary-hover: #FF5521;
-  --primary-soft: #2A150E;
-  --primary-soft-2: #3D1E13;
-  --ring: #FF6B3D;
-  --chart-1: #FF6B3D;
-  --chart-2: #34D399;
-  --sidebar-primary: #FF6B3D;
-  --sidebar-primary-foreground: #0D0E10;
-  --sidebar-ring: #FF6B3D;
+  --primary: #BDF9B5;
+  --primary-foreground: #071F19;
+  --primary-hover: #A4F39B;
+  --primary-soft: #10392E;
+  --primary-soft-2: #184D3E;
+  --ring: #BDF9B5;
+  --chart-1: #BDF9B5;
+  --chart-2: #45A982;
+  --sidebar-primary: #105641;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-ring: #105641;
 }
 
 html[data-theme="emerald"] {
@@ -334,10 +335,13 @@ html[data-theme="rose"] {
     line-height: 1.5;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+  .font-serif {
+    font-family: var(--font-serif), Georgia, serif;
+  }
   h1, h2 {
     font-family: var(--font-heading);
-    letter-spacing: -0.025em;
-    line-height: 1.12;
+    letter-spacing: -0.028em;
+    line-height: 1.08;
   }
   h3, h4, h5, h6 {
     letter-spacing: -0.018em;

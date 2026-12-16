@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           "/solutions",
           "/help",
           "/compare",
+          "/about",
           "/privacy",
           "/terms",
           "/contact",

@@ -70,14 +70,14 @@ export interface ThemeMeta {
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
     id: "zest",
-    name: "Zest",
-    tagline: "The signature palette — warm editorial paper & citrus ink.",
-    swatch: "#C83E0E",
+    name: "Zest Emerald",
+    tagline: "Warm Ivory, Midnight Emerald & Mint — signature Zest identity.",
+    swatch: "#105641",
   },
   {
     id: "violet",
-    name: "Violet",
-    tagline: "Confident studio violet — subtle and calm.",
+    name: "Slate Indigo",
+    tagline: "Secondary muted neutral option.",
     swatch: "oklch(0.526 0.247 293)",
   },
   {
