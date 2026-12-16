@@ -7,6 +7,10 @@ import { PipelineBoard } from "@/components/pipelines/pipeline-board";
 import { PipelineSettings } from "@/components/pipelines/pipeline-settings";
 import { DealForm } from "@/components/pipelines/deal-form";
 import { PipelineAnalytics } from "@/components/pipelines/pipeline-analytics";
+import { WonConfetti } from "@/components/pipelines/won-confetti";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/dashboard/skeleton";
+import { isWonStageName } from "@/lib/pipelines/board-helpers";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -75,6 +79,14 @@ export default function PipelinesPage() {
 
   // Guard against double-seeding (React StrictMode double-effect in dev).
   const seedAttempted = useRef(false);
+  const celebratedDealsRef = useRef<Set<string>>(new Set());
+  const [wonBurstKey, setWonBurstKey] = useState(0);
+
+  const celebrateWonDealOnce = useCallback((dealId: string) => {
+    if (celebratedDealsRef.current.has(dealId)) return;
+    celebratedDealsRef.current.add(dealId);
+    setWonBurstKey((k) => k + 1);
+  }, []);
 
   const loadPipelines = useCallback(async () => {
     const { data, error } = await supabase
@@ -220,10 +232,14 @@ export default function PipelinesPage() {
 
   const handleDealMoved = useCallback(
     async (dealId: string, newStageId: string) => {
+      const targetStage = stages.find((s) => s.id === newStageId);
       // Optimistic update — board already animated; just persist.
       setDeals((prev) =>
         prev.map((d) => (d.id === dealId ? { ...d, stage_id: newStageId } : d)),
       );
+      if (isWonStageName(targetStage?.name)) {
+        celebrateWonDealOnce(dealId);
+      }
       const { error } = await supabase
         .from("deals")
         .update({ stage_id: newStageId })
@@ -233,7 +249,7 @@ export default function PipelinesPage() {
         refreshDeals();
       }
     },
-    [supabase, refreshDeals, t],
+    [supabase, refreshDeals, t, stages, celebrateWonDealOnce],
   );
 
   const handleAddDeal = useCallback(
@@ -305,12 +321,28 @@ export default function PipelinesPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="h-8 w-48 animate-pulse rounded bg-muted" />
-          <div className="h-9 w-28 animate-pulse rounded-lg bg-muted" />
+          <Skeleton className="h-9 w-48 rounded-[6px]" />
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-28 rounded-[6px]" />
+            <Skeleton className="h-9 w-28 rounded-[6px]" />
+          </div>
         </div>
-        <div className="flex gap-3">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-96 w-72 animate-pulse rounded-xl bg-muted/50" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 w-full rounded-[10px]" />
+          ))}
+        </div>
+        <div className="flex gap-3.5 overflow-hidden">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="w-[300px] shrink-0 space-y-2.5 rounded-[10px] border border-border bg-surface p-3.5"
+            >
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-24 w-full rounded-[10px]" />
+              <Skeleton className="h-24 w-full rounded-[10px]" />
+            </div>
           ))}
         </div>
       </div>
@@ -318,27 +350,28 @@ export default function PipelinesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      <WonConfetti burstKey={wonBurstKey} />
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           {/* Pipeline selector dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors data-[popup-open]:bg-muted"
+              className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-surface px-3 text-sm text-foreground shadow-soft-1 transition-colors hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[popup-open]:bg-surface-muted"
             >
-              <GitBranch className="h-4 w-4 text-primary" />
+              <GitBranch className="size-4 text-primary" strokeWidth={1.5} />
               <span className="font-semibold">
                 {selectedPipeline?.name ?? t("selectPipeline")}
               </span>
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              <ChevronDown className="size-4 text-text-secondary" strokeWidth={1.5} />
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="start"
-              className="w-64 border-border bg-popover text-popover-foreground"
+              className="w-64 rounded-[10px] border-border bg-surface text-foreground shadow-soft-2"
             >
               {pipelines.length === 0 && (
-                <DropdownMenuItem disabled className="text-muted-foreground">
+                <DropdownMenuItem disabled className="text-text-secondary">
                   {t("noPipelinesYet")}
                 </DropdownMenuItem>
               )}
@@ -348,11 +381,11 @@ export default function PipelinesPage() {
                   onClick={() => setSelectedPipelineId(p.id)}
                   className={
                     p.id === selectedPipelineId
-                      ? "text-primary"
-                      : "text-popover-foreground"
+                      ? "font-medium text-primary"
+                      : "text-foreground"
                   }
                 >
-                  <GitBranch className="mr-2 h-3.5 w-3.5" />
+                  <GitBranch className="mr-2 size-3.5" strokeWidth={1.5} />
                   {p.name}
                 </DropdownMenuItem>
               ))}
@@ -360,9 +393,9 @@ export default function PipelinesPage() {
               {selectedPipeline && (
                 <DropdownMenuItem
                   onClick={() => setSettingsOpen(true)}
-                  className="text-popover-foreground"
+                  className="text-foreground"
                 >
-                  <Settings className="mr-2 h-3.5 w-3.5" />
+                  <Settings className="mr-2 size-3.5" strokeWidth={1.5} />
                   {t("managePipelines")}
                 </DropdownMenuItem>
               )}
@@ -376,9 +409,8 @@ export default function PipelinesPage() {
             canAct={canEditSettings}
             gateReason={tGate("reasons.createPipelines")}
             onClick={() => setNewPipelineOpen(true)}
-            className="border-border bg-card text-foreground hover:bg-muted"
           >
-            <Plus className="mr-1 h-4 w-4" />
+            <Plus className="mr-1 size-4" strokeWidth={1.5} />
             {t("addPipeline")}
           </GatedButton>
           <GatedButton
@@ -386,9 +418,8 @@ export default function PipelinesPage() {
             gateReason={tGate("reasons.createDeals")}
             disabled={!selectedPipelineId || stages.length === 0}
             onClick={() => handleAddDeal()}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            <Plus className="mr-1 h-4 w-4" />
+            <Plus className="mr-1 size-4" strokeWidth={1.5} />
             {t("addDeal")}
           </GatedButton>
         </div>
@@ -396,24 +427,21 @@ export default function PipelinesPage() {
 
       {/* Board */}
       {pipelines.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-20">
-          <GitBranch className="h-12 w-12 text-muted-foreground" />
-          <h3 className="mt-4 text-lg font-medium text-foreground">
-            {t("noPipelinesYet")}
-          </h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t("createToStartTracking")}
-          </p>
-          <GatedButton
-            canAct={canEditSettings}
-            gateReason={tGate("reasons.createPipelines")}
-            onClick={() => setNewPipelineOpen(true)}
-            className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="mr-1 h-4 w-4" />
-            {t("createPipeline")}
-          </GatedButton>
-        </div>
+        <EmptyState
+          illustration={<GitBranch className="size-9 text-text-tertiary" strokeWidth={1.5} />}
+          title={t("noPipelinesYet")}
+          description={t("createToStartTracking")}
+          action={
+            <GatedButton
+              canAct={canEditSettings}
+              gateReason={tGate("reasons.createPipelines")}
+              onClick={() => setNewPipelineOpen(true)}
+            >
+              <Plus className="mr-1 size-4" strokeWidth={1.5} />
+              {t("createPipeline")}
+            </GatedButton>
+          }
+        />
       ) : (
         <>
           <PipelineAnalytics stages={stages} deals={deals} />
@@ -429,37 +457,35 @@ export default function PipelinesPage() {
 
       {/* New Pipeline Dialog */}
       <Dialog open={newPipelineOpen} onOpenChange={setNewPipelineOpen}>
-        <DialogContent className="sm:max-w-sm bg-popover border-border">
+        <DialogContent className="rounded-[14px] border-border bg-surface shadow-soft-2 sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-popover-foreground">{t("newPipeline")}</DialogTitle>
+            <DialogTitle className="text-foreground">{t("newPipeline")}</DialogTitle>
           </DialogHeader>
           <div className="py-2">
-            <Label className="text-muted-foreground">{t("pipelineName")}</Label>
+            <Label className="text-xs font-medium text-text-secondary">{t("pipelineName")}</Label>
             <Input
               value={newPipelineName}
               onChange={(e) => setNewPipelineName(e.target.value)}
               placeholder={t("pipelineNamePlaceholder")}
-              className="mt-2 bg-muted border-border text-foreground"
+              className="mt-2"
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleCreatePipeline();
               }}
             />
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 text-xs text-text-secondary">
               {t("defaultStagesDesc")}
             </p>
           </div>
-          <DialogFooter className="bg-popover/50 border-border">
+          <DialogFooter className="border-t border-border pt-4">
             <Button
               variant="outline"
               onClick={() => setNewPipelineOpen(false)}
-              className="border-border text-muted-foreground hover:bg-muted"
             >
               {t("cancel")}
             </Button>
             <Button
               onClick={handleCreatePipeline}
               disabled={creating || !newPipelineName.trim()}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               {creating ? t("creating") : t("createPipelineBtn")}
             </Button>
@@ -492,6 +518,7 @@ export default function PipelinesPage() {
         stages={stages}
         defaultStageId={defaultStageId}
         onSaved={refreshDeals}
+        onWonDeal={celebrateWonDealOnce}
       />
     </div>
   );

@@ -1,14 +1,16 @@
+'use client'
+
 import { BarChart3 } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { cn } from '@/lib/utils'
-
 import { useTranslations } from 'next-intl'
 
+import { EmptyState as SharedEmptyState } from '@/components/ui/empty-state'
+import { cn } from '@/lib/utils'
+
 /**
- * Shared empty-state panel for charts that can't render meaningfully
- * without a minimum amount of data. Kept minimal and uniform so the
- * three empty states on the dashboard don't each feel like a
- * different widget.
+ * Shared empty-state panel for dashboard cards that can't render meaningfully
+ * without a minimum amount of data. Wraps the shared EmptyState primitive so
+ * every dashboard panel gets calm, consistent entrance motion and typography.
  */
 export function EmptyState({
   title,
@@ -23,19 +25,20 @@ export function EmptyState({
 }) {
   const t = useTranslations('Dashboard.emptyState')
   const defaultTitle = t('title')
-  
+
   return (
-    <div
+    <SharedEmptyState
+      illustration={
+        <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+      }
+      title={title || defaultTitle}
+      description={hint}
       className={cn(
-        'flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card/40 px-4 py-6 text-center',
+        'min-h-40 border-dashed bg-surface-muted/40 px-4 py-6 shadow-none',
         className,
       )}
-    >
-      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <Icon className="h-5 w-5" />
-      </div>
-      <p className="text-sm font-medium text-muted-foreground">{title || defaultTitle}</p>
-      {hint && <p className="max-w-xs text-xs text-muted-foreground">{hint}</p>}
-    </div>
+    />
   )
 }

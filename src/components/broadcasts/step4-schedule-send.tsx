@@ -7,6 +7,8 @@ import { createClient } from '@/lib/supabase/client';
 import { MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NumberTicker } from '@/components/ui/number-ticker';
+import { TRANSITION, useReducedMotion } from '@/lib/motion';
 import {
   Dialog,
   DialogContent,
@@ -44,6 +46,7 @@ export function Step4ScheduleSend({
 }: Step4Props) {
   const t = useTranslations('Broadcasts.wizard');
   const locale = useLocale();
+  const reducedMotion = useReducedMotion();
   const [showConfirm, setShowConfirm] = useState(false);
   const [estimatedReach, setEstimatedReach] = useState<number>(0);
   const [loadingReach, setLoadingReach] = useState(true);
@@ -120,8 +123,12 @@ export function Step4ScheduleSend({
                 <Loader2 className="h-3 w-3 animate-spin text-primary" />
               ) : (
                 <>
-                  <Users className="h-3.5 w-3.5 text-primary" />
-                  <p className="font-medium text-foreground">{estimatedReach.toLocaleString()}</p>
+                  <Users className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <NumberTicker
+                    value={estimatedReach}
+                    duration={0.5}
+                    className="font-medium text-foreground tabular-nums"
+                  />
                 </>
               )}
             </div>
@@ -143,23 +150,32 @@ export function Step4ScheduleSend({
             </div>
             <span className="text-xs font-medium text-primary">{progress}%</span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-muted">
+          <div
+            role="progressbar"
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+          >
             <div
-              className="h-1.5 rounded-full bg-primary transition-all duration-300"
-              style={{ width: `${progress}%` }}
+              className="h-1.5 w-full origin-left rounded-full bg-primary transition-transform"
+              style={{
+                transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})`,
+                transitionDuration: reducedMotion ? '0ms' : `${TRANSITION.base.duration * 1000}ms`,
+              }}
             />
           </div>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:pt-4">
         <Button
           variant="outline"
           onClick={onBack}
           disabled={isProcessing}
-          className="border-border text-muted-foreground"
+          className="min-h-11 sm:min-h-9 border-border text-muted-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('back')}
         </Button>
 
@@ -169,9 +185,9 @@ export function Step4ScheduleSend({
               variant="outline"
               onClick={onSaveDraft}
               disabled={!name.trim() || isProcessing}
-              className="border-border text-muted-foreground hover:bg-muted disabled:opacity-50"
+              className="min-h-11 sm:min-h-9 border-border text-muted-foreground hover:bg-muted disabled:opacity-50"
             >
-              <Save className="h-4 w-4" />
+              <Save className="h-4 w-4" aria-hidden="true" />
               {t('scheduleSend.saveDraft')}
             </Button>
           )}
@@ -181,7 +197,7 @@ export function Step4ScheduleSend({
             render={
               <Button
                 disabled={!name.trim() || isProcessing}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="min-h-11 sm:min-h-9 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               />
             }
           >

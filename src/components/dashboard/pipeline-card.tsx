@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { AlertTriangle, GitBranch } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
@@ -17,6 +18,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { formatCurrency } from '@/lib/currency'
 import { ratio, type DashboardOverview } from '@/lib/dashboard/overview'
+import { TRANSITION, useReducedMotion } from '@/lib/motion'
 import { EmptyState } from './empty-state'
 import { Skeleton } from './skeleton'
 
@@ -29,6 +31,7 @@ export function PipelineCard({
 }) {
   const t = useTranslations('Dashboard.overview.pipeline')
   const format = useFormatter()
+  const reducedMotion = useReducedMotion()
   const [chosen, setChosen] = useState<string | null>(null)
 
   const pipelines = data?.pipeline.pipelines ?? []
@@ -80,10 +83,12 @@ export function PipelineCard({
                   <p className="truncate text-foreground">{s.name}</p>
                   <p className="text-xs text-muted-foreground">{t('deals', { count: s.dealCount })}</p>
                 </div>
-                <div className="h-4 rounded bg-muted">
-                  <div
-                    className="h-full rounded bg-primary"
-                    style={{ width: `${(s.totalValue / maxValue) * 100}%` }}
+                <div className="h-4 overflow-hidden rounded bg-muted">
+                  <motion.div
+                    className="h-full w-full origin-left rounded bg-primary"
+                    initial={reducedMotion ? false : { scaleX: 0 }}
+                    animate={{ scaleX: maxValue > 0 ? s.totalValue / maxValue : 0 }}
+                    transition={reducedMotion ? { duration: 0 } : TRANSITION.base}
                   />
                 </div>
                 <span className="text-right font-medium text-foreground tabular-nums">

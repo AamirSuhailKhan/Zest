@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
+import { AuthScreen, InlineAlert } from "@/components/auth/auth-card-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,11 +51,11 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <Card className="w-full max-w-md border-border bg-card">
+      <AuthScreen>
+        <Card className="border-border bg-card shadow-soft-1">
           <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <CheckCircle className="h-6 w-6 text-primary" />
+            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              <CheckCircle className="h-6 w-6" aria-hidden="true" />
             </div>
             <CardTitle className="text-xl text-foreground">
               {t("checkEmailTitle")}
@@ -63,32 +64,29 @@ export default function ForgotPasswordPage() {
               {t.rich("checkEmailDesc", {
                 email,
                 strong: (chunks) => (
-                  <span className="text-foreground">{chunks}</span>
+                  <span className="font-medium text-foreground">{chunks}</span>
                 ),
               })}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Link href="/login">
-              <Button
-                variant="outline"
-                className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
+              <Button variant="outline" className="h-11 sm:h-10 w-full">
                 {t("backToSignIn")}
               </Button>
             </Link>
           </CardContent>
         </Card>
-      </div>
+      </AuthScreen>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-md border-border bg-card">
+    <AuthScreen>
+      <Card className="border-border bg-card shadow-soft-1">
         <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <MessageSquare className="h-6 w-6 text-primary" />
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <MessageSquare className="h-6 w-6" aria-hidden="true" />
           </div>
           <CardTitle className="text-xl text-foreground">{t("title")}</CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -97,14 +95,10 @@ export default function ForgotPasswordPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleReset} className="flex flex-col gap-4">
-            {error && (
-              <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-                {error}
-              </div>
-            )}
+            <InlineAlert tone="error" message={error} />
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-muted-foreground">
+              <Label htmlFor="email" className="text-foreground">
                 {t("emailLabel")}
               </Label>
               <Input
@@ -114,28 +108,28 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="border-border bg-muted text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                className="min-h-11 sm:min-h-9"
               />
             </div>
 
             <Button
               type="submit"
-              disabled={loading}
-              className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              loading={loading}
+              className="mt-2 h-11 sm:h-10 w-full"
             >
-              {loading ? t("sending") : t("sendLink")}
+              {t("sendLink")}
             </Button>
           </form>
 
           <Link
             href="/login"
-            className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+            className="mt-6 flex min-h-11 sm:min-h-8 items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-md"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t("backToSignIn")}
           </Link>
         </CardContent>
       </Card>
-    </div>
+    </AuthScreen>
   );
 }

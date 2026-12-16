@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation"
 import {
   ArrowLeft,
   Check,
-  Loader2,
   X,
   ChevronDown,
   ChevronRight,
+  Zap,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 
@@ -19,6 +19,11 @@ import type {
   AutomationLogStepResult,
 } from "@/types"
 import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Skeleton } from "@/components/dashboard/skeleton"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { StatusPill } from "@/components/broadcasts/status-badge"
+import { getRunStatusMeta } from "@/lib/broadcast-status"
 import { cn } from "@/lib/utils"
 import { formatRelative } from "@/lib/automations/trigger-meta"
 
@@ -78,8 +83,19 @@ export default function AutomationLogsPage({
 
   if (!automation || logs === null) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="space-y-6">
+        <div className="flex items-center gap-3">
+          <Skeleton className="size-9 rounded-md" />
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+        </div>
+        <div className="space-y-2">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-xl" />
+          ))}
+        </div>
       </div>
     )
   }
@@ -102,62 +118,80 @@ export default function AutomationLogsPage({
       </div>
 
       {logs.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40">
-          <p className="text-sm text-foreground">{t("emptyTitle")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("emptyDesc")}
-          </p>
-        </div>
+        <EmptyState
+          illustration={
+            <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Zap className="size-6" aria-hidden="true" />
+            </span>
+          }
+          title={t("emptyTitle")}
+          description={t("emptyDesc")}
+        />
       ) : (
         <ul className="space-y-2">
           {logs.map((log) => {
             const isOpen = openLogId === log.id
+            const fullTime = new Date(log.created_at).toLocaleString()
             return (
               <li
                 key={log.id}
-                className="rounded-xl border border-border bg-card"
+                className="rounded-xl border border-border bg-card shadow-soft-1"
               >
                 <button
                   type="button"
                   onClick={() => setOpenLogId(isOpen ? null : log.id)}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left"
+                  aria-expanded={isOpen}
+                  className="flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-xl"
                 >
                   {isOpen ? (
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   )}
                   <StatusBadge status={log.status} t={t} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium text-foreground">
                       {log.contact?.name ?? log.contact?.phone ?? t("unknownContact")}
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">
+                    <div className="truncate text-xs text-muted-foreground tabular-nums">
                       {log.trigger_event} · {log.steps_executed?.length ?? 0}{" "}
                       {log.steps_executed?.length === 1 ? t("step", { count: 1 }).replace("1 ", "") : t("stepPlural", { count: log.steps_executed?.length ?? 0 }).replace(/^[0-9]+ /, "")}
                     </div>
                   </div>
-                  <div className="text-xs text-muted-foreground">
-                    {formatRelative(log.created_at, tRelative)}
-                  </div>
+                  <Tooltip>
+                    <TooltipTrigger
+                      onClick={(e) => e.stopPropagation()}
+                      className="shrink-0 text-xs text-muted-foreground tabular-nums underline decoration-dotted decoration-border underline-offset-4"
+                    >
+                      {formatRelative(log.created_at, tRelative)}
+                    </TooltipTrigger>
+                    <TooltipContent>{fullTime}</TooltipContent>
+                  </Tooltip>
                 </button>
-                {isOpen && (
-                  <div className="border-t border-border px-4 py-3">
-                    {log.error_message && (
-                      <p className="mb-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-                        {log.error_message}
-                      </p>
-                    )}
-                    <ul className="space-y-1.5">
-                      {(log.steps_executed ?? []).map((r, i) => (
-                        <StepRow key={i} result={r} />
-                      ))}
-                      {(log.steps_executed ?? []).length === 0 && (
-                        <li className="text-xs text-muted-foreground">{t("noSteps")}</li>
+                <div
+                  className={cn(
+                    "grid transition-[grid-template-rows] duration-200 ease-out",
+                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <div className="border-t border-border px-4 py-3">
+                      {log.error_message && (
+                        <p className="mb-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-status-critical">
+                          {log.error_message}
+                        </p>
                       )}
-                    </ul>
+                      <ul className="space-y-1.5">
+                        {(log.steps_executed ?? []).map((r, i) => (
+                          <StepRow key={i} result={r} />
+                        ))}
+                        {(log.steps_executed ?? []).length === 0 && (
+                          <li className="text-xs text-muted-foreground">{t("noSteps")}</li>
+                        )}
+                      </ul>
+                    </div>
                   </div>
-                )}
+                </div>
               </li>
             )
           })}
@@ -168,21 +202,13 @@ export default function AutomationLogsPage({
 }
 
 function StatusBadge({ status, t }: { status: AutomationLog["status"], t: ReturnType<typeof useTranslations> }) {
-  const classes =
-    status === "success"
-      ? "border-primary/30 bg-primary/10 text-primary"
-      : status === "partial"
-      ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-      : "border-red-500/30 bg-red-500/10 text-red-300"
+  const mappedKey = status === "success" ? "completed" : status
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
-        classes,
-      )}
-    >
-      {t(`status.${status}`)}
-    </span>
+    <StatusPill
+      status={getRunStatusMeta(mappedKey)}
+      label={t(`status.${status}`)}
+      className="text-[11px]"
+    />
   )
 }
 

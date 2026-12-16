@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   DndContext,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -11,11 +12,13 @@ import {
 } from "@dnd-kit/core";
 import {
   SortableContext,
+  sortableKeyboardCoordinates,
   useSortable,
   arrayMove,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { AnimatePresence, motion } from "motion/react";
 import { createClient } from "@/lib/supabase/client";
 import type { Pipeline, PipelineStage } from "@/types";
 import {
@@ -23,6 +26,8 @@ import {
   reconcileStages,
   sortByPosition,
 } from "@/lib/pipelines/stage-sync";
+import { STAGE_COLOR_LABELS } from "@/lib/pipelines/board-helpers";
+import { TRANSITION, useReducedMotion } from "@/lib/motion";
 import {
   Dialog,
   DialogContent,
@@ -75,6 +80,7 @@ export function PipelineSettings({
   onCreateNewPipeline,
 }: PipelineSettingsProps) {
   const t = useTranslations("Pipelines.settings");
+  const reducedMotion = useReducedMotion();
   const supabase = createClient();
 
   const [name, setName] = useState(pipeline.name);
@@ -107,6 +113,7 @@ export function PipelineSettings({
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   function handleReorder(event: DragEndEvent) {
@@ -222,20 +229,20 @@ export function PipelineSettings({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-popover border-border max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-h-[85vh] overflow-y-auto rounded-[14px] border-border bg-surface shadow-soft-2 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-popover-foreground">{t("managePipeline")}</DialogTitle>
+          <DialogTitle className="text-foreground">{t("managePipeline")}</DialogTitle>
         </DialogHeader>
 
         {showDeleteConfirm ? (
           <div className="py-4">
-            <div className="flex items-center gap-3 rounded-lg border border-red-500/30 bg-red-500/10 p-4">
-              <AlertTriangle className="h-5 w-5 shrink-0 text-red-400" />
+            <div className="flex items-center gap-3 rounded-[10px] border border-danger/35 bg-danger/10 p-4">
+              <AlertTriangle className="size-5 shrink-0 text-danger" strokeWidth={1.5} />
               <div>
-                <p className="text-sm font-medium text-red-400">
+                <p className="text-sm font-medium text-danger">
                   {t("deletePipeline")}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-text-secondary">
                   {t("deletePipelineDesc")}
                 </p>
               </div>
@@ -244,14 +251,13 @@ export function PipelineSettings({
               <Button
                 variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
-                className="border-border bg-transparent text-muted-foreground hover:bg-muted"
               >
                 {t("cancel")}
               </Button>
               <Button
+                variant="destructive"
                 onClick={handleDeletePipeline}
                 disabled={deleting}
-                className="bg-red-600 text-white hover:bg-red-700"
               >
                 {deleting ? t("deleting") : t("deletePipelineBtn")}
               </Button>
@@ -260,17 +266,16 @@ export function PipelineSettings({
         ) : (
           <>
             <div className="grid gap-4 py-2">
-              <div className="grid gap-2">
-                <Label className="text-muted-foreground">{t("pipelineName")}</Label>
+              <div className="grid gap-1.5">
+                <Label className="text-xs font-medium text-text-secondary">{t("pipelineName")}</Label>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="border-border bg-muted text-foreground"
                 />
               </div>
 
               <div className="grid gap-2">
-                <Label className="text-muted-foreground">{t("stages")}</Label>
+                <Label className="text-xs font-medium text-text-secondary">{t("stages")}</Label>
                 <DndContext
                   sensors={sensors}
                   collisionDetection={closestCenter}
@@ -281,54 +286,71 @@ export function PipelineSettings({
                     strategy={verticalListSortingStrategy}
                   >
                     <div className="space-y-2">
-                      {localStages.map((stage, index) => (
-                        <SortableStageRow
-                          key={stage.id}
-                          stage={stage}
-                          onNameChange={(v) => {
-                            const updated = [...localStages];
-                            updated[index] = { ...updated[index], name: v };
-                            setLocalStages(updated);
-                          }}
-                          onColorChange={(v) => {
-                            const updated = [...localStages];
-                            updated[index] = { ...updated[index], color: v };
-                            setLocalStages(updated);
-                          }}
-                          onRemove={() => handleRemoveStage(stage.id)}
-                          colors={STAGE_COLORS}
-                          t={t}
-                        />
-                      ))}
+                      <AnimatePresence initial={false}>
+                        {localStages.map((stage, index) => (
+                          <motion.div
+                            key={stage.id}
+                            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                            transition={TRANSITION.fast}
+                          >
+                            <SortableStageRow
+                              stage={stage}
+                              onNameChange={(v) => {
+                                const updated = [...localStages];
+                                updated[index] = { ...updated[index], name: v };
+                                setLocalStages(updated);
+                              }}
+                              onColorChange={(v) => {
+                                const updated = [...localStages];
+                                updated[index] = { ...updated[index], color: v };
+                                setLocalStages(updated);
+                              }}
+                              onRemove={() => handleRemoveStage(stage.id)}
+                              colors={STAGE_COLORS}
+                              t={t}
+                            />
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
                     </div>
                   </SortableContext>
                 </DndContext>
 
                 {/* Add new stage */}
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {STAGE_COLORS.map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      onClick={() => setNewStageColor(color)}
-                      className="h-5 w-5 rounded-full border-2 transition-transform hover:scale-110"
-                      style={{
-                        backgroundColor: color,
-                        borderColor:
-                          newStageColor === color
-                            ? "var(--foreground)"
-                            : "transparent",
-                      }}
-                      aria-label={t("pickColor", { color })}
-                    />
-                  ))}
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {STAGE_COLORS.map((color) => {
+                    const colorKey = STAGE_COLOR_LABELS[color] ?? "blue";
+                    const colorName = t(`colors.${colorKey}`);
+                    return (
+                      <button
+                        key={color}
+                        type="button"
+                        onClick={() => setNewStageColor(color)}
+                        className="size-5 rounded-full border-2 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        style={{
+                          backgroundColor: color,
+                          borderColor:
+                            newStageColor === color
+                              ? "var(--foreground)"
+                              : "transparent",
+                        }}
+                        title={colorName}
+                        aria-label={t("pickColor", { color: colorName })}
+                      />
+                    );
+                  })}
+                  <span className="ml-1 text-[11px] font-medium text-text-secondary">
+                    {t(`colors.${STAGE_COLOR_LABELS[newStageColor] ?? "blue"}`)}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Input
                     value={newStageName}
                     onChange={(e) => setNewStageName(e.target.value)}
                     placeholder={t("newStageNamePlaceholder")}
-                    className="border-border bg-muted text-sm text-foreground"
+                    className="text-sm"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") handleAddStage();
                     }}
@@ -338,9 +360,9 @@ export function PipelineSettings({
                     size="sm"
                     onClick={handleAddStage}
                     disabled={!newStageName.trim()}
-                    className="shrink-0 border-border bg-transparent text-muted-foreground hover:bg-muted"
+                    className="shrink-0"
                   >
-                    <Plus className="mr-1 h-3 w-3" />
+                    <Plus className="mr-1 size-3.5" strokeWidth={1.5} />
                     {t("add")}
                   </Button>
                 </div>
@@ -349,31 +371,30 @@ export function PipelineSettings({
               <Button
                 variant="outline"
                 onClick={onCreateNewPipeline}
-                className="w-full border-border bg-transparent text-muted-foreground hover:bg-muted"
+                className="w-full"
               >
-                <Plus className="mr-1 h-3 w-3" />
+                <Plus className="mr-1 size-3.5" strokeWidth={1.5} />
                 {t("createNewPipeline")}
               </Button>
             </div>
 
-            <DialogFooter className="border-border bg-popover/50">
+            <DialogFooter className="border-t border-border pt-4">
               <Button
+                variant="destructive"
                 onClick={() => setShowDeleteConfirm(true)}
-                className="mr-auto bg-red-600 text-white hover:bg-red-700"
+                className="mr-auto"
               >
                 {t("deletePipeline")}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="border-border bg-transparent text-muted-foreground hover:bg-muted"
               >
                 {t("cancel")}
               </Button>
               <Button
                 onClick={handleSave}
                 disabled={saving || !name.trim()}
-                className="bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 {saving ? t("saving") : t("saveChanges")}
               </Button>
@@ -414,16 +435,16 @@ function SortableStageRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center gap-2 rounded-lg border border-border bg-muted p-2"
+      className="flex items-center gap-2 rounded-[8px] border border-border bg-surface-muted/70 p-2"
     >
       <button
         type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing"
+        className="cursor-grab touch-none rounded p-1 text-text-tertiary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
         aria-label={t("dragToReorder")}
       >
-        <GripVertical className="h-4 w-4" />
+        <GripVertical className="size-4" strokeWidth={1.5} />
       </button>
       <ColorSwatch value={stage.color} onChange={onColorChange} colors={colors} t={t} />
       <Input
@@ -435,9 +456,10 @@ function SortableStageRow({
         variant="ghost"
         size="icon-xs"
         onClick={onRemove}
-        className="text-muted-foreground hover:text-red-400"
+        aria-label={t("deletePipelineBtn")}
+        className="text-text-tertiary hover:text-danger"
       >
-        <Trash2 className="h-3 w-3" />
+        <Trash2 className="size-3.5" strokeWidth={1.5} />
       </Button>
     </div>
   );
@@ -456,35 +478,52 @@ function ColorSwatch({
   t: any;
 }) {
   const [open, setOpen] = useState(false);
+  const currentColorKey = STAGE_COLOR_LABELS[value] ?? "blue";
+  const currentColorLabel = t(`colors.${currentColorKey}`);
   return (
     <div className="relative">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="h-4 w-4 rounded-full border border-border"
-        style={{ backgroundColor: value }}
-        aria-label={t("changeColor")}
-      />
+        className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-1.5 py-0.5 text-[10px] font-medium text-text-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={`${t("changeColor")}: ${currentColorLabel}`}
+      >
+        <span
+          className="size-2.5 shrink-0 rounded-full"
+          style={{ backgroundColor: value }}
+          aria-hidden="true"
+        />
+        <span>{currentColorLabel}</span>
+      </button>
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-6 z-20 flex flex-wrap gap-1 rounded-lg border border-border bg-popover p-2 shadow-lg w-36">
-            {colors.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => {
-                  onChange(c);
-                  setOpen(false);
-                }}
-                className="h-5 w-5 rounded-full border-2 transition-transform hover:scale-110"
-                style={{
-                  backgroundColor: c,
-                  borderColor:
-                    c === value ? "var(--foreground)" : "transparent",
-                }}
-              />
-            ))}
+          <div className="absolute top-7 left-0 z-20 grid w-44 grid-cols-2 gap-1 rounded-[10px] border border-border bg-surface p-2 shadow-soft-2">
+            {colors.map((c) => {
+              const key = STAGE_COLOR_LABELS[c] ?? "blue";
+              const label = t(`colors.${key}`);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => {
+                    onChange(c);
+                    setOpen(false);
+                  }}
+                  className="flex items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-left text-[11px] text-foreground transition-colors hover:bg-surface-muted"
+                >
+                  <span
+                    className="size-3 shrink-0 rounded-full border"
+                    style={{
+                      backgroundColor: c,
+                      borderColor:
+                        c === value ? "var(--foreground)" : "transparent",
+                    }}
+                  />
+                  <span className="truncate">{label}</span>
+                </button>
+              );
+            })}
           </div>
         </>
       )}

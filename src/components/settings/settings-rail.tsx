@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 
+import { SPRING, useReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import {
   RAIL_GROUPS,
@@ -32,6 +34,7 @@ export function SettingsRail({
   hints?: Partial<Record<SettingsSection, ReactNode>>;
 }) {
   const t = useTranslations('Settings');
+  const reducedMotion = useReducedMotion();
   const activeRef = useRef<HTMLButtonElement>(null);
 
   // When horizontal (mobile), keep the active chip in view. On desktop
@@ -81,19 +84,27 @@ export function SettingsRail({
                   onClick={() => onSelect(s)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium whitespace-nowrap transition-colors',
+                    'relative flex min-h-11 lg:min-h-9 shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                     'lg:w-full',
                     isActive
-                      ? 'bg-primary-soft text-primary'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      ? 'text-primary'
+                      : 'text-muted-foreground hover:bg-surface-muted hover:text-foreground',
                   )}
                 >
-                  <Icon className="size-4 shrink-0" />
-                  <span className="flex-1">{t(`sections.${s}`)}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="settings-rail-pill"
+                      transition={reducedMotion ? { duration: 0 } : SPRING.snappy}
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 rounded-lg bg-primary-soft"
+                    />
+                  )}
+                  <Icon className="relative size-4 shrink-0" aria-hidden="true" />
+                  <span className="relative flex-1">{t(`sections.${s}`)}</span>
                   {hints?.[s] != null ? (
                     <span
                       className={cn(
-                        'hidden items-center gap-1.5 text-xs lg:inline-flex',
+                        'relative hidden items-center gap-1.5 text-xs lg:inline-flex',
                         isActive ? 'text-primary' : 'text-muted-foreground',
                       )}
                     >

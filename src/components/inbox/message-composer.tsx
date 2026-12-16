@@ -59,6 +59,7 @@ import { validateInteractivePayload } from "@/lib/whatsapp/interactive";
 import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
 import { SPRING, useReducedMotion } from "@/lib/motion";
+import { shouldAcceptAiSuggestionShortcut } from "@/lib/inbox/thread-helpers";
 
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
 export const CHAT_MEDIA_BUCKET = "chat-media" as const;
@@ -254,9 +255,9 @@ export function MessageComposer({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLTextAreaElement>) => {
-      if (e.key === "Tab" && aiSuggestion && !text.trim()) {
+      if (shouldAcceptAiSuggestionShortcut(e, Boolean(aiSuggestion))) {
         e.preventDefault();
-        insertIntoTextarea(aiSuggestion, true);
+        if (aiSuggestion) insertIntoTextarea(aiSuggestion, true);
         return;
       }
       if (e.key === "Enter" && !e.shiftKey && enterSends) {
@@ -264,7 +265,7 @@ export function MessageComposer({
         handleSend();
       }
     },
-    [aiSuggestion, text, insertIntoTextarea, handleSend, enterSends],
+    [aiSuggestion, insertIntoTextarea, handleSend, enterSends],
   );
 
   const handleChange = useCallback(

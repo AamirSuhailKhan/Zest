@@ -8,6 +8,7 @@ import {
   getSessionWindowState,
   getTypewriterDurationMs,
   groupMessagesByDayAndSender,
+  shouldAcceptAiSuggestionShortcut,
 } from "./thread-helpers";
 
 function makeMsg(
@@ -156,5 +157,34 @@ describe("typewriter reveal helpers", () => {
     expect(computeTypewriterVisibleLength(100, 250, 500, false)).toBe(50);
     expect(computeTypewriterVisibleLength(100, 500, 500, false)).toBe(100);
     expect(computeTypewriterVisibleLength(100, 10, 500, true)).toBe(100);
+  });
+});
+
+describe("shouldAcceptAiSuggestionShortcut", () => {
+  it("accepts Ctrl+Enter and Cmd+Enter when a draft exists and never traps Tab", () => {
+    expect(
+      shouldAcceptAiSuggestionShortcut(
+        { key: "Enter", ctrlKey: true, metaKey: false, altKey: false },
+        true,
+      ),
+    ).toBe(true);
+    expect(
+      shouldAcceptAiSuggestionShortcut(
+        { key: "Enter", ctrlKey: false, metaKey: true, altKey: false },
+        true,
+      ),
+    ).toBe(true);
+    expect(
+      shouldAcceptAiSuggestionShortcut(
+        { key: "Tab", ctrlKey: false, metaKey: false, altKey: false },
+        true,
+      ),
+    ).toBe(false);
+    expect(
+      shouldAcceptAiSuggestionShortcut(
+        { key: "Enter", ctrlKey: true, metaKey: false, altKey: false },
+        false,
+      ),
+    ).toBe(false);
   });
 });

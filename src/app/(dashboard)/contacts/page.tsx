@@ -1,11 +1,16 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import type { Contact, Tag, ContactTag } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/dashboard/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Table,
   TableBody,
@@ -15,8 +20,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -48,6 +55,10 @@ import {
   ChevronRight,
   SlidersHorizontal,
   Filter,
+  Columns3,
+  Copy,
+  Check,
+  MessageSquare,
   X,
 } from 'lucide-react';
 import { ContactForm } from '@/components/contacts/contact-form';
@@ -55,7 +66,10 @@ import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
 import { CustomFieldsManager } from '@/components/contacts/custom-fields-manager';
 import { PhoneCountrySelect } from '@/components/contacts/phone-country-select';
+import { FloatingBulkBar } from '@/components/contacts/floating-bulk-bar';
 import { phoneCountryLikePattern } from '@/lib/contacts/phone-country';
+import { computeRangeSelection } from '@/lib/contacts/contact-ui-helpers';
+import { TRANSITION, useReducedMotion } from '@/lib/motion';
 import { useCan } from '@/hooks/use-can';
 import { useAuth } from '@/hooks/use-auth';
 import { GatedButton } from '@/components/ui/gated-button';
@@ -67,15 +81,37 @@ import {
 import { pageAfterRangeError, pageAfterShrink } from '@/lib/contacts/page-bounds';
 
 const PAGE_SIZE = 25;
+const COLUMNS_STORAGE_KEY = 'wacrm:contacts:columns';
+
+type OptionalColumn = 'phone' | 'email' | 'company' | 'tags' | 'createdAt';
+const DEFAULT_COLUMNS: Record<OptionalColumn, boolean> = {
+  phone: true,
+  email: true,
+  company: true,
+  tags: true,
+  createdAt: true,
+};
 
 interface ContactWithTags extends Contact {
   tags?: Tag[];
 }
 
 export default function ContactsPage() {
+  return (
+    <Suspense fallback={null}>
+      <ContactsPageInner />
+    </Suspense>
+  );
+}
+
+function ContactsPageInner() {
   const t = useTranslations('Contacts.page');
   const locale = useLocale();
   const tGate = useTranslations('GatedButton');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const wantsNew = searchParams.get('new') === '1';
+  const reducedMotion = useReducedMotion();
   const supabase = createClient();
   const canEdit = useCan('send-messages');
   const canEditSettings = useCan('edit-settings');
@@ -89,6 +125,10 @@ export default function ContactsPage() {
   // Tag filter — contacts shown must have ANY of these tags (OR).
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [countryCode, setCountryCode] = useState<string | null>(null);
+  const [visibleCols, setVisibleCols] = useState<Record<OptionalColumn, boolean>>(DEFAULT_COLUMNS);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const lastClickedRowIdRef = useRef<string | null>(null);
+  const shiftPressedRef = useRef(false);
 
   // Modals
   const [formOpen, setFormOpen] = useState(false);
@@ -235,7 +275,7 @@ export default function ContactsPage() {
 
     setContacts(enriched);
     setLoading(false);
-  }, [supabase, page, search, selectedTagIds, countryCode, tagsMap, t]);
+  }, [supabase, page, search, selectedTagIds, countryCode, tagsMap, t, setSelected]);
 
   // Load-once-on-mount-ish data fetches. Each setter inside runs
   // inside an async promise completion (Supabase await), not
@@ -258,6 +298,49 @@ export default function ContactsPage() {
     setEditContactTags([]);
     setFormOpen(true);
   }
+
+  // Hydrate column preferences safely after mount.
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      try {
+        const stored = localStorage.getItem(COLUMNS_STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored) as Partial<Record<OptionalColumn, boolean>>;
+          setVisibleCols((prev) => ({ ...prev, ...parsed }));
+        }
+      } catch {
+        // Ignore storage restrictions.
+      }
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  // Wire ?new=1 from Command Palette ("New contact") then clear param.
+  useEffect(() => {
+    if (!wantsNew) return;
+    const id = window.requestAnimationFrame(() => {
+      setEditContact(null);
+      setEditContactTags([]);
+      setFormOpen(true);
+      const nextParams = new URLSearchParams(searchParams.toString());
+      nextParams.delete('new');
+      const qs = nextParams.toString();
+      router.replace(qs ? `/contacts?${qs}` : '/contacts', { scroll: false });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [wantsNew, searchParams, router]);
+
+  const toggleColumn = useCallback((col: OptionalColumn) => {
+    setVisibleCols((prev) => {
+      const next = { ...prev, [col]: !prev[col] };
+      try {
+        localStorage.setItem(COLUMNS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage restrictions.
+      }
+      return next;
+    });
+  }, []);
 
   async function openEditForm(contact: Contact) {
     const { data } = await supabase
@@ -316,13 +399,29 @@ export default function ContactsPage() {
     });
   }
 
+  const orderedIds = useMemo(() => contacts.map((c) => c.id), [contacts]);
+
   function toggleSelect(id: string) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const shiftHeld = shiftPressedRef.current;
+    const anchorId = lastClickedRowIdRef.current;
+    shiftPressedRef.current = false;
+    setSelected((prev) =>
+      computeRangeSelection(orderedIds, prev, anchorId, id, shiftHeld),
+    );
+    lastClickedRowIdRef.current = id;
+  }
+
+  async function handleCopyPhone(contact: Contact) {
+    try {
+      await navigator.clipboard.writeText(contact.phone || contact.wa_username || '');
+      setCopiedId(contact.id);
+      toast.success(t('phoneCopied'));
+      window.setTimeout(() => {
+        setCopiedId((curr) => (curr === contact.id ? null : curr));
+      }, 1500);
+    } catch {
+      // Ignore clipboard failures in restricted contexts.
+    }
   }
 
   async function handleBulkDelete() {
@@ -370,24 +469,34 @@ export default function ContactsPage() {
     setPage(0);
   }
 
+  const visibleColCount =
+    2 + // checkbox + contact name/actions wrapper base -> wait: checkbox (1) + contact (1) + actions (1) = 3 + visible optional cols
+    1 +
+    (visibleCols.phone ? 1 : 0) +
+    (visibleCols.email ? 1 : 0) +
+    (visibleCols.company ? 1 : 0) +
+    (visibleCols.tags ? 1 : 0) +
+    (visibleCols.createdAt ? 1 : 0);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 pb-20">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
+            {t('title')}
+          </h1>
+          <p className="mt-1 text-[13px] text-text-secondary tabular-nums">
             {totalCount > 0 ? t('subtitle', { count: totalCount }) : t('subtitleZero')}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canEditSettings && (
             <Button
               variant="outline"
               onClick={() => setCustomFieldsOpen(true)}
-              className="border-border text-muted-foreground hover:bg-muted"
             >
-              <SlidersHorizontal className="size-4" />
+              <SlidersHorizontal className="size-4" strokeWidth={1.5} />
               {t('customFieldsBtn')}
             </Button>
           )}
@@ -396,28 +505,29 @@ export default function ContactsPage() {
             canAct={canEdit}
             gateReason={tGate('reasons.addOrImportContacts')}
             onClick={() => setImportOpen(true)}
-            className="border-border text-muted-foreground hover:bg-muted"
           >
-            <Upload className="size-4" />
+            <Upload className="size-4" strokeWidth={1.5} />
             {t('importBtn')}
           </GatedButton>
           <GatedButton
             canAct={canEdit}
             gateReason={tGate('reasons.addOrImportContacts')}
             onClick={openAddForm}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
-            <Plus className="size-4" />
+            <Plus className="size-4" strokeWidth={1.5} />
             {t('addContactBtn')}
           </GatedButton>
         </div>
       </div>
 
-      {/* Search + tag filter */}
-      <div className="space-y-2">
-        <div className="flex flex-col sm:flex-row gap-2">
-          <div className="relative w-full max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      {/* Search + filters + column visibility */}
+      <div className="space-y-2.5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-sm">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-tertiary"
+              strokeWidth={1.5}
+            />
             <Input
               value={search}
               onChange={(e) => {
@@ -427,311 +537,651 @@ export default function ContactsPage() {
                 setPage(0);
               }}
               placeholder={t('searchPlaceholder')}
-              className="pl-8 bg-card border-border text-foreground placeholder:text-muted-foreground"
+              aria-label={t('searchPlaceholder')}
+              className="pl-9 pr-8"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setPage(0);
+                }}
+                aria-label={t('clearFilters')}
+                className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-text-tertiary hover:bg-surface-muted hover:text-foreground"
+              >
+                <X className="size-3.5" strokeWidth={1.5} />
+              </button>
+            )}
           </div>
 
-          <Popover>
-            <PopoverTrigger
-              render={
-                <Button
-                  variant="outline"
-                  className="border-border text-muted-foreground hover:bg-muted shrink-0"
-                />
-              }
-            >
-              <Filter className="size-4" />
-              {t('filterByTags')}
-              {selectedTagIds.length > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
-                  {selectedTagIds.length}
-                </span>
-              )}
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-64 p-0">
-              <div className="flex items-center justify-between px-3 py-2 border-b border-border">
-                <span className="text-sm font-medium text-popover-foreground">
-                  {t('filterByTags')}
-                </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Popover>
+              <PopoverTrigger
+                render={
+                  <Button variant="outline" className="shrink-0" />
+                }
+              >
+                <Filter className="size-4" strokeWidth={1.5} />
+                {t('filterByTags')}
                 {selectedTagIds.length > 0 && (
-                  <button
-                    onClick={clearTagFilters}
-                    className="text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    {t('clearAll')}
-                  </button>
+                  <span className="ml-1 inline-flex items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold tabular-nums text-primary-foreground">
+                    {selectedTagIds.length}
+                  </span>
                 )}
-              </div>
-              {allTags.length === 0 ? (
-                <p className="px-3 py-4 text-sm text-muted-foreground text-center">
-                  {t('noTagsYet')}
-                </p>
-              ) : (
-                <div className="max-h-64 overflow-y-auto py-1">
-                  {allTags.map((tag) => (
-                    <label
-                      key={tag.id}
-                      className="flex items-center gap-2.5 px-3 py-1.5 cursor-pointer hover:bg-muted/50"
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-64 rounded-[10px] border-border bg-surface p-0 shadow-soft-2">
+                <div className="flex items-center justify-between border-b border-border px-3 py-2">
+                  <span className="text-[13px] font-medium text-foreground">
+                    {t('filterByTags')}
+                  </span>
+                  {selectedTagIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearTagFilters}
+                      className="text-xs text-text-secondary hover:text-foreground"
                     >
-                      <Checkbox
-                        checked={selectedTagIds.includes(tag.id)}
-                        onCheckedChange={() => toggleTagFilter(tag.id)}
-                        aria-label={t('filterByTag', { name: tag.name })}
-                      />
-                      <span
-                        className="size-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: tag.color }}
-                      />
-                      <span className="text-sm text-popover-foreground truncate">
-                        {tag.name}
-                      </span>
-                    </label>
-                  ))}
+                      {t('clearAll')}
+                    </button>
+                  )}
                 </div>
-              )}
-            </PopoverContent>
-          </Popover>
+                {allTags.length === 0 ? (
+                  <p className="px-3 py-4 text-center text-sm text-text-secondary">
+                    {t('noTagsYet')}
+                  </p>
+                ) : (
+                  <div className="max-h-64 overflow-y-auto py-1">
+                    {allTags.map((tag) => (
+                      <label
+                        key={tag.id}
+                        className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 hover:bg-surface-muted"
+                      >
+                        <Checkbox
+                          checked={selectedTagIds.includes(tag.id)}
+                          onCheckedChange={() => toggleTagFilter(tag.id)}
+                          aria-label={t('filterByTag', { name: tag.name })}
+                        />
+                        <span
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: tag.color }}
+                        />
+                        <span className="truncate text-sm text-foreground">
+                          {tag.name}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
 
-          <PhoneCountrySelect
-            value={countryCode}
-            onChange={(next) => {
-              setCountryCode(next);
-              setPage(0);
-            }}
-            className="shrink-0 hover:bg-muted"
-          />
+            <PhoneCountrySelect
+              value={countryCode}
+              onChange={(next) => {
+                setCountryCode(next);
+                setPage(0);
+              }}
+              className="shrink-0"
+            />
+
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    className="hidden shrink-0 sm:inline-flex"
+                    aria-label={t('columnsMenuLabel')}
+                  />
+                }
+              >
+                <Columns3 className="size-4" strokeWidth={1.5} />
+                {t('columnsBtn')}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44 rounded-[10px] border-border bg-surface shadow-soft-2">
+                {(['phone', 'email', 'company', 'tags', 'createdAt'] as const).map((col) => (
+                  <DropdownMenuCheckboxItem
+                    key={col}
+                    checked={visibleCols[col]}
+                    onCheckedChange={() => toggleColumn(col)}
+                  >
+                    {t(`tableColumns.${col}`)}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
-        {/* Active tag-filter chips */}
-        {selectedTagIds.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {selectedTagIds.map((id) => {
-              const tag = tagsMap[id];
-              if (!tag) return null;
-              return (
-                <span
-                  key={id}
-                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
-                  style={{
-                    backgroundColor: tag.color + '20',
-                    color: tag.color,
-                  }}
-                >
-                  {tag.name}
-                  <button
-                    onClick={() => toggleTagFilter(id)}
-                    aria-label={t('removeTagFilter', { name: tag.name })}
-                    className="hover:opacity-70"
+        {/* Active filter chips (scale + fade) */}
+        <AnimatePresence>
+          {(selectedTagIds.length > 0 || countryCode !== null) && (
+            <motion.div
+              key="contact-filter-chips"
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={TRANSITION.fast}
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {selectedTagIds.map((id) => {
+                const tag = tagsMap[id];
+                if (!tag) return null;
+                return (
+                  <motion.span
+                    key={id}
+                    layout={!reducedMotion}
+                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                    animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                    transition={TRANSITION.fast}
+                    className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
+                    style={{
+                      backgroundColor: tag.color + '18',
+                      borderColor: tag.color + '35',
+                      color: tag.color,
+                    }}
                   >
-                    <X className="size-3" />
+                    {tag.name}
+                    <button
+                      type="button"
+                      onClick={() => toggleTagFilter(id)}
+                      aria-label={t('removeTagFilter', { name: tag.name })}
+                      className="rounded-full hover:opacity-75"
+                    >
+                      <X className="size-3" strokeWidth={1.5} />
+                    </button>
+                  </motion.span>
+                );
+              })}
+              {countryCode && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-foreground">
+                  +{countryCode}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCountryCode(null);
+                      setPage(0);
+                    }}
+                    aria-label={t('clearFilters')}
+                    className="rounded-full text-text-secondary hover:text-foreground"
+                  >
+                    <X className="size-3" strokeWidth={1.5} />
                   </button>
                 </span>
-              );
-            })}
-            <button
-              onClick={clearTagFilters}
-              className="text-xs text-muted-foreground hover:text-foreground px-1"
-            >
-              {t('clearAll')}
-            </button>
-          </div>
-        )}
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  clearTagFilters();
+                  setCountryCode(null);
+                }}
+                className="px-1.5 text-xs text-text-secondary hover:text-foreground"
+              >
+                {t('clearAll')}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Bulk action bar */}
-      {selected.size > 0 && (
-        <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/40 px-4 py-2">
-          <p className="text-sm text-foreground">
-            {t('selectedCount', { count: selected.size })}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelected(new Set())}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              {t('clearSelection')}
-            </Button>
-            <GatedButton
-              variant="destructive"
-              size="sm"
-              canAct={canEdit}
-              gateReason={tGate('reasons.deleteContacts')}
-              onClick={() => setBulkDeleteOpen(true)}
-            >
-              <Trash2 className="size-4" />
-              {t('deleteSelected')}
-            </GatedButton>
+      {/* Mobile card list (< 640px) */}
+      <div className="space-y-2 sm:hidden">
+        {authLoading || (Boolean(user) && loading) ? (
+          <div className="space-y-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex items-center gap-3 rounded-[10px] border border-border bg-surface p-3"
+              >
+                <Skeleton className="size-10 shrink-0 rounded-full" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-2/5" />
+                  <Skeleton className="h-3 w-3/5" />
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
-      )}
-
-      {/* Table */}
-      <div className="rounded-lg border border-border overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="w-10">
-                <Checkbox
-                  checked={allOnPageSelected}
-                  indeterminate={!allOnPageSelected && someOnPageSelected}
-                  onCheckedChange={toggleSelectAll}
-                  disabled={contacts.length === 0}
-                  aria-label={t('selectAllOnPage')}
-                />
-              </TableHead>
-              <TableHead className="text-muted-foreground">{t('tableColumns.name')}</TableHead>
-              <TableHead className="text-muted-foreground">{t('tableColumns.phone')}</TableHead>
-              <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.email')}</TableHead>
-              <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.company')}</TableHead>
-              <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.tags')}</TableHead>
-              <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.createdAt')}</TableHead>
-              <TableHead className="text-muted-foreground w-12" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {authLoading || (Boolean(user) && loading) ? (
-              <TableRow className="border-border">
-                <TableCell colSpan={8} className="text-center py-12">
-                  <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="size-6 animate-spin text-primary" />
-                    <p className="text-sm text-muted-foreground">{t('loading')}</p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : contacts.length === 0 ? (
-              <TableRow className="border-border">
-                <TableCell colSpan={8} className="text-center py-12">
-                  <div className="flex flex-col items-center gap-2">
-                    <Users className="size-8 text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">
-                      {hasActiveFilters
-                        ? t('noContactsMatch')
-                        : t('noContactsYet')}
-                    </p>
-                    {!hasActiveFilters && (
-                      <GatedButton
-                        canAct={canEdit}
-                        gateReason={tGate('reasons.addOrImportContacts')}
-                        variant="outline"
-                        size="sm"
-                        onClick={openAddForm}
-                        className="mt-2 border-border text-muted-foreground hover:bg-muted"
-                      >
-                        <Plus className="size-3.5" />
-                        {t('addFirstContact')}
-                      </GatedButton>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : (
-              contacts.map((contact) => (
-                <TableRow
-                  key={contact.id}
-                  className="border-border hover:bg-muted/50 cursor-pointer"
-                  onClick={() => openDetail(contact.id)}
+        ) : contacts.length === 0 ? (
+          <EmptyState
+            illustration={<Users className="size-8 text-text-tertiary" strokeWidth={1.5} />}
+            title={hasActiveFilters ? t('noContactsMatch') : t('noContactsYet')}
+            description={hasActiveFilters ? t('emptyFilteredDesc') : t('emptyDesc')}
+            action={
+              hasActiveFilters ? (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearch('');
+                    setSelectedTagIds([]);
+                    setCountryCode(null);
+                    setPage(0);
+                  }}
                 >
-                  <TableCell onClick={(e) => e.stopPropagation()}>
+                  {t('clearFilters')}
+                </Button>
+              ) : (
+                <div className="flex flex-wrap justify-center gap-2">
+                  <GatedButton
+                    canAct={canEdit}
+                    gateReason={tGate('reasons.addOrImportContacts')}
+                    onClick={openAddForm}
+                  >
+                    <Plus className="size-4" strokeWidth={1.5} />
+                    {t('addFirstContact')}
+                  </GatedButton>
+                  <GatedButton
+                    variant="outline"
+                    canAct={canEdit}
+                    gateReason={tGate('reasons.addOrImportContacts')}
+                    onClick={() => setImportOpen(true)}
+                  >
+                    <Upload className="size-4" strokeWidth={1.5} />
+                    {t('importBtn')}
+                  </GatedButton>
+                </div>
+              )
+            }
+          />
+        ) : (
+          contacts.map((contact) => {
+            const isSelected = selected.has(contact.id);
+            const displayName = contact.name || t('unnamed');
+            return (
+              <div
+                key={contact.id}
+                className={
+                  isSelected
+                    ? 'rounded-[10px] border border-primary/35 bg-primary-soft/50 p-3 shadow-soft-1'
+                    : 'rounded-[10px] border border-border bg-surface p-3 shadow-soft-1'
+                }
+              >
+                <div className="flex items-start gap-2.5">
+                  <div
+                    className="flex min-h-[44px] min-w-[44px] items-center justify-center"
+                    onPointerDownCapture={(e) => {
+                      shiftPressedRef.current = e.shiftKey;
+                    }}
+                  >
                     <Checkbox
-                      checked={selected.has(contact.id)}
+                      checked={isSelected}
                       onCheckedChange={() => toggleSelect(contact.id)}
                       aria-label={t('selectContact', { name: contact.name || contact.phone })}
                     />
-                  </TableCell>
-                  <TableCell className="text-foreground font-medium">
-                    {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground font-mono text-xs">
-                    {contact.phone}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground hidden md:table-cell text-sm">
-                    {contact.email || <span className="text-muted-foreground">-</span>}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground hidden lg:table-cell text-sm">
-                    {contact.company || <span className="text-muted-foreground">-</span>}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <div className="flex flex-wrap gap-1">
-                      {contact.tags && contact.tags.length > 0 ? (
-                        contact.tags.slice(0, 3).map((tag) => (
-                          <span
-                            key={tag.id}
-                            className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
-                            style={{
-                              backgroundColor: tag.color + '20',
-                              color: tag.color,
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openDetail(contact.id)}
+                    className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 text-left"
+                  >
+                    <Avatar className="size-9 shrink-0">
+                      {contact.avatar_url && <AvatarImage src={contact.avatar_url} alt="" />}
+                      <AvatarFallback className="bg-surface-muted text-xs font-medium">
+                        {displayName.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {contact.name || <span className="italic text-text-secondary">{t('unnamed')}</span>}
+                      </p>
+                      <p className="truncate font-mono text-xs tabular-nums text-text-secondary">
+                        {contact.phone}
+                      </p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyPhone(contact)}
+                    aria-label={t('copyPhone')}
+                    className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[6px] text-text-secondary hover:bg-surface-muted hover:text-foreground"
+                  >
+                    {copiedId === contact.id ? (
+                      <Check className="size-4 text-primary" strokeWidth={1.5} />
+                    ) : (
+                      <Copy className="size-4" strokeWidth={1.5} />
+                    )}
+                  </button>
+                </div>
+                {contact.tags && contact.tags.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1 pl-11">
+                    {contact.tags.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag.id}
+                        className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+                        style={{
+                          backgroundColor: tag.color + '18',
+                          color: tag.color,
+                        }}
+                      >
+                        {tag.name}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Data Table (>= 640px) */}
+      <div className="hidden overflow-hidden rounded-[10px] border border-border bg-surface shadow-soft-1 sm:block">
+        <div className="max-h-[calc(100vh-17rem)] overflow-auto">
+          <Table aria-label={t('tableAriaLabel')}>
+            <TableHeader className="sticky top-0 z-10 bg-surface-muted/95 backdrop-blur-sm">
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead scope="col" className="w-10">
+                  <Checkbox
+                    checked={allOnPageSelected}
+                    indeterminate={!allOnPageSelected && someOnPageSelected}
+                    onCheckedChange={toggleSelectAll}
+                    disabled={contacts.length === 0}
+                    aria-label={t('selectAllOnPage')}
+                  />
+                </TableHead>
+                <TableHead scope="col" className="text-text-secondary">
+                  {t('tableColumns.contact')}
+                </TableHead>
+                {visibleCols.phone && (
+                  <TableHead scope="col" className="text-text-secondary">
+                    {t('tableColumns.phone')}
+                  </TableHead>
+                )}
+                {visibleCols.email && (
+                  <TableHead scope="col" className="hidden text-text-secondary md:table-cell">
+                    {t('tableColumns.email')}
+                  </TableHead>
+                )}
+                {visibleCols.company && (
+                  <TableHead scope="col" className="hidden text-text-secondary lg:table-cell">
+                    {t('tableColumns.company')}
+                  </TableHead>
+                )}
+                {visibleCols.tags && (
+                  <TableHead scope="col" className="hidden text-text-secondary md:table-cell">
+                    {t('tableColumns.tags')}
+                  </TableHead>
+                )}
+                {visibleCols.createdAt && (
+                  <TableHead scope="col" className="hidden text-text-secondary lg:table-cell">
+                    {t('tableColumns.createdAt')}
+                  </TableHead>
+                )}
+                <TableHead scope="col" className="w-28 text-right text-text-secondary">
+                  <span className="sr-only">{t('openContact')}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {authLoading || (Boolean(user) && loading) ? (
+                Array.from({ length: 8 }).map((_, i) => (
+                  <TableRow key={i} className="h-10 border-border hover:bg-transparent">
+                    <TableCell className="py-1.5">
+                      <Skeleton className="size-4 rounded-[4px]" />
+                    </TableCell>
+                    <TableCell className="py-1.5">
+                      <div className="flex items-center gap-2.5">
+                        <Skeleton className="size-7 shrink-0 rounded-full" />
+                        <Skeleton className="h-3.5 w-32" />
+                      </div>
+                    </TableCell>
+                    {visibleCols.phone && (
+                      <TableCell className="py-1.5">
+                        <Skeleton className="h-3.5 w-28" />
+                      </TableCell>
+                    )}
+                    {visibleCols.email && (
+                      <TableCell className="hidden py-1.5 md:table-cell">
+                        <Skeleton className="h-3.5 w-36" />
+                      </TableCell>
+                    )}
+                    {visibleCols.company && (
+                      <TableCell className="hidden py-1.5 lg:table-cell">
+                        <Skeleton className="h-3.5 w-24" />
+                      </TableCell>
+                    )}
+                    {visibleCols.tags && (
+                      <TableCell className="hidden py-1.5 md:table-cell">
+                        <Skeleton className="h-4 w-16 rounded-full" />
+                      </TableCell>
+                    )}
+                    {visibleCols.createdAt && (
+                      <TableCell className="hidden py-1.5 lg:table-cell">
+                        <Skeleton className="h-3.5 w-20" />
+                      </TableCell>
+                    )}
+                    <TableCell className="py-1.5" />
+                  </TableRow>
+                ))
+              ) : contacts.length === 0 ? (
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableCell colSpan={visibleColCount} className="p-6">
+                    <EmptyState
+                      illustration={<Users className="size-8 text-text-tertiary" strokeWidth={1.5} />}
+                      title={hasActiveFilters ? t('noContactsMatch') : t('noContactsYet')}
+                      description={hasActiveFilters ? t('emptyFilteredDesc') : t('emptyDesc')}
+                      className="border-dashed shadow-none"
+                      action={
+                        hasActiveFilters ? (
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              setSearch('');
+                              setSelectedTagIds([]);
+                              setCountryCode(null);
+                              setPage(0);
                             }}
                           >
-                            {tag.name}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-muted-foreground text-xs">-</span>
-                      )}
-                      {contact.tags && contact.tags.length > 3 && (
-                        <span className="text-[10px] text-muted-foreground">
-                          +{contact.tags.length - 3}
-                        </span>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">
-                    {new Date(contact.created_at).toLocaleDateString(locale, {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            className="text-muted-foreground hover:text-foreground"
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                        }
-                      >
-                        <MoreHorizontal className="size-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="end"
-                        className="bg-popover border-border"
-                      >
-                        <DropdownMenuItem
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditForm(contact);
-                          }}
-                          className="text-popover-foreground focus:bg-muted focus:text-foreground"
-                        >
-                          <Pencil className="size-4" />
-                          {t('editAction')}
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator className="bg-border" />
-                        <DropdownMenuItem
-                          variant="destructive"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            confirmDelete(contact);
-                          }}
-                        >
-                          <Trash2 className="size-4" />
-                          {t('deleteAction')}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                            {t('clearFilters')}
+                          </Button>
+                        ) : (
+                          <div className="flex flex-wrap justify-center gap-2">
+                            <GatedButton
+                              canAct={canEdit}
+                              gateReason={tGate('reasons.addOrImportContacts')}
+                              onClick={openAddForm}
+                            >
+                              <Plus className="size-4" strokeWidth={1.5} />
+                              {t('addFirstContact')}
+                            </GatedButton>
+                            <GatedButton
+                              variant="outline"
+                              canAct={canEdit}
+                              gateReason={tGate('reasons.addOrImportContacts')}
+                              onClick={() => setImportOpen(true)}
+                            >
+                              <Upload className="size-4" strokeWidth={1.5} />
+                              {t('importBtn')}
+                            </GatedButton>
+                          </div>
+                        )
+                      }
+                    />
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : (
+                contacts.map((contact) => {
+                  const isSelected = selected.has(contact.id);
+                  const displayName = contact.name || t('unnamed');
+                  return (
+                    <TableRow
+                      key={contact.id}
+                      data-state={isSelected ? 'selected' : undefined}
+                      className="group/row h-10 cursor-pointer border-border"
+                      onClick={() => openDetail(contact.id)}
+                    >
+                      <TableCell
+                        className="py-1.5"
+                        onClick={(e) => e.stopPropagation()}
+                        onPointerDownCapture={(e) => {
+                          shiftPressedRef.current = e.shiftKey;
+                        }}
+                      >
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={() => toggleSelect(contact.id)}
+                          aria-label={t('selectContact', { name: contact.name || contact.phone })}
+                        />
+                      </TableCell>
+                      <TableCell className="py-1.5 font-medium text-foreground">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar className="size-6 shrink-0">
+                            {contact.avatar_url && <AvatarImage src={contact.avatar_url} alt="" />}
+                            <AvatarFallback className="bg-surface-muted text-[11px] font-medium text-text-secondary">
+                              {displayName.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <span className="block truncate text-[13px] font-medium text-foreground">
+                              {contact.name || (
+                                <span className="italic text-text-secondary">{t('unnamed')}</span>
+                              )}
+                            </span>
+                            {!visibleCols.phone && contact.phone && (
+                              <span className="block truncate font-mono text-[11px] tabular-nums text-text-secondary">
+                                {contact.phone}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </TableCell>
+                      {visibleCols.phone && (
+                        <TableCell className="py-1.5 font-mono text-xs tabular-nums text-text-secondary">
+                          {contact.phone}
+                        </TableCell>
+                      )}
+                      {visibleCols.email && (
+                        <TableCell className="hidden py-1.5 text-[13px] text-text-secondary md:table-cell">
+                          {contact.email || <span className="text-text-tertiary">-</span>}
+                        </TableCell>
+                      )}
+                      {visibleCols.company && (
+                        <TableCell className="hidden py-1.5 text-[13px] text-text-secondary lg:table-cell">
+                          {contact.company || <span className="text-text-tertiary">-</span>}
+                        </TableCell>
+                      )}
+                      {visibleCols.tags && (
+                        <TableCell className="hidden py-1.5 md:table-cell">
+                          <div className="flex flex-wrap items-center gap-1">
+                            {contact.tags && contact.tags.length > 0 ? (
+                              contact.tags.slice(0, 2).map((tag) => (
+                                <span
+                                  key={tag.id}
+                                  className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium"
+                                  style={{
+                                    backgroundColor: tag.color + '18',
+                                    color: tag.color,
+                                  }}
+                                >
+                                  {tag.name}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-xs text-text-tertiary">-</span>
+                            )}
+                            {contact.tags && contact.tags.length > 2 && (
+                              <span className="text-[10px] tabular-nums text-text-tertiary">
+                                +{contact.tags.length - 2}
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
+                      )}
+                      {visibleCols.createdAt && (
+                        <TableCell className="hidden py-1.5 text-xs tabular-nums text-text-secondary lg:table-cell">
+                          {new Date(contact.created_at).toLocaleDateString(locale, {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
+                        </TableCell>
+                      )}
+                      <TableCell
+                        className="py-1.5 text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex items-center justify-end gap-0.5">
+                          <div className="flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100">
+                            <Link
+                              href="/inbox"
+                              aria-label={t('messageContact')}
+                              title={t('messageContact')}
+                              className="inline-flex size-7 items-center justify-center rounded-[6px] text-text-secondary transition-colors hover:bg-surface-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <MessageSquare className="size-3.5" strokeWidth={1.5} />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyPhone(contact)}
+                              aria-label={t('copyPhone')}
+                              title={t('copyPhone')}
+                              className="inline-flex size-7 items-center justify-center rounded-[6px] text-text-secondary transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              {copiedId === contact.id ? (
+                                <Check className="size-3.5 text-primary" strokeWidth={1.5} />
+                              ) : (
+                                <Copy className="size-3.5" strokeWidth={1.5} />
+                              )}
+                            </button>
+                          </div>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={t('editAction')}
+                                  className="text-text-secondary hover:text-foreground"
+                                />
+                              }
+                            >
+                              <MoreHorizontal className="size-4" strokeWidth={1.5} />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="rounded-[10px] border-border bg-surface shadow-soft-2"
+                            >
+                              <DropdownMenuItem
+                                onClick={() => openDetail(contact.id)}
+                              >
+                                <Users className="size-4" strokeWidth={1.5} />
+                                {t('openContact')}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => openEditForm(contact)}
+                              >
+                                <Pencil className="size-4" strokeWidth={1.5} />
+                                {t('editAction')}
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator className="bg-border" />
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={() => confirmDelete(contact)}
+                              >
+                                <Trash2 className="size-4" strokeWidth={1.5} />
+                                {t('deleteAction')}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
+
+      {/* Floating bulk-action bar */}
+      <FloatingBulkBar
+        selectedCount={selected.size}
+        canDelete={canEdit}
+        deleteGateReason={tGate('reasons.deleteContacts')}
+        confirmOpen={bulkDeleteOpen}
+        onClear={() => setSelected(new Set())}
+        onDelete={() => setBulkDeleteOpen(true)}
+      />
 
       {/* Pagination */}
       {totalPages > 1 && (

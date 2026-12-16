@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Timer } from "lucide-react";
+import { Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { createClient } from "@/lib/supabase/client";
@@ -111,15 +111,8 @@ export function InboxSettings() {
           </div>
 
           {canEditSettings && (
-            <Button onClick={handleSave} disabled={saving || !dirty}>
-              {saving ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t("saving")}
-                </>
-              ) : (
-                t("save")
-              )}
+            <Button onClick={handleSave} loading={saving} disabled={!dirty} className="min-h-11 sm:min-h-9">
+              {t("save")}
             </Button>
           )}
         </CardContent>

@@ -40,12 +40,12 @@ export function PhoneCountrySelect({
     >
       <SelectTrigger
         aria-label={t('label')}
-        className={cn('border-border text-muted-foreground', className)}
+        className={cn('border-border bg-surface text-text-secondary hover:bg-surface-muted', className)}
       >
-        <Globe className="size-4" />
+        <Globe className="size-4" strokeWidth={1.5} />
         <SelectValue>{selected ? selected.label : t('allCountries')}</SelectValue>
       </SelectTrigger>
-      <SelectContent className="max-h-72">
+      <SelectContent className="max-h-72 rounded-[10px] border-border bg-surface shadow-soft-2">
         <SelectItem value={ANY_COUNTRY}>{t('allCountries')}</SelectItem>
         {options.map((option) => (
           <SelectItem key={option.callingCode} value={option.callingCode}>

@@ -25,7 +25,10 @@ import { useTranslations } from "next-intl"
 import type { Automation } from "@/types"
 import { Button } from "@/components/ui/button"
 import { GatedButton } from "@/components/ui/gated-button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Skeleton } from "@/components/dashboard/skeleton"
 import { Switch } from "@/components/ui/switch"
+import { useReducedMotion } from "@/lib/motion"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -154,8 +157,19 @@ export default function AutomationsPage() {
 
   if (authLoading || (Boolean(user) && automations === null)) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-40" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <Skeleton className="h-10 w-36 rounded-md" />
+        </div>
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-24 w-full rounded-xl" />
+          ))}
+        </div>
       </div>
     )
   }
@@ -209,15 +223,26 @@ export default function AutomationsPage() {
       )}
 
       {items.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Zap className="h-6 w-6 text-primary" />
-          </div>
-          <p className="mt-3 text-sm font-medium text-foreground">{t("emptyTitle")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("emptyDesc")}
-          </p>
-        </div>
+        <EmptyState
+          illustration={
+            <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Zap className="size-6" aria-hidden="true" />
+            </span>
+          }
+          title={t("emptyTitle")}
+          description={t("emptyDesc")}
+          action={
+            <GatedButton
+              canAct={canCreate}
+              gateReason={tGate("reasons.createAutomations")}
+              onClick={() => router.push("/automations/new")}
+              className="min-h-11 sm:min-h-9 bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t("create")}
+            </GatedButton>
+          }
+        />
       ) : (
         <ul className="space-y-3">
           {items.map((a) => (
@@ -285,6 +310,7 @@ function AutomationCard({
 }) {
   const tTriggers = useTranslations("Automations.builder.triggers")
   const tRelative = useTranslations("Automations.relative")
+  const reducedMotion = useReducedMotion()
   const meta = triggerMeta(automation.trigger_type)
   const triggerLabel = isKnownTrigger(automation.trigger_type)
     ? tTriggers(`${automation.trigger_type}.label`)
@@ -310,7 +336,9 @@ function AutomationCard({
             </span>
             {automation.is_active && (
               <span className="relative flex h-2 w-2" aria-label={t("activeIndicator")}>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                {!reducedMotion && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                )}
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
               </span>
             )}
@@ -347,7 +375,7 @@ function AutomationCard({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={t("openMenu")}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[popup-open]:bg-muted"
+              className="inline-flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[popup-open]:bg-muted"
             >
               <MoreVertical className="h-4 w-4" />
             </DropdownMenuTrigger>

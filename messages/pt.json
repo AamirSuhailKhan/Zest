@@ -326,7 +326,8 @@
         },
         "previewTitle": "Seus números vão aparecer aqui",
         "previewHint": "Quando os clientes começarem a escrever, esta página mostra quem está esperando, a rapidez das respostas da equipe e como estão seus negócios e campanhas.",
-        "previewAction": "Abrir caixa de entrada"
+        "previewAction": "Abrir caixa de entrada",
+        "dismiss": "Dispensar checklist de configuração"
       },
       "duration": {
         "seconds": "{value} s",
@@ -466,7 +467,7 @@
       "aiAccept": "Aceitar",
       "aiEdit": "Editar",
       "aiDismiss": "Dispensar",
-      "aiTabHint": "Tab",
+      "aiAcceptHint": "Ctrl/⌘+↵",
       "searchTemplates": "Buscar modelos...",
       "searchQuickReplies": "Buscar respostas rápidas..."
     },
@@ -614,7 +615,19 @@
       "selectedCount": "{count, plural, =1 {# selecionado} other {# selecionados}}",
       "clearSelection": "Limpar",
       "deleteSelected": "Excluir selecionados",
+      "selectedSuffix": "selecionados",
+      "columnsBtn": "Colunas",
+      "columnsMenuLabel": "Alternar colunas",
+      "tableAriaLabel": "Lista de contatos",
+      "copyPhone": "Copiar telefone",
+      "phoneCopied": "Telefone copiado",
+      "messageContact": "Mensagem",
+      "openContact": "Abrir",
+      "clearFilters": "Limpar filtros",
+      "emptyDesc": "Adicione contatos manualmente ou importe de um arquivo CSV para começar.",
+      "emptyFilteredDesc": "Tente limpar ou ajustar a busca, tags ou filtro de país.",
       "tableColumns": {
+        "contact": "Contato",
         "name": "Nome",
         "phone": "Telefone",
         "email": "E-mail",
@@ -750,7 +763,10 @@
       "toastCustomFieldsFailed": "Falha ao salvar os campos personalizados",
       "toastTemplateSent": "Modelo \"{name}\" enviado",
       "toastTemplateFailed": "Falha ao enviar o modelo: {reason}",
-      "networkError": "erro de rede"
+      "networkError": "erro de rede",
+      "inlineSaveHint": "Salvo",
+      "clickToEdit": "Clique para editar",
+      "overview": "Resumo"
     },
     "importModal": {
       "title": "Importar contatos",
@@ -803,7 +819,34 @@
       "toastError": "Falha na importação",
       "notAuthenticated": "Não autenticado",
       "notLinkedToAccount": "Seu perfil não está vinculado a uma conta.",
-      "toastTagsSkippedMore": " (+{count} outros)"
+      "toastTagsSkippedMore": " (+{count} outros)",
+      "steps": {
+        "upload": "Enviar",
+        "map": "Colunas",
+        "review": "Revisar"
+      },
+      "dragActiveDropzone": "Solte seu arquivo CSV aqui",
+      "removeFile": "Remover arquivo",
+      "back": "Voltar",
+      "continue": "Continuar",
+      "mappingHeading": "Mapeamento de colunas",
+      "mappingDesc": "Confira como os cabeçalhos do CSV correspondem aos campos de contato.",
+      "csvColumn": "Coluna CSV",
+      "mapsTo": "Mapeia para",
+      "sampleValue": "Exemplo",
+      "autoMatched": "Correspondido",
+      "unmatchedColumn": "Ignorado",
+      "missingPhoneColumnError": "Cabeçalho obrigatório \"phone\" ausente. Inclua uma coluna \"phone\" com números +código do país.",
+      "summaryReady": "Prontos para importar",
+      "summaryDuplicates": "Duplicados no arquivo",
+      "summaryInvalid": "Telefones inválidos",
+      "importingProgress": "Importando contatos ({pct}%)…",
+      "cancelImportTitle": "Cancelar importação?",
+      "cancelImportDesc": "Os contatos estão sendo importados agora. Fechar pode deixar o lote incompleto.",
+      "continueImport": "Continuar importando",
+      "discardImport": "Fechar mesmo assim",
+      "showFailedRows": "Mostrar linhas com falha ({count})",
+      "hideFailedRows": "Ocultar linhas com falha ({count})"
     },
     "customFields": {
       "title": "Campos personalizados",
@@ -856,12 +899,20 @@
     },
     "board": {
       "dropDealHere": "Solte um negócio aqui",
-      "addDeal": "Adicionar negócio"
+      "addDeal": "Adicionar negócio",
+      "regionLabel": "Coluna da etapa {stage}",
+      "dragInstructions": "Pressione Espaço para pegar um negócio, setas para mover entre etapas, Espaço para soltar ou Esc para cancelar.",
+      "pickedUpAnnouncement": "Negócio {deal} selecionado",
+      "movedOverAnnouncement": "Negócio {deal} sobre {stage}",
+      "droppedAnnouncement": "{deal} movido para {stage}",
+      "cancelledAnnouncement": "Arraste cancelado"
     },
     "card": {
       "noContact": "Sem contato",
       "won": "Ganho",
-      "lost": "Perdido"
+      "lost": "Perdido",
+      "overdueDays": "Atrasado · {days}d",
+      "dueToday": "Vence hoje"
     },
     "form": {
       "editDeal": "Editar negócio",
@@ -904,7 +955,10 @@
       "toastMarkedLost": "Marcado como perdido",
       "toastReopened": "Negócio reaberto",
       "toastFailedDelete": "Falha ao excluir o negócio",
-      "toastDeleted": "Negócio excluído"
+      "toastDeleted": "Negócio excluído",
+      "validationTitleRequired": "Informe o título do negócio",
+      "validationContactRequired": "Selecione um contato",
+      "validationStageRequired": "Selecione uma etapa"
     },
     "settings": {
       "managePipeline": "Gerenciar pipeline",
@@ -929,7 +983,19 @@
       "toastFailedDeleteStage": "Falha ao excluir a etapa",
       "toastFailedDeletePipeline": "Falha ao excluir o pipeline",
       "toastDeleted": "Pipeline excluído",
-      "pickColor": "Escolher a cor {color}"
+      "pickColor": "Escolher a cor {color}",
+      "colors": {
+        "blue": "Azul",
+        "indigo": "Índigo",
+        "violet": "Violeta",
+        "pink": "Rosa",
+        "rose": "Carmesim",
+        "orange": "Laranja",
+        "amber": "Âmbar",
+        "green": "Verde",
+        "teal": "Azul-petróleo",
+        "cyan": "Ciano"
+      }
     },
     "analytics": {
       "totalDeals": "Total de negócios",
@@ -944,7 +1010,9 @@
       "wonThisMonthTooltip": "Negócios marcados como ganhos desde o primeiro dia do mês atual.",
       "lostThisMonth": "Perdidos neste mês",
       "lostThisMonthTooltip": "Negócios marcados como perdidos desde o primeiro dia do mês atual.",
-      "howCalculated": "Como {label} é calculado"
+      "howCalculated": "Como {label} é calculado",
+      "stageBreakdownTitle": "Distribuição por etapa",
+      "stageDealsCount": "{count} negócios"
     }
   },
   "Broadcasts": {
@@ -1054,6 +1122,11 @@
       "chooseTemplate": {
         "title": "Escolha um modelo",
         "subtitle": "Selecione um modelo de mensagem aprovado para o seu disparo.",
+        "searchPlaceholder": "Buscar modelos por nome, texto ou categoria...",
+        "clearSearch": "Limpar busca de modelos",
+        "noMatches": "Nenhum modelo correspondente encontrado.",
+        "previewTitle": "Pré-visualização do WhatsApp",
+        "previewEmpty": "Selecione um modelo para visualizar como ele aparecerá no WhatsApp.",
         "noTemplates": "Nenhum modelo disponível.",
         "createFirst": "Crie um modelo em Configurações primeiro.",
         "errorLoad": "Falha ao carregar os modelos"
@@ -1307,6 +1380,14 @@
       "saveDraft": "Salvar rascunho",
       "untitled": "Automação sem título",
       "backToAutomations": "Voltar às automações",
+      "saveStatus": {
+        "saving": "Salvando...",
+        "unsaved": "Alterações não salvas",
+        "saved": "Salvo"
+      },
+      "mobileNotice": "Automações com ramificações complexas funcionam melhor em tablets ou desktops.",
+      "searchStep": "Buscar etapas...",
+      "noMatchingSteps": "Nenhuma etapa encontrada",
       "toasts": {
         "saved": "Automação salva",
         "created": "Automação criada",
@@ -1510,6 +1591,9 @@
       "noNodeSelected": "Nenhum nó selecionado",
       "noNodeDesc": "Selecione um nó no diagrama para editar sua configuração.",
       "editorView": "Visualização do editor",
+      "mobileNotice": "A edição no diagrama funciona melhor em telas maiores — a edição em lista continua disponível aqui.",
+      "searchNode": "Buscar nós...",
+      "noMatchingNodes": "Nenhum nó encontrado",
       "form": {
         "advancesTo": "Avança para",
         "textToCustomer": "Texto enviado ao cliente",
@@ -1626,7 +1710,8 @@
     "validation": {
       "noIssues": "Nenhum problema. Pronto para ativar.",
       "summary": "{errorCount} {errorCount, plural, =1 {erro} other {erros}}, {warningCount} {warningCount, plural, =1 {aviso} other {avisos}}",
-      "jumpToNode": "Ir para o nó {key}"
+      "jumpToNode": "Ir para o nó {key}",
+      "goToNode": "Ir para o nó"
     },
     "editorState": {
       "saved": "Salvo.",
@@ -1667,6 +1752,9 @@
       "namePlaceholder": "Nome do fluxo",
       "unsavedHint": "Alterações não salvas — clique em Salvar para mantê-las",
       "edited": "Editado",
+      "savingStatus": "Salvando...",
+      "unsavedStatus": "Alterações não salvas",
+      "savedStatus": "Salvo",
       "runs": "Execuções",
       "delete": "Excluir",
       "pause": "Pausar",
@@ -2338,7 +2426,8 @@
       "kindInteractive": "Interativa",
       "textPlaceholder": "O texto da mensagem a inserir",
       "cancel": "Cancelar",
-      "save": "Salvar"
+      "save": "Salvar",
+      "delete": "Excluir"
     }
   },
   "SignupPage": {
@@ -3095,6 +3184,165 @@
       "switchDark": "Mudar para modo escuro",
       "collapseSidebar": "Recolher barra lateral",
       "expandSidebar": "Expandir barra lateral"
+    }
+  },
+  "Landing": {
+    "metaTitle": "{brand} — CRM de WhatsApp para equipes ágeis",
+    "metaDescription": "Caixa compartilhada, funil de vendas visual, disparos com modelos, fluxos visuais e rascunhos com IA na API oficial do WhatsApp Cloud.",
+    "skipToContent": "Ir para o conteúdo principal",
+    "nav": {
+      "features": "Recursos",
+      "workflow": "Fluxo",
+      "faq": "Perguntas",
+      "signIn": "Entrar",
+      "getStarted": "Começar",
+      "openDashboard": "Abrir painel",
+      "openMenu": "Abrir menu de navegação",
+      "closeMenu": "Fechar menu de navegação"
+    },
+    "hero": {
+      "eyebrow": "API oficial do WhatsApp Cloud · Feito para equipes",
+      "title": "Transforme cada conversa no WhatsApp em receita fechada.",
+      "subtitle": "{brand} reúne caixa compartilhada, funil Kanban, disparos de modelos, fluxos visuais de automação e rascunhos com IA em um espaço sereno.",
+      "ctaPrimary": "Criar espaço grátis",
+      "ctaSecondary": "Entrar",
+      "ctaDashboard": "Abrir painel",
+      "ctaInbox": "Ir para a caixa",
+      "trustApi": "API oficial Cloud",
+      "trustWindow": "Controle de janela de 24 h",
+      "trustRoles": "Acesso por função"
+    },
+    "preview": {
+      "windowTitle": "{brand} · Espaço de trabalho",
+      "liveLabel": "Sincronização ao vivo",
+      "tablistLabel": "Prévias do produto",
+      "tabs": {
+        "inbox": "Caixa compartilhada",
+        "pipeline": "Funil de vendas",
+        "automation": "Disparos e fluxos",
+        "ai": "Copiloto IA"
+      },
+      "inbox": {
+        "listHeader": "Abertas · 14",
+        "contactOne": "Elena Rostova",
+        "msgOne": "Podemos migrar 25 assentos para o plano anual hoje?",
+        "timeOne": "Agora",
+        "contactTwo": "Marcus Vance",
+        "msgTwo": "Fatura recebida, confirmando o pagamento.",
+        "timeTwo": "12m",
+        "contactThree": "Priya Nair",
+        "msgThree": "Dúvida rápida sobre tentativas de webhook...",
+        "timeThree": "1h",
+        "threadPhone": "+1 (415) 555-0194",
+        "windowRemaining": "23h 18m restantes na janela de atendimento",
+        "customerMsg": "Precisamos de roteamento no WhatsApp para 4 vendedores e integração com o HubSpot.",
+        "agentMsg": "Você pode distribuir leads por região automaticamente e enviar atualizações via API v1 ou fluxos.",
+        "msgTime": "12:41",
+        "ghostLabel": "Sugestão de resposta",
+        "ghostText": "Posso ativar o roteamento da equipe em um ambiente de testes agora mesmo — quer que eu envie o link?",
+        "ghostHint": "⌘+Enter para aceitar",
+        "composerPlaceholder": "Responder via WhatsApp..."
+      },
+      "pipeline": {
+        "stageOne": "Qualificado",
+        "stageOneCount": "4 negócios · $18,400",
+        "stageTwo": "Proposta enviada",
+        "stageTwoCount": "3 negócios · $31,200",
+        "stageThree": "Ganho",
+        "stageThreeCount": "5 negócios · $44,900",
+        "dealOneTitle": "Northstar Logistics — 25 assentos",
+        "dealOneOwner": "Atribuído · Alex",
+        "dealTwoTitle": "Kestrel Retail — Suíte de disparos",
+        "dealTwoOwner": "Atribuído · Maya",
+        "dealThreeTitle": "Solstice Health — Migração Cloud API",
+        "dealThreeOwner": "Atribuído · Sam"
+      },
+      "automation": {
+        "broadcastTitle": "Check-in de renovação Q4",
+        "broadcastRecipients": "1.240 destinatários",
+        "sent": "Enviado 100%",
+        "delivered": "Entregue 96%",
+        "read": "Lido 74%",
+        "flowTitle": "Fluxo de triagem de entrada",
+        "nodeTrigger": "WhatsApp recebido",
+        "nodeCondition": "Contém “preço”",
+        "nodeAction": "Atribuir a Vendas"
+      },
+      "ai": {
+        "badge": "Base de conhecimento · 94% de confiança",
+        "source": "precos-faq.md",
+        "draftHeader": "Rascunho automático pronto para revisão",
+        "draftBody": "Espaços anuais incluem histórico ilimitado de conversas, gatilhos de webhook e 4 níveis de permissão sem taxa extra por mensagem.",
+        "handoffNote": "Transferência humana ativa em temas de cobrança",
+        "metricLabel": "Mediana de 1ª resposta",
+        "metricValue": "38s"
+      }
+    },
+    "stats": {
+      "windowValue": "24h",
+      "windowLabel": "Acompanhamento da janela de atendimento antes dos modelos Meta",
+      "syncValue": "< 1s",
+      "syncLabel": "Ticks de entrega em tempo real, contadores não lidos e atribuição",
+      "rolesValue": "4 funções",
+      "rolesLabel": "Permissões de Proprietário, Admin, Agente e Leitor na API e na UI",
+      "apiValue": "100%",
+      "apiLabel": "Webhooks diretos da Meta Cloud API sem margem de intermediários"
+    },
+    "features": {
+      "eyebrow": "Feito para a operação diária",
+      "title": "Tudo o que sua equipe precisa para operar vendas e suporte no WhatsApp.",
+      "subtitle": "Feito para velocidade: paleta de comandos, densidade clara sem ruído e zero extensões extras por assento.",
+      "items": {
+        "inboxTitle": "Caixa compartilhada multiagente",
+        "inboxDesc": "Colabore em um só número do WhatsApp Business com atribuição, respostas citadas, reações, áudios e contador visível de 24 horas.",
+        "pipelineTitle": "Funil de vendas Kanban",
+        "pipelineDesc": "Arraste negócios entre etapas personalizáveis ao lado do histórico de mensagens, campos customizados e totais.",
+        "broadcastTitle": "Disparos com modelos da Meta",
+        "broadcastDesc": "Envie e sincronize modelos aprovados, segmente por tags, visualize variáveis e acompanhe barras de entrega e leitura ao vivo.",
+        "flowsTitle": "Fluxos visuais e automações",
+        "flowsDesc": "Monte menus interativos com botões, acompanhamentos agendados, webhooks e regras em um canvas limpo.",
+        "aiTitle": "Rascunhos com IA e base RAG",
+        "aiDesc": "Indexe seus documentos e deixe a IA sugerir respostas acima do campo de texto — com assumir manual em um clique.",
+        "apiTitle": "RBAC da equipe e API REST v1",
+        "apiDesc": "Convide colegas com links restritos, aplique permissões no Postgres RLS e integre CRMs via chaves API e webhooks assinados."
+      }
+    },
+    "workflow": {
+      "eyebrow": "Da configuração às mensagens ao vivo em minutos",
+      "title": "Arquitetura limpa, sem aprisionamento de fornecedor.",
+      "stepOneTitle": "Conecte seu número na Meta Cloud API",
+      "stepOneDesc": "Informe seu Phone Number ID, WABA ID e valide a saúde do webhook nas Configurações com diagnóstico integrado.",
+      "stepTwoTitle": "Distribua conversas e qualifique negócios",
+      "stepTwoDesc": "Novos leads chegam na hora à caixa compartilhada — adicione tags, defina responsáveis e avance etapas no funil.",
+      "stepThreeTitle": "Automatize acompanhamentos com segurança",
+      "stepThreeDesc": "Acione fluxos a partir de botões, envie campanhas de modelos fora da janela de 24 h e acompanhe métricas da IA."
+    },
+    "faq": {
+      "eyebrow": "Perguntas",
+      "title": "Respostas antes de implantar.",
+      "items": {
+        "q1": "O {brand} conecta-se diretamente à API oficial do WhatsApp Cloud da Meta?",
+        "a1": "Sim. Você conecta suas próprias credenciais do WhatsApp Business, valida assinaturas HMAC-SHA256 e paga apenas as tarifas oficiais da Meta.",
+        "q2": "Como funciona a janela de atendimento de 24 horas?",
+        "a2": "Cada conversa acompanha o tempo restante desde a última mensagem do cliente. Quando expira, o editor muda para o modo de modelo aprovado.",
+        "q3": "Vários agentes podem responder pelo mesmo número?",
+        "a3": "Sim. Convide sua equipe com papéis de Proprietário, Admin, Agente ou Leitor, atribuição em tempo real e filtros de status.",
+        "q4": "A resposta automática com IA é imposta a todos os clientes?",
+        "a4": "Não. Você decide se a IA apenas sugere rascunhos em um clique ou responde ao primeiro contato — com tomada de controle imediata."
+      }
+    },
+    "cta": {
+      "title": "Pronto para dar à sua equipe um espaço de WhatsApp mais tranquilo?",
+      "subtitle": "Crie sua conta em menos de um minuto ou abra seu painel ativo para começar.",
+      "primarySignedOut": "Criar conta grátis",
+      "secondarySignedOut": "Entrar",
+      "primarySignedIn": "Abrir painel"
+    },
+    "footer": {
+      "tagline": "CRM de WhatsApp rápido e sereno construído com Next.js, Supabase e a Cloud API oficial.",
+      "productHeading": "Produto",
+      "accountHeading": "Espaço",
+      "copyright": "© {year} {brand}. Feito para equipes que operam no WhatsApp."
     }
   }
 }

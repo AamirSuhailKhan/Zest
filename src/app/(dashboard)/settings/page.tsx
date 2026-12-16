@@ -2,8 +2,10 @@
 
 import { Suspense, useMemo, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 
+import { createFadeUpVariants, TRANSITION, useReducedMotion } from '@/lib/motion';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { SettingsRail } from '@/components/settings/settings-rail';
@@ -45,6 +47,8 @@ function SettingsPageInner() {
   const searchParams = useSearchParams();
   const { defaultCurrency } = useAuth();
   const { mode } = useTheme();
+  const reducedMotion = useReducedMotion();
+  const panelVariants = createFadeUpVariants(reducedMotion, 8);
   const t = useTranslations('Settings');
 
   // The URL (`?tab=`) is the single source of truth for the active
@@ -98,7 +102,20 @@ function SettingsPageInner() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[236px_minmax(0,1fr)] lg:items-start">
         <SettingsRail active={section} onSelect={go} hints={hints} />
-        <div className="min-w-0">{panel[section]}</div>
+        <div className="min-w-0">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={section}
+              variants={panelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              transition={reducedMotion ? TRANSITION.instant : TRANSITION.fast}
+            >
+              {panel[section]}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

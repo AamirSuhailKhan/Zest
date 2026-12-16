@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/dashboard/skeleton';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -35,10 +36,10 @@ export function CustomFieldsManager({
   const t = useTranslations('Contacts.customFields');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-border bg-popover text-popover-foreground sm:max-w-md">
+      <DialogContent className="rounded-[14px] border-border bg-surface text-foreground shadow-soft-2 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-popover-foreground">{t('title')}</DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <DialogTitle className="text-foreground">{t('title')}</DialogTitle>
+          <DialogDescription className="text-text-secondary">
             {t('desc')}
           </DialogDescription>
         </DialogHeader>
@@ -186,31 +187,31 @@ export function CustomFieldsPanel() {
             }
           }}
           placeholder={t('fieldName')}
-          className="bg-muted text-foreground"
         />
         <Button
           onClick={handleCreate}
           disabled={creating || !newName.trim()}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
+          className="shrink-0"
         >
           {creating ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
           ) : (
-            <Plus className="size-4" />
+            <Plus className="size-4" strokeWidth={1.5} />
           )}
           {t('addField')}
         </Button>
       </div>
 
       {/* List */}
-      <div className="max-h-72 overflow-y-auto rounded-md border border-border">
+      <div className="max-h-72 overflow-y-auto rounded-[10px] border border-border bg-surface">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-            {t('loading')}
+          <div className="space-y-2 p-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-8 w-full rounded-[6px]" />
+            ))}
           </div>
         ) : fields.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
+          <p className="py-8 text-center text-sm text-text-secondary">
             {t('empty')}
           </p>
         ) : (
@@ -274,13 +275,14 @@ function FieldRow({
         size="icon-sm"
         disabled={busy}
         onClick={() => onDelete(field)}
+        aria-label={t('deleteTitle')}
         title={t('deleteTitle')}
-        className="shrink-0 text-muted-foreground hover:text-red-400"
+        className="shrink-0 text-text-secondary hover:text-danger"
       >
         {busy ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
         ) : (
-          <Trash2 className="size-4" />
+          <Trash2 className="size-4" strokeWidth={1.5} />
         )}
       </Button>
     </li>

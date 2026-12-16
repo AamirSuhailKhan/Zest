@@ -1,11 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { motion } from 'motion/react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAllPages } from '@/lib/supabase/paged-query';
 import { Broadcast, BroadcastRecipient, RecipientStatus } from '@/types';
 import { Button } from '@/components/ui/button';
+import { NumberTicker } from '@/components/ui/number-ticker';
+import { Skeleton } from '@/components/dashboard/skeleton';
+import { StatusPill } from '@/components/broadcasts/status-badge';
+import { computeSegmentedProgress } from '@/lib/broadcasts/wizard-helpers';
+import { EASING, useReducedMotion } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import {
   Table,
   TableBody,
@@ -32,6 +39,7 @@ import {
   Filter,
   Download,
   ChevronDown,
+  ChevronUp,
   Trash2,
   PlayCircle,
   RotateCcw,
@@ -55,63 +63,115 @@ interface StatCardProps {
 function StatCard({ label, value, total, icon, color }: StatCardProps) {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0;
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-xl border border-border bg-card p-4 shadow-soft-1">
       <div className="flex items-center justify-between">
         <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${color}`}>
           {icon}
         </div>
-        <span className="text-xs text-muted-foreground">{pct}%</span>
+        <span className="text-xs tabular-nums text-muted-foreground">{pct}%</span>
       </div>
-      <p className="mt-3 text-2xl font-bold text-foreground">{value.toLocaleString()}</p>
+      <p className="mt-3 text-2xl font-bold text-foreground tabular-nums">
+        <NumberTicker value={value} fromZero duration={0.6} />
+      </p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );
 }
 
-interface FunnelStep {
-  label: string;
-  value: number;
-  color: string;
-}
-
-/**
- * Pure-CSS funnel chart: decreasing-width rounded bars.
- * Width is relative to the largest step (typically Sent) so we
- * always render a full bar at the top and proportional tails.
- */
-function FunnelChart({ steps }: { steps: FunnelStep[] }) {
+function SegmentedDeliveryBar({ broadcast }: { broadcast: Broadcast }) {
   const t = useTranslations('Broadcasts.detail');
-  const max = Math.max(...steps.map((s) => s.value), 1);
+  const reducedMotion = useReducedMotion();
+  const segmented = computeSegmentedProgress({
+    total: broadcast.total_recipients,
+    sent: broadcast.sent_count,
+    delivered: broadcast.delivered_count,
+    read: broadcast.read_count,
+    failed: broadcast.failed_count,
+  });
+
+  const segments = [
+    {
+      key: 'read',
+      label: t('stats.read'),
+      count: broadcast.read_count,
+      pct: segmented.percentages.read,
+      barClass: 'bg-primary',
+      dotClass: 'bg-primary',
+    },
+    {
+      key: 'delivered',
+      label: t('stats.delivered'),
+      count: broadcast.delivered_count,
+      pct: segmented.percentages.delivered,
+      barClass: 'bg-teal-500',
+      dotClass: 'bg-teal-500',
+    },
+    {
+      key: 'sent',
+      label: t('stats.sent'),
+      count: broadcast.sent_count,
+      pct: segmented.percentages.sent,
+      barClass: 'bg-blue-500',
+      dotClass: 'bg-blue-500',
+    },
+    {
+      key: 'failed',
+      label: t('stats.failed'),
+      count: broadcast.failed_count,
+      pct: segmented.percentages.failed,
+      barClass: 'bg-status-critical',
+      dotClass: 'bg-status-critical',
+    },
+  ] as const;
+
+  const transition = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.3, ease: EASING.standard };
+
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <h3 className="mb-4 text-sm font-medium text-foreground">{t('funnel')}</h3>
-      <div className="space-y-2">
-        {steps.map((step) => {
-          const pctOfMax = Math.max(5, Math.round((step.value / max) * 100));
-          const pctOfSent =
-            steps[0].value > 0
-              ? Math.round((step.value / steps[0].value) * 100)
-              : 0;
-          return (
-            <div key={step.label} className="flex items-center gap-3">
-              <span className="w-20 shrink-0 text-xs text-muted-foreground">
-                {step.label}
-              </span>
-              <div className="relative h-7 flex-1 rounded-full bg-muted">
-                <div
-                  className={`h-7 rounded-full ${step.color} transition-[width] duration-500`}
-                  style={{ width: `${pctOfMax}%` }}
-                />
-                <span className="absolute inset-0 flex items-center px-3 text-xs font-medium text-foreground">
-                  {step.value.toLocaleString()}
-                  <span className="ml-2 text-muted-foreground/80">
-                    ({pctOfSent}%)
-                  </span>
-                </span>
-              </div>
-            </div>
-          );
-        })}
+    <div className="rounded-xl border border-border bg-card p-4 shadow-soft-1">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-medium text-foreground">{t('funnel')}</h3>
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {segmented.ariaValueNow.toLocaleString()} / {segmented.total.toLocaleString()}
+        </span>
+      </div>
+
+      <div
+        role="progressbar"
+        aria-label={t('funnel')}
+        aria-valuemin={0}
+        aria-valuemax={Math.max(1, segmented.total)}
+        aria-valuenow={segmented.ariaValueNow}
+        className="flex h-3 w-full overflow-hidden rounded-full bg-muted"
+      >
+        {segments.map((seg) => (
+          <motion.div
+            key={seg.key}
+            initial={false}
+            animate={{ width: `${seg.pct}%` }}
+            transition={transition}
+            className={cn('h-full shrink-0', seg.barClass)}
+            title={`${seg.label}: ${seg.count.toLocaleString()}`}
+          />
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+        {segments.map((seg) => (
+          <div key={seg.key} className="flex items-center gap-2">
+            <span
+              className={cn('size-2.5 shrink-0 rounded-full', seg.dotClass)}
+              aria-hidden="true"
+            />
+            <span className="text-muted-foreground">{seg.label}</span>
+            <NumberTicker
+              value={seg.count}
+              duration={0.5}
+              className="font-semibold text-foreground tabular-nums"
+            />
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -167,6 +227,13 @@ export default function BroadcastDetailPage() {
   const [resumingScope, setResumingScope] = useState<
     'pending' | 'failed' | null
   >(null);
+  const [expandedErrors, setExpandedErrors] = useState<Record<string, boolean>>(
+    {},
+  );
+
+  function toggleErrorRow(id: string) {
+    setExpandedErrors((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
 
   const fetchData = useCallback(async () => {
     try {
@@ -307,8 +374,21 @@ export default function BroadcastDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <Skeleton className="size-10 rounded-md" />
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-52" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 rounded-xl" />
+          ))}
+        </div>
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     );
   }
@@ -333,13 +413,6 @@ export default function BroadcastDetailPage() {
   // than leaving a permanently pulsing "sending" badge.
   const isStalled = broadcast.status === 'sending' && pendingCount > 0;
 
-  const funnelSteps: FunnelStep[] = [
-    { label: t('stats.sent'), value: broadcast.sent_count, color: 'bg-primary' },
-    { label: t('stats.delivered'), value: broadcast.delivered_count, color: 'bg-teal-500' },
-    { label: t('stats.read'), value: broadcast.read_count, color: 'bg-blue-500' },
-    { label: t('stats.replied'), value: broadcast.replied_count, color: 'bg-indigo-500' },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -349,18 +422,15 @@ export default function BroadcastDetailPage() {
             variant="outline"
             size="icon"
             onClick={() => router.push('/broadcasts')}
-            className="border-border"
+            aria-label={t('backToBroadcasts')}
+            className="min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 border-border"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold text-foreground">{broadcast.name}</h1>
-              <span
-                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${status.classes}`}
-              >
-                {tStatus(status.label)}
-              </span>
+              <StatusPill status={status} label={tStatus(status.label)} />
             </div>
             <div className="mt-1 flex items-center gap-3 text-sm text-muted-foreground">
               <span>{t('template', { name: broadcast.template_name })}</span>
@@ -511,7 +581,7 @@ export default function BroadcastDetailPage() {
         />
       </div>
 
-      <FunnelChart steps={funnelSteps} />
+      <SegmentedDeliveryBar broadcast={broadcast} />
 
       {/* Recipients Table */}
       <div className="rounded-xl border border-border bg-card">
@@ -601,40 +671,90 @@ export default function BroadcastDetailPage() {
               <TableBody>
                 {filteredRecipients.map((recipient) => {
                   const rStatus = getRecipientStatus(recipient.status);
+                  const hasError = Boolean(recipient.error_message);
+                  const isExpanded = Boolean(expandedErrors[recipient.id]);
                   return (
-                    <TableRow key={recipient.id} className="border-border">
-                      <TableCell className="font-medium text-foreground">
-                        {recipient.contact?.name ?? t('unknownContact')}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.contact?.phone ?? '-'}
-                      </TableCell>
-                      <TableCell>
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${rStatus.classes}`}
+                    <Fragment key={recipient.id}>
+                      <TableRow className="border-border">
+                        <TableCell className="font-medium text-foreground">
+                          {recipient.contact?.name ?? t('unknownContact')}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums">
+                          {recipient.contact?.phone ?? '-'}
+                        </TableCell>
+                        <TableCell>
+                          <StatusPill
+                            status={rStatus}
+                            label={tStatus(rStatus.label)}
+                          />
+                        </TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums">
+                          {recipient.sent_at
+                            ? new Date(recipient.sent_at).toLocaleString()
+                            : '-'}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums">
+                          {recipient.delivered_at
+                            ? new Date(recipient.delivered_at).toLocaleString()
+                            : '-'}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums">
+                          {recipient.read_at
+                            ? new Date(recipient.read_at).toLocaleString()
+                            : '-'}
+                        </TableCell>
+                        <TableCell className="max-w-xs text-xs text-status-critical">
+                          {hasError ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleErrorRow(recipient.id)}
+                              aria-expanded={isExpanded}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1.5 text-left hover:bg-red-500/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            >
+                              <span className="max-w-[200px] truncate">
+                                {recipient.error_message}
+                              </span>
+                              {isExpanded ? (
+                                <ChevronUp className="size-3.5 shrink-0" aria-hidden="true" />
+                              ) : (
+                                <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
+                              )}
+                            </button>
+                          ) : (
+                            '-'
+                          )}
+                        </TableCell>
+                      </TableRow>
+                      {hasError && (
+                        <TableRow
+                          className={
+                            isExpanded
+                              ? 'border-border bg-red-500/5 hover:bg-red-500/5'
+                              : 'border-0 hover:bg-transparent'
+                          }
                         >
-                          {tStatus(rStatus.label)}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.sent_at
-                          ? new Date(recipient.sent_at).toLocaleString()
-                          : '-'}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.delivered_at
-                          ? new Date(recipient.delivered_at).toLocaleString()
-                          : '-'}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.read_at
-                          ? new Date(recipient.read_at).toLocaleString()
-                          : '-'}
-                      </TableCell>
-                      <TableCell className="max-w-xs truncate text-xs text-red-400">
-                        {recipient.error_message ?? '-'}
-                      </TableCell>
-                    </TableRow>
+                          <TableCell colSpan={7} className="p-0">
+                            <div
+                              className={cn(
+                                'grid transition-[grid-template-rows] duration-200 ease-out',
+                                isExpanded
+                                  ? 'grid-rows-[1fr]'
+                                  : 'grid-rows-[0fr]',
+                              )}
+                            >
+                              <div className="overflow-hidden">
+                                <div className="flex items-start gap-2 px-4 py-2.5 text-xs text-status-critical">
+                                  <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                                  <span className="whitespace-pre-wrap break-words font-mono">
+                                    {recipient.error_message}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
                   );
                 })}
               </TableBody>

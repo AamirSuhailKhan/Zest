@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -90,15 +90,8 @@ export function SessionsCard() {
             >
               {t('cancel')}
             </Button>
-            <Button type="button" onClick={onConfirm} disabled={signingOut}>
-              {signingOut ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t('signingOut')}
-                </>
-              ) : (
-                t('signOutEverywhere')
-              )}
+            <Button type="button" onClick={onConfirm} loading={signingOut}>
+              {t('signOutEverywhere')}
             </Button>
           </DialogFooter>
         </DialogContent>

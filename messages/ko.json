@@ -326,7 +326,8 @@
         },
         "previewTitle": "여기에 지표가 표시됩니다",
         "previewHint": "고객이 메시지를 보내기 시작하면 이 페이지에 대기 중인 고객, 팀의 답장 속도, 딜과 캠페인 현황이 표시됩니다.",
-        "previewAction": "인박스 열기"
+        "previewAction": "인박스 열기",
+        "dismiss": "설정 체크리스트 닫기"
       },
       "duration": {
         "seconds": "{value}초",
@@ -466,7 +467,7 @@
       "aiAccept": "수락",
       "aiEdit": "편집",
       "aiDismiss": "닫기",
-      "aiTabHint": "Tab",
+      "aiAcceptHint": "Ctrl/⌘+↵",
       "searchTemplates": "템플릿 검색...",
       "searchQuickReplies": "빠른 답장 검색..."
     },
@@ -614,7 +615,19 @@
       "selectedCount": "{count}개 선택됨",
       "clearSelection": "지우기",
       "deleteSelected": "선택 항목 삭제",
+      "selectedSuffix": "개 선택됨",
+      "columnsBtn": "열",
+      "columnsMenuLabel": "표시할 열 선택",
+      "tableAriaLabel": "연락처 목록",
+      "copyPhone": "전화번호 복사",
+      "phoneCopied": "전화번호가 복사되었습니다",
+      "messageContact": "메시지",
+      "openContact": "열기",
+      "clearFilters": "필터 초기화",
+      "emptyDesc": "직접 연락처를 추가하거나 CSV 파일을 가져와 시작하세요.",
+      "emptyFilteredDesc": "검색어, 태그 또는 국가 필터를 조정하거나 지워보세요.",
       "tableColumns": {
+        "contact": "연락처",
         "name": "이름",
         "phone": "전화번호",
         "email": "이메일",
@@ -750,7 +763,10 @@
       "toastCustomFieldsFailed": "커스텀 필드를 저장하지 못했습니다",
       "toastTemplateSent": "\"{name}\" 템플릿을 보냈습니다",
       "toastTemplateFailed": "템플릿을 보내지 못했습니다: {reason}",
-      "networkError": "네트워크 오류"
+      "networkError": "네트워크 오류",
+      "inlineSaveHint": "저장됨",
+      "clickToEdit": "클릭하여 편집",
+      "overview": "개요"
     },
     "importModal": {
       "title": "연락처 가져오기",
@@ -803,7 +819,34 @@
       "toastError": "가져오기 실패",
       "notAuthenticated": "인증되지 않았습니다",
       "notLinkedToAccount": "프로필이 계정에 연결되어 있지 않습니다.",
-      "toastTagsSkippedMore": " (외 {count}개)"
+      "toastTagsSkippedMore": " (외 {count}개)",
+      "steps": {
+        "upload": "업로드",
+        "map": "열 매핑",
+        "review": "검토"
+      },
+      "dragActiveDropzone": "여기에 CSV 파일을 놓으세요",
+      "removeFile": "파일 제거",
+      "back": "이전",
+      "continue": "다음",
+      "mappingHeading": "열 매핑",
+      "mappingDesc": "CSV 헤더가 연락처 필드와 어떻게 연결되는지 확인하세요.",
+      "csvColumn": "CSV 열",
+      "mapsTo": "연결 필드",
+      "sampleValue": "샘플",
+      "autoMatched": "일치함",
+      "unmatchedColumn": "무시됨",
+      "missingPhoneColumnError": "필수 \"phone\" 열 헤더가 없습니다. +국가 코드가 포함된 \"phone\" 열을 추가하세요.",
+      "summaryReady": "가져오기 준비",
+      "summaryDuplicates": "파일 내 중복",
+      "summaryInvalid": "잘못된 번호",
+      "importingProgress": "연락처 가져오는 중 ({pct}%)…",
+      "cancelImportTitle": "가져오기를 취소하시겠습니까?",
+      "cancelImportDesc": "가져오기가 진행 중입니다. 지금 닫으면 일부만 저장될 수 있습니다.",
+      "continueImport": "계속 가져오기",
+      "discardImport": "그래도 닫기",
+      "showFailedRows": "실패한 행 보기 ({count})",
+      "hideFailedRows": "실패한 행 숨기기 ({count})"
     },
     "customFields": {
       "title": "커스텀 필드",
@@ -856,12 +899,20 @@
     },
     "board": {
       "dropDealHere": "여기에 딜을 놓으세요",
-      "addDeal": "딜 추가"
+      "addDeal": "딜 추가",
+      "regionLabel": "{stage} 단계 열",
+      "dragInstructions": "Space로 딜을 선택하고 방향키로 단계를 이동한 뒤 Space로 놓거나 Escape로 취소하세요.",
+      "pickedUpAnnouncement": "딜 {deal} 선택됨",
+      "movedOverAnnouncement": "{deal}이(가) {stage} 위에 있음",
+      "droppedAnnouncement": "{deal}을(를) {stage}(으)로 이동함",
+      "cancelledAnnouncement": "드래그가 취소되었습니다"
     },
     "card": {
       "noContact": "연락처 없음",
       "won": "성사",
-      "lost": "실패"
+      "lost": "실패",
+      "overdueDays": "지연 · {days}일",
+      "dueToday": "오늘 마감"
     },
     "form": {
       "editDeal": "딜 수정",
@@ -904,7 +955,10 @@
       "toastMarkedLost": "실패로 표시했습니다",
       "toastReopened": "딜이 재개되었습니다",
       "toastFailedDelete": "딜을 삭제하지 못했습니다",
-      "toastDeleted": "딜이 삭제되었습니다"
+      "toastDeleted": "딜이 삭제되었습니다",
+      "validationTitleRequired": "딜 제목을 입력하세요",
+      "validationContactRequired": "연락처를 선택하세요",
+      "validationStageRequired": "단계를 선택하세요"
     },
     "settings": {
       "managePipeline": "파이프라인 관리",
@@ -929,7 +983,19 @@
       "toastFailedDeleteStage": "단계를 삭제하지 못했습니다",
       "toastFailedDeletePipeline": "파이프라인을 삭제하지 못했습니다",
       "toastDeleted": "파이프라인이 삭제되었습니다",
-      "pickColor": "{color} 색상 선택"
+      "pickColor": "{color} 색상 선택",
+      "colors": {
+        "blue": "파랑",
+        "indigo": "인디고",
+        "violet": "바이올렛",
+        "pink": "핑크",
+        "rose": "로즈",
+        "orange": "오렌지",
+        "amber": "앰버",
+        "green": "초록",
+        "teal": "틸",
+        "cyan": "시안"
+      }
     },
     "analytics": {
       "totalDeals": "전체 딜",
@@ -944,7 +1010,9 @@
       "wonThisMonthTooltip": "이번 달 1일 이후 성사로 표시된 딜입니다.",
       "lostThisMonth": "이번 달 실패",
       "lostThisMonthTooltip": "이번 달 1일 이후 실패로 표시된 딜입니다.",
-      "howCalculated": "{label} 계산 방법"
+      "howCalculated": "{label} 계산 방법",
+      "stageBreakdownTitle": "단계별 파이프라인 분포",
+      "stageDealsCount": "딜 {count}건"
     }
   },
   "Broadcasts": {
@@ -1054,6 +1122,11 @@
       "chooseTemplate": {
         "title": "템플릿 선택",
         "subtitle": "브로드캐스트에 사용할 승인된 메시지 템플릿을 선택하세요.",
+        "searchPlaceholder": "이름, 본문 또는 카테고리로 템플릿 검색...",
+        "clearSearch": "템플릿 검색 지우기",
+        "noMatches": "일치하는 템플릿이 없습니다.",
+        "previewTitle": "실시간 WhatsApp 미리보기",
+        "previewEmpty": "WhatsApp에 표시될 모습을 확인하려면 템플릿을 선택하세요.",
         "noTemplates": "사용 가능한 템플릿이 없습니다.",
         "createFirst": "먼저 설정에서 템플릿을 만드세요.",
         "errorLoad": "템플릿을 불러오지 못했습니다"
@@ -1307,6 +1380,14 @@
       "saveDraft": "초안 저장",
       "untitled": "제목 없는 자동화",
       "backToAutomations": "자동화로 돌아가기",
+      "saveStatus": {
+        "saving": "저장 중...",
+        "unsaved": "저장되지 않은 변경 사항",
+        "saved": "저장됨"
+      },
+      "mobileNotice": "복잡한 분기 자동화는 태블릿이나 데스크톱 화면에서 편집하기에 적합합니다.",
+      "searchStep": "단계 검색...",
+      "noMatchingSteps": "일치하는 단계가 없습니다",
       "toasts": {
         "saved": "자동화가 저장되었습니다",
         "created": "자동화가 생성되었습니다",
@@ -1510,6 +1591,9 @@
       "noNodeSelected": "선택된 노드가 없습니다",
       "noNodeDesc": "캔버스에서 노드를 선택해 설정을 편집하세요.",
       "editorView": "편집기 보기",
+      "mobileNotice": "그래프 캔버스 편집은 더 큰 화면에 최적화되어 있습니다. 여기서는 목록 보기로 계속 편집할 수 있습니다.",
+      "searchNode": "노드 검색...",
+      "noMatchingNodes": "일치하는 노드가 없습니다",
       "form": {
         "advancesTo": "다음 진행",
         "textToCustomer": "고객에게 전송되는 텍스트",
@@ -1626,7 +1710,8 @@
     "validation": {
       "noIssues": "문제가 없습니다. 활성화할 준비가 되었습니다.",
       "summary": "오류 {errorCount}건, 경고 {warningCount}건",
-      "jumpToNode": "{key} 노드로 이동"
+      "jumpToNode": "{key} 노드로 이동",
+      "goToNode": "노드로 이동"
     },
     "editorState": {
       "saved": "저장되었습니다.",
@@ -1667,6 +1752,9 @@
       "namePlaceholder": "플로우 이름",
       "unsavedHint": "저장되지 않은 변경 사항 — 저장을 눌러 반영하세요",
       "edited": "수정됨",
+      "savingStatus": "저장 중...",
+      "unsavedStatus": "저장되지 않은 변경 사항",
+      "savedStatus": "저장됨",
       "runs": "실행",
       "delete": "삭제",
       "pause": "일시 중지",
@@ -2338,7 +2426,8 @@
       "kindInteractive": "인터랙티브",
       "textPlaceholder": "삽입할 메시지 텍스트",
       "cancel": "취소",
-      "save": "저장"
+      "save": "저장",
+      "delete": "삭제"
     }
   },
   "SignupPage": {
@@ -3095,6 +3184,165 @@
       "switchDark": "다크 모드로 전환",
       "collapseSidebar": "사이드바 접기",
       "expandSidebar": "사이드바 펼치기"
+    }
+  },
+  "Landing": {
+    "metaTitle": "{brand} — 빠른 팀을 위한 WhatsApp CRM",
+    "metaDescription": "공식 WhatsApp Cloud API 기반의 공유 팀 수신함, 시각적 세일즈 파이프라인, 승인 템플릿 브로드캐스트, 노코드 플로우 및 AI 초안 응답.",
+    "skipToContent": "본문으로 건너뛰기",
+    "nav": {
+      "features": "기능",
+      "workflow": "워크플로우",
+      "faq": "자주 묻는 질문",
+      "signIn": "로그인",
+      "getStarted": "시작하기",
+      "openDashboard": "대시보드 열기",
+      "openMenu": "탐색 메뉴 열기",
+      "closeMenu": "탐색 메뉴 닫기"
+    },
+    "hero": {
+      "eyebrow": "공식 WhatsApp Cloud API · 팀 협업 설계",
+      "title": "모든 WhatsApp 대화를 매출 성과로 연결하세요.",
+      "subtitle": "{brand}은 공유 수신함, 칸반 거래 파이프라인, 템플릿 브로드캐스트, 시각적 자동화 플로우, AI 답장 초안을 하나의 차분한 워크스페이스에 통합합니다.",
+      "ctaPrimary": "무료 워크스페이스 시작",
+      "ctaSecondary": "로그인",
+      "ctaDashboard": "대시보드 열기",
+      "ctaInbox": "수신함으로 이동",
+      "trustApi": "공식 Cloud API",
+      "trustWindow": "24시간 상담 창 보호",
+      "trustRoles": "역할 기반 팀 권한"
+    },
+    "preview": {
+      "windowTitle": "{brand} · 워크스페이스",
+      "liveLabel": "실시간 동기화",
+      "tablistLabel": "제품 워크스페이스 미리보기",
+      "tabs": {
+        "inbox": "공유 수신함",
+        "pipeline": "세일즈 파이프라인",
+        "automation": "브로드캐스트 및 플로우",
+        "ai": "AI 코파일럿"
+      },
+      "inbox": {
+        "listHeader": "진행 중 · 14",
+        "contactOne": "Elena Rostova",
+        "msgOne": "오늘 25석을 연간 플랜으로 전환할 수 있을까요?",
+        "timeOne": "방금 전",
+        "contactTwo": "Marcus Vance",
+        "msgTwo": "인보이스 확인했습니다. 결제 진행 중입니다.",
+        "timeTwo": "12분",
+        "contactThree": "Priya Nair",
+        "msgThree": "웹훅 재시도 정책 관련 간단한 문의드립니다...",
+        "timeThree": "1시간",
+        "threadPhone": "+1 (415) 555-0194",
+        "windowRemaining": "상담 가능 시간 23시간 18분 남음",
+        "customerMsg": "영업 담당자 4명을 위한 WhatsApp 배정과 HubSpot 연동이 필요합니다.",
+        "agentMsg": "지역별 자동 리드 배정과 API v1 또는 플로우를 통한 거래 상태 동기화를 바로 설정할 수 있습니다.",
+        "msgTime": "12:41",
+        "ghostLabel": "추천 답장",
+        "ghostText": "지금 테스트 워크스페이스에서 팀 라우팅을 바로 활성화해 드릴 수 있습니다. 온보딩 링크를 보내드릴까요?",
+        "ghostHint": "⌘+Enter로 수락",
+        "composerPlaceholder": "WhatsApp으로 답장..."
+      },
+      "pipeline": {
+        "stageOne": "자격 검증",
+        "stageOneCount": "거래 4건 · $18,400",
+        "stageTwo": "제안서 발송",
+        "stageTwoCount": "거래 3건 · $31,200",
+        "stageThree": "계약 성사",
+        "stageThreeCount": "거래 5건 · $44,900",
+        "dealOneTitle": "Northstar Logistics — 25석",
+        "dealOneOwner": "담당 · Alex",
+        "dealTwoTitle": "Kestrel Retail — 브로드캐스트 스위트",
+        "dealTwoOwner": "담당 · Maya",
+        "dealThreeTitle": "Solstice Health — Cloud API 전환",
+        "dealThreeOwner": "담당 · Sam"
+      },
+      "automation": {
+        "broadcastTitle": "4분기 갱신 안내",
+        "broadcastRecipients": "수신자 1,240명",
+        "sent": "전송 100%",
+        "delivered": "도달 96%",
+        "read": "읽음 74%",
+        "flowTitle": "인바운드 데모 분류 플로우",
+        "nodeTrigger": "수신 WhatsApp",
+        "nodeCondition": "“요금” 포함",
+        "nodeAction": "영업 큐 배정"
+      },
+      "ai": {
+        "badge": "지식 베이스 일치 · 94% 신뢰도",
+        "source": "pricing-faq.md",
+        "draftHeader": "상담원 검토용 자동 초안 준비됨",
+        "draftBody": "연간 워크스페이스에는 무제한 대화 기록, 웹훅 트리거, 4단계 팀 역할이 포함되며 메시지당 추가 수수료가 없습니다.",
+        "handoffNote": "결제 문의 시 담당자 즉시 전환 활성화",
+        "metricLabel": "평균 첫 응답 시간",
+        "metricValue": "38초"
+      }
+    },
+    "stats": {
+      "windowValue": "24시간",
+      "windowLabel": "Meta 템플릿 전환 전 고객 응답 창 실시간 추적",
+      "syncValue": "< 1초",
+      "syncLabel": "실시간 읽음 표시, 미확인 배지 및 대화 담당자 배정",
+      "rolesValue": "4가지 역할",
+      "rolesLabel": "API와 UI 전반에 적용되는 소유자, 관리자, 상담원, 뷰어 권한",
+      "apiValue": "100%",
+      "apiLabel": "중간 마진 없는 Meta 공식 Cloud API 직접 웹훅 연동"
+    },
+    "features": {
+      "eyebrow": "실무 운영팀을 위한 설계",
+      "title": "WhatsApp 고객 운영에 필요한 모든 기능을 한곳에서.",
+      "subtitle": "속도를 위한 설계: 키보드 중심 명령 팔레트, 군더더기 없는 명확성, 좌석당 추가 플러그인 없음.",
+      "items": {
+        "inboxTitle": "공유 멀티 상담원 수신함",
+        "inboxDesc": "하나의 WhatsApp Business 번호로 담당자 배정, 인용 답장, 이모지 반응, 음성 메시지, 24시간 타이머와 함께 협업하세요.",
+        "pipelineTitle": "칸반 세일즈 파이프라인",
+        "pipelineDesc": "대화 내역, 사용자 정의 필드, 거래 합계 옆에서 드래그 앤 드롭으로 거래 단계를 손쉽게 관리하세요.",
+        "broadcastTitle": "Meta 템플릿 브로드캐스트",
+        "broadcastDesc": "승인된 템플릿을 제출·동기화하고 태그 세그먼트를 타겟팅하며 변수 미리보기와 실시간 도달/읽음 지표를 확인하세요.",
+        "flowsTitle": "시각적 플로우 및 자동화",
+        "flowsDesc": "깔끔한 노드 캔버스에서 대화형 버튼 메뉴, 지연 후속 알림, 웹훅 트리거, 예약 규칙을 구성하세요.",
+        "aiTitle": "AI 초안 및 지식 RAG",
+        "aiDesc": "문서를 색인화해 입력창 위에 추천 답장을 생성하고 필요할 때 클릭 한 번으로 사람이 즉시 이어받을 수 있습니다.",
+        "apiTitle": "팀 RBAC 및 REST API v1",
+        "apiDesc": "범위 지정 초대 링크로 팀원을 초대하고 Postgres RLS 권한과 해시된 API 키, 서명된 웹훅으로 외부 CRM을 연결하세요."
+      }
+    },
+    "workflow": {
+      "eyebrow": "설정부터 실시간 응대까지 몇 분 만에",
+      "title": "깔끔한 아키텍처, 벤더 종속 제로.",
+      "stepOneTitle": "Meta Cloud API 번호 연결",
+      "stepOneDesc": "설정에서 Phone Number ID와 WABA ID를 입력하고 내장 진단 도구로 웹훅 상태를 바로 확인하세요.",
+      "stepTwoTitle": "대화 배정 및 거래 관리",
+      "stepTwoDesc": "새 인바운드 리드가 공유 수신함에 즉시 표시됩니다. 태그를 달고 담당자를 지정해 파이프라인을 진행하세요.",
+      "stepThreeTitle": "안전한 후속 자동화",
+      "stepThreeDesc": "버튼 응답으로 플로우를 실행하고 24시간 이후에는 승인 템플릿을 발송하며 AI 응대 지표를 모니터링하세요."
+    },
+    "faq": {
+      "eyebrow": "자주 묻는 질문",
+      "title": "도입 전 확인 사항.",
+      "items": {
+        "q1": "{brand}은 Meta의 공식 WhatsApp Cloud API에 직접 연결되나요?",
+        "a1": "네. 직접 보유한 WhatsApp Business 계정 자격 증명을 연결하고 HMAC-SHA256 웹훅 서명을 검증하며 중개 마진 없이 Meta 공식 요율만 부담합니다.",
+        "q2": "24시간 WhatsApp 상담 창은 어떻게 동작하나요?",
+        "a2": "각 대화마다 고객의 마지막 수신 메시지 기준 남은 시간을 추적합니다. 시간이 만료되면 입력창이 자동으로 승인 템플릿 모드로 전환됩니다.",
+        "q3": "여러 상담원이 같은 WhatsApp 번호로 응대할 수 있나요?",
+        "a3": "네. 소유자, 관리자, 상담원, 뷰어 권한과 초대 링크로 팀을 구성하고 실시간 배정, 미확인 카운트, 상태 필터를 사용할 수 있습니다.",
+        "q4": "모든 고객에게 AI 자동 응답이 강제로 적용되나요?",
+        "a4": "아니요. 입력창 위 원클릭 초안 제안만 쓸지 초기 자동 응답까지 켤지 선택할 수 있으며 언제든 상담원이 즉시 인계받을 수 있습니다."
+      }
+    },
+    "cta": {
+      "title": "팀을 위한 더 차분한 WhatsApp 워크스페이스를 시작해 보세요.",
+      "subtitle": "1분 이내에 워크스페이스를 만들거나 활성 대시보드를 열어 바로 대화를 시작하세요.",
+      "primarySignedOut": "무료 계정 만들기",
+      "secondarySignedOut": "로그인",
+      "primarySignedIn": "대시보드 열기"
+    },
+    "footer": {
+      "tagline": "Next.js, Supabase 및 공식 Cloud API 기반의 빠르고 정돈된 WhatsApp CRM.",
+      "productHeading": "제품",
+      "accountHeading": "워크스페이스",
+      "copyright": "© {year} {brand}. WhatsApp 기반 팀을 위해 제작되었습니다."
     }
   }
 }

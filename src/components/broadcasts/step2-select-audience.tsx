@@ -12,6 +12,7 @@ import {
 import { parseBroadcastCsv } from '@/lib/broadcast-csv';
 import { CustomField, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
+import { NumberTicker } from '@/components/ui/number-ticker';
 import { PhoneCountrySelect } from '@/components/contacts/phone-country-select';
 import { toast } from 'sonner';
 import {
@@ -484,10 +485,12 @@ export function Step2SelectAudience({
           </div>
         ) : estimatedCount !== null ? (
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-primary" />
-            <span className="text-sm text-foreground">
-              {estimatedCount.toLocaleString()}
-            </span>
+            <Users className="h-4 w-4 text-primary" aria-hidden="true" />
+            <NumberTicker
+              value={estimatedCount}
+              duration={0.5}
+              className="text-sm font-semibold text-foreground tabular-nums"
+            />
             <span className="text-xs text-muted-foreground">{t('selectAudience.estimatedRecipients')}</span>
           </div>
         ) : (
@@ -497,22 +500,22 @@ export function Step2SelectAudience({
         )}
       </div>
 
-      <div className="flex items-center justify-between border-t border-border pt-4">
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:pt-4">
         <Button
           variant="outline"
           onClick={onBack}
-          className="border-border text-muted-foreground"
+          className="min-h-11 sm:min-h-9 border-border text-muted-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('back')}
         </Button>
         <Button
           onClick={onNext}
           disabled={!isValid}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          className="min-h-11 sm:min-h-9 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {t('next')}
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
     </div>

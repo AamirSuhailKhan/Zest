@@ -26,6 +26,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
+  Check,
   CircleDot,
   History,
   Loader2,
@@ -84,16 +85,28 @@ export function EditorHeader() {
           className="min-w-[120px] max-w-[340px] rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-bold leading-tight tracking-tight text-foreground outline-none transition-colors hover:bg-muted focus:border-primary focus:bg-transparent focus:shadow-[0_0_0_3px_var(--primary-soft)]"
         />
         <StatusChip status={state.status} />
-        {dirty && (
-          <span
-            className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-amber-300"
-            title={t("unsavedHint")}
-            aria-live="polite"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            {t("edited")}
-          </span>
-        )}
+        <span
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+          title={dirty ? t("unsavedHint") : undefined}
+          aria-live="polite"
+        >
+          {saving ? (
+            <>
+              <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+              <span>{t("savingStatus")}</span>
+            </>
+          ) : dirty ? (
+            <>
+              <CircleDot className="size-3 text-status-warning" aria-hidden="true" />
+              <span>{t("unsavedStatus")}</span>
+            </>
+          ) : (
+            <>
+              <Check className="size-3 text-status-good" aria-hidden="true" />
+              <span>{t("savedStatus")}</span>
+            </>
+          )}
+        </span>
 
         {/* ---- right: runs · delete · activate · save ---- */}
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -186,7 +199,7 @@ function StatusChip({ status }: { status: BuilderState["status"] }) {
       label: t("statusDraft"),
     },
     active: {
-      cls: "border-emerald-600/40 bg-emerald-500/10 text-emerald-300",
+      cls: "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
       label: t("statusActive"),
     },
     archived: {

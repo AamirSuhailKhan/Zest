@@ -4,11 +4,14 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { motion } from "motion/react"
 import { toast } from "sonner"
 import {
   ArrowLeft,
@@ -33,6 +36,9 @@ import {
   ArrowUp,
   MousePointerClick,
   List,
+  Search,
+  Check,
+  CircleDot,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -40,11 +46,11 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { EASING, useReducedMotion } from "@/lib/motion"
 import type {
   AccountMember,
   AutomationStepType,
@@ -658,15 +664,26 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
   const isEditing = !!initial.id
   const [state, setState] = useState<BuilderInitial>(initial)
   const [saving, setSaving] = useState(false)
+  const [dirty, setDirty] = useState(false)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [lastAddedCid, setLastAddedCid] = useState<string | null>(null)
+  const addTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (addTimerRef.current) window.clearTimeout(addTimerRef.current)
+    }
+  }, [])
 
   function patchTop<K extends keyof BuilderInitial>(key: K, value: BuilderInitial[K]) {
+    setDirty(true)
     setState((s) => ({ ...s, [key]: value }))
   }
 
   // --- Step tree mutations (immutable) ---
 
   function updateStep(path: StepPath, updater: (s: BuilderStep) => BuilderStep) {
+    setDirty(true)
     setState((s) => ({ ...s, steps: mapAtPath(s.steps, path, updater) }))
   }
 
@@ -678,15 +695,21 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
       step_config: blankConfig(type),
       branches: type === "condition" ? { yes: [], no: [] } : undefined,
     }
+    setDirty(true)
     setState((s) => ({ ...s, steps: insertAt(s.steps, parent, index, node) }))
     setExpandedId(node.cid)
+    setLastAddedCid(node.cid)
+    if (addTimerRef.current) window.clearTimeout(addTimerRef.current)
+    addTimerRef.current = window.setTimeout(() => setLastAddedCid(null), 300)
   }
 
   function deleteStepAt(path: StepPath) {
+    setDirty(true)
     setState((s) => ({ ...s, steps: removeAt(s.steps, path) }))
   }
 
   function moveStepAt(path: StepPath, direction: -1 | 1) {
+    setDirty(true)
     setState((s) => ({ ...s, steps: moveAt(s.steps, path, direction) }))
   }
 
@@ -731,6 +754,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         return
       }
       toast.success(isEditing ? t("toasts.saved") : t("toasts.created"))
+      setDirty(false)
       if (!isEditing && body?.automation?.id) {
         router.replace(`/automations/${body.automation.id}/edit`)
       }
@@ -759,6 +783,24 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
           placeholder={t("untitled")}
           className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:bg-muted focus:outline-none sm:text-base"
         />
+        <div className="hidden items-center gap-1.5 rounded-full border border-border bg-surface-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex">
+          {saving ? (
+            <>
+              <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+              <span>{t("saveStatus.saving")}</span>
+            </>
+          ) : dirty ? (
+            <>
+              <CircleDot className="size-3 text-status-warning" aria-hidden="true" />
+              <span>{t("saveStatus.unsaved")}</span>
+            </>
+          ) : (
+            <>
+              <Check className="size-3 text-status-good" aria-hidden="true" />
+              <span>{t("saveStatus.saved")}</span>
+            </>
+          )}
+        </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="hidden sm:inline">{t("active")}</span>
           <Switch
@@ -770,17 +812,20 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         <Button
           onClick={save}
           disabled={saving}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
+          className="min-h-11 sm:min-h-9 bg-primary text-primary-foreground hover:bg-primary/90"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           {isEditing ? t("save") : t("saveDraft")}
         </Button>
       </header>
 
       {/* Canvas */}
       <div className="relative flex-1 overflow-y-auto">
-        <div className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-        <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-0 px-4 py-10">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px]" />
+        <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-0 px-4 py-8 sm:py-10">
+          <p className="mb-4 w-full rounded-lg border border-border bg-card/80 px-3 py-2 text-center text-xs text-muted-foreground md:hidden">
+            {t("mobileNotice")}
+          </p>
           <ResourcesProvider>
             <TriggerCard
               type={state.trigger_type}
@@ -795,6 +840,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
               scope={{ kind: "root" }}
               expandedId={expandedId}
               setExpandedId={setExpandedId}
+              lastAddedCid={lastAddedCid}
               updateStep={updateStep}
               addStepAt={addStepAt}
               deleteStepAt={deleteStepAt}
@@ -1068,6 +1114,7 @@ interface StepListProps {
   scope: ParentScope
   expandedId: string | null
   setExpandedId: (id: string | null) => void
+  lastAddedCid: string | null
   updateStep: (path: StepPath, updater: (s: BuilderStep) => BuilderStep) => void
   addStepAt: (parent: ParentScope, index: number, type: AutomationStepType) => void
   deleteStepAt: (path: StepPath) => void
@@ -1110,12 +1157,14 @@ function StepRenderer({
   basePath: StepPath
 } & Omit<StepListProps, "steps" | "basePath" | "scope">) {
   const t = useTranslations("Automations.builder")
+  const reducedMotion = useReducedMotion()
   const path = childPath(basePath, scope, index)
   const meta = STEP_META[step.step_type]
   const Icon = meta.icon
   const expanded = props.expandedId === step.cid
   const isCondition = step.step_type === "condition"
   const nested = basePath.length > 0
+  const isNew = props.lastAddedCid === step.cid
   // Card widths on mobile fill the full canvas column (max-w-2xl px-4
   // still keeps them reasonable). On sm+ fixed widths come back so the
   // flow visual stays recognisable — but only at the top level: a
@@ -1136,10 +1185,21 @@ function StepRenderer({
 
   return (
     <>
-      <div className={cn("z-10 flex min-w-0 flex-col", width)}>
+      <motion.div
+        initial={
+          isNew && !reducedMotion
+            ? { opacity: 0, scale: 0.92 }
+            : isNew
+              ? { opacity: 0 }
+              : false
+        }
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
+        className={cn("z-10 flex min-w-0 flex-col", width)}
+      >
         <div
           className={cn(
-            "rounded-lg border border-border border-l-4 bg-card shadow-lg",
+            "rounded-[10px] border border-border border-l-4 bg-card shadow-soft-1 transition-colors",
             meta.border,
           )}
         >
@@ -1206,7 +1266,7 @@ function StepRenderer({
         {isCondition && (
           <ConditionBranches step={step} path={path} {...props} />
         )}
-      </div>
+      </motion.div>
 
       {/* A condition branches into Yes/No (rendered above by
           ConditionBranches), so it has no linear "continue" path — adding
@@ -1277,32 +1337,141 @@ function BranchColumn({
 
 function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
   const t = useTranslations("Automations.builder")
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  const grouped = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const match = (tp: AutomationStepType) => {
+      if (!q) return true
+      const label = t(`steps.${STEP_META[tp].label}`).toLowerCase()
+      return label.includes(q) || tp.toLowerCase().includes(q)
+    }
+
+    const actions = ADDABLE_STEPS.filter(
+      (tp) => tp !== "condition" && tp !== "wait" && match(tp),
+    )
+    const conditions = ADDABLE_STEPS.filter(
+      (tp) => tp === "condition" && match(tp),
+    )
+    const delays = ADDABLE_STEPS.filter(
+      (tp) => tp === "wait" && match(tp),
+    )
+
+    return [
+      { key: "action", label: t("kindAction"), items: actions },
+      { key: "condition", label: t("kindCondition"), items: conditions },
+      { key: "delay", label: t("kindWait"), items: delays },
+    ].filter((g) => g.items.length > 0)
+  }, [query, t])
+
+  const flatItems = useMemo(
+    () => grouped.flatMap((g) => g.items),
+    [grouped],
+  )
+  const boundedIndex = flatItems.length > 0 ? Math.min(activeIndex, flatItems.length - 1) : 0
+
+  function pick(tp: AutomationStepType) {
+    onPick(tp)
+    setOpen(false)
+    setQuery("")
+    setActiveIndex(0)
+  }
+
   return (
     <div className="relative flex flex-col items-center">
-      <div className="h-4 w-[2px] bg-border" aria-hidden />
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dashed border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary data-[popup-open]:border-primary data-[popup-open]:bg-primary/20 data-[popup-open]:text-primary"
+      <div className="h-4 w-[2px] bg-border" aria-hidden="true" />
+      <Popover
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next)
+          if (!next) {
+            setQuery("")
+            setActiveIndex(0)
+          }
+        }}
+      >
+        <PopoverTrigger
+          className="flex min-h-9 min-w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full border-2 border-dashed border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary data-[popup-open]:border-primary data-[popup-open]:bg-primary/20 data-[popup-open]:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label={t("addStep")}
         >
-          <Plus className="h-4 w-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          className="max-h-80 min-w-56 overflow-y-auto border-border bg-popover"
-        >
-          {ADDABLE_STEPS.map((tp) => {
-            const Icon = STEP_META[tp].icon
-            return (
-              <DropdownMenuItem key={tp} onClick={() => onPick(tp)}>
-                <Icon className="h-4 w-4" />
-                {t(`steps.${STEP_META[tp].label}`)}
-              </DropdownMenuItem>
-            )
-          })}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <div className="h-4 w-[2px] bg-border" aria-hidden />
+          <Plus className="h-4 w-4" aria-hidden="true" />
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-64 p-2">
+          <div className="relative mb-2">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              autoFocus
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                setActiveIndex(0)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown" && flatItems.length > 0) {
+                  e.preventDefault()
+                  setActiveIndex((boundedIndex + 1) % flatItems.length)
+                } else if (e.key === "ArrowUp" && flatItems.length > 0) {
+                  e.preventDefault()
+                  setActiveIndex((boundedIndex - 1 + flatItems.length) % flatItems.length)
+                } else if (e.key === "Enter" && flatItems[boundedIndex]) {
+                  e.preventDefault()
+                  pick(flatItems[boundedIndex])
+                }
+              }}
+              placeholder={t("searchStep")}
+              aria-label={t("searchStep")}
+              className="h-8 pl-8 text-xs"
+            />
+          </div>
+          {grouped.length === 0 ? (
+            <p className="px-2 py-4 text-center text-xs text-muted-foreground">
+              {t("noMatchingSteps")}
+            </p>
+          ) : (
+            <div className="max-h-72 space-y-2 overflow-y-auto" role="listbox">
+              {grouped.map((group) => (
+                <div key={group.key}>
+                  <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-tertiary">
+                    {group.label}
+                  </div>
+                  <div className="space-y-0.5">
+                    {group.items.map((tp) => {
+                      const Icon = STEP_META[tp].icon
+                      const itemIdx = flatItems.indexOf(tp)
+                      const isActive = itemIdx === boundedIndex
+                      return (
+                        <button
+                          key={tp}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          onMouseEnter={() => setActiveIndex(itemIdx)}
+                          onClick={() => pick(tp)}
+                          className={cn(
+                            "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors",
+                            isActive
+                              ? "bg-primary-soft text-foreground"
+                              : "text-popover-foreground hover:bg-muted",
+                          )}
+                        >
+                          <Icon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                          <span className="truncate">{t(`steps.${STEP_META[tp].label}`)}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </PopoverContent>
+      </Popover>
+      <div className="h-4 w-[2px] bg-border" aria-hidden="true" />
     </div>
   )
 }

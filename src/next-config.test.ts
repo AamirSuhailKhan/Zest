@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import nextConfig from "../next.config";
@@ -12,18 +14,40 @@ async function cacheControlFor(pathname: string) {
   return values.at(-1);
 }
 
-describe("next.config Cache-Control", () => {
-  it.each(["/", "/login", "/signup", "/dashboard", "/inbox/123", "/settings/team", "/join/abc"])(
-    "keeps %s out of shared caches",
-    async (pathname) => {
-      const value = await cacheControlFor(pathname);
-      expect(value).toBe("private, no-store");
-      expect(value).not.toMatch(/public|s-maxage|stale-while-revalidate/);
-    },
-  );
+const dashboardRoutes = readdirSync(join(__dirname, "app", "(dashboard)"), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `/${entry.name}`);
 
-  it("sends no-store on API routes", async () => {
+const authRoutes = readdirSync(join(__dirname, "app", "(auth)"), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `/${entry.name}`);
+
+describe("next.config Cache-Control", () => {
+  it("allows the public landing page to revalidate without shared long-term edge stalls", async () => {
+    const value = await cacheControlFor("/");
+    expect(value).toBe("public, max-age=0, must-revalidate");
+    expect(value).not.toMatch(/s-maxage=31536000|private/);
+  });
+
+  it.each([
+    ...authRoutes,
+    ...dashboardRoutes,
+    "/inbox/123",
+    "/settings/team",
+    "/join/abc",
+  ])("keeps %s out of shared caches", async (pathname) => {
+    const value = await cacheControlFor(pathname);
+    expect(value).toBe("private, no-store");
+    expect(value).not.toMatch(/public|s-maxage|stale-while-revalidate/);
+  });
+
+  it("sends no-store on API and auth callback routes", async () => {
     expect(await cacheControlFor("/api/whatsapp/templates")).toBe("no-store");
+    expect(await cacheControlFor("/auth/callback")).toBe("no-store");
   });
 
   it.each(["/_next/static/chunks/app.js", "/_next/image"])(

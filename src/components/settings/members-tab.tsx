@@ -25,13 +25,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
   AlertTriangle,
-  Loader2,
   Mail,
   MailX,
   Plus,
   Trash2,
   UsersRound,
 } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/dashboard/skeleton';
 
 import {
   Avatar,
@@ -275,8 +276,19 @@ export function MembersTab() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="size-6 animate-spin text-primary" />
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-36" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <Skeleton className="h-9 w-36" />
+        </div>
+        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -457,13 +469,14 @@ export function MembersTab() {
                         affordance reads at-a-glance. */}
                     {canManageMembers && !isOwnerRow && !isSelf && (
                       <Button
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         onClick={() => setRemovingMember(member)}
                         disabled={isBusy}
-                        className="border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60 hover:text-red-200"
+                        aria-label={t('removeBtn')}
+                        className="min-h-11 sm:min-h-8"
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className="size-4" aria-hidden="true" />
                       </Button>
                     )}
                   </div>
@@ -498,17 +511,16 @@ export function MembersTab() {
           ) : null}
 
           {invitations.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-                <Mail className="size-6 text-muted-foreground" />
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {t('noPendingTitle')}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t.rich('noPendingDesc', { bold: (chunks) => <strong>{chunks}</strong> })}
-                </p>
-              </CardContent>
-            </Card>
+            <EmptyState
+              illustration={
+                <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                  <Mail className="size-5" aria-hidden="true" />
+                </span>
+              }
+              title={t('noPendingTitle')}
+              description={t.rich('noPendingDesc', { bold: (chunks) => chunks }) as string}
+              className="py-8"
+            />
           ) : (
             <Card>
               <CardContent className="p-0">
@@ -538,17 +550,13 @@ export function MembersTab() {
                         </p>
                       </div>
 
-                      {/* Revoke: red default state, mirrors the
-                          members-tab Remove button. Pre-polish version
-                          read as a neutral secondary button until
-                          hover. */}
                       <Button
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         onClick={() => handleRevoke(inv)}
-                        className="border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60 hover:text-red-200"
+                        className="min-h-11 sm:min-h-8"
                       >
-                        <MailX className="size-4" />
+                        <MailX className="size-4" aria-hidden="true" />
                         {t('revoke')}
                       </Button>
                     </li>
@@ -578,7 +586,7 @@ export function MembersTab() {
         <DialogContent className="bg-popover border-border sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-popover-foreground">
-              <AlertTriangle className="size-4 text-amber-400" />
+              <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               {t('removeDialogTitle')}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
@@ -597,18 +605,11 @@ export function MembersTab() {
               {t('cancel')}
             </Button>
             <Button
+              variant="destructive"
               onClick={handleRemove}
-              disabled={!!pendingMemberAction}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              loading={!!pendingMemberAction}
             >
-              {pendingMemberAction ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t('removing')}
-                </>
-              ) : (
-                t('removeBtn')
-              )}
+              {t('removeBtn')}
             </Button>
           </DialogFooter>
         </DialogContent>

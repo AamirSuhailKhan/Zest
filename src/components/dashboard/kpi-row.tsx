@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 
+import { NumberTicker } from '@/components/ui/number-ticker'
 import { formatCurrency } from '@/lib/currency'
 import {
   compare,
@@ -26,7 +27,7 @@ export function KpiRow({
 
   if (!data) {
     return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
           <KpiTileSkeleton key={i} />
         ))}
@@ -41,44 +42,92 @@ export function KpiRow({
   const percent = (v: number) => format.number(v, { style: 'percent', maximumFractionDigits: 0 })
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
       <KpiTile
+        index={0}
         title={t('newConversations')}
         info={t('newConversationsInfo')}
-        value={format.number(kpis.newConversations)}
+        value={
+          <NumberTicker
+            value={kpis.newConversations}
+            fromZero
+            duration={0.8}
+            format={(n) => format.number(Math.round(n))}
+          />
+        }
         change={compare(kpis.newConversations, kpis.newConversationsPrevious)}
         comparisonLabel={comparisonLabel}
         footer={<Sparkline values={seriesValues(volume.series, 'newConversations')} />}
       />
       <KpiTile
+        index={1}
         title={t('medianReply')}
         info={t('medianReplyInfo')}
-        value={replies.medianHuman == null ? t('none') : formatDuration(replies.medianHuman)}
+        value={
+          replies.medianHuman == null ? (
+            t('none')
+          ) : (
+            <NumberTicker
+              value={replies.medianHuman}
+              fromZero
+              duration={0.8}
+              format={(n) => formatDuration(n)}
+            />
+          )
+        }
         change={compare(replies.medianHuman, replies.medianHumanPrevious, true)}
         comparisonLabel={comparisonLabel}
         footer={<TargetBar value={replies.medianHuman} target={data.replyTargetMinutes} />}
       />
       <KpiTile
+        index={2}
         title={t('resolved')}
         info={t('resolvedInfo')}
-        value={format.number(kpis.resolved)}
+        value={
+          <NumberTicker
+            value={kpis.resolved}
+            fromZero
+            duration={0.8}
+            format={(n) => format.number(Math.round(n))}
+          />
+        }
         change={compare(kpis.resolved, kpis.resolvedPrevious)}
         comparisonLabel={comparisonLabel}
         footer={<Sparkline values={seriesValues(volume.series, 'resolved')} />}
       />
       <KpiTile
+        index={3}
         title={t('dealsWon')}
         info={t('dealsWonInfo')}
-        value={format.number(kpis.dealsWon)}
+        value={
+          <NumberTicker
+            value={kpis.dealsWon}
+            fromZero
+            duration={0.8}
+            format={(n) => format.number(Math.round(n))}
+          />
+        }
         unit={formatCurrency(kpis.dealsWonValue, currency)}
         change={compare(kpis.dealsWon, kpis.dealsWonPrevious)}
         comparisonLabel={comparisonLabel}
         footer={<Sparkline values={seriesValues(volume.series, 'dealsWon')} />}
       />
       <KpiTile
+        index={4}
         title={t('readRate')}
         info={t('readRateInfo')}
-        value={readRate == null ? t('none') : percent(readRate)}
+        value={
+          readRate == null ? (
+            t('none')
+          ) : (
+            <NumberTicker
+              value={readRate * 100}
+              fromZero
+              duration={0.8}
+              format={(n) => percent(n / 100)}
+            />
+          )
+        }
         change={compare(readRate, readRatePrevious)}
         comparisonLabel={comparisonLabel}
         footer={

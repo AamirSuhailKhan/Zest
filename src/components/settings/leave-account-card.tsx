@@ -3,12 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Loader2, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -90,16 +89,9 @@ export function LeaveAccountCard({ memberCount }: { memberCount: number }) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={leaving}>{t('cancel')}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={handleLeave} disabled={leaving}>
-              {leaving ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t('leaving')}
-                </>
-              ) : (
-                t('leaveBtn')
-              )}
-            </AlertDialogAction>
+            <Button variant="destructive" onClick={handleLeave} loading={leaving}>
+              {t('leaveBtn')}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -17,7 +17,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Copy, KeyRound, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Copy, KeyRound, Plus, Trash2 } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/dashboard/skeleton';
+import { InlineAlert } from '@/components/auth/auth-card-shell';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -128,8 +131,19 @@ export function ApiKeysSettings() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="text-primary size-6 animate-spin" />
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <Skeleton className="h-9 w-32" />
+        </div>
+        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -155,27 +169,25 @@ export function ApiKeysSettings() {
       />
 
       {keys.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-10 text-center">
-            <KeyRound className="text-muted-foreground size-6" />
-            <p className="text-muted-foreground mt-2 text-sm">
-              {t('noApiKeys')}
-            </p>
-            {canEditSettings ? (
-              <p className="text-muted-foreground mt-1 text-xs">
-                {t.rich('createOneHint', {
-                  bold: (chunks: React.ReactNode) => (
-                    <span className="text-foreground">{chunks}</span>
-                  ),
-                })}
-              </p>
-            ) : (
-              <p className="text-muted-foreground mt-1 text-xs">
-                {t('askAdminHint')}
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        <EmptyState
+          illustration={
+            <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <KeyRound className="size-5" aria-hidden="true" />
+            </span>
+          }
+          title={t('noApiKeys')}
+          description={canEditSettings ? undefined : t('askAdminHint')}
+          action={
+            canEditSettings ? (
+              <RequireRole min="admin">
+                <Button onClick={() => setCreateOpen(true)}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  {t('newApiKey')}
+                </Button>
+              </RequireRole>
+            ) : undefined
+          }
+        />
       ) : (
         <Card>
           <CardContent className="p-0">
@@ -244,17 +256,13 @@ export function ApiKeysSettings() {
                     {status === 'active' && (
                       <RequireRole min="admin">
                         <Button
-                          variant="outline"
+                          variant="destructive"
                           size="sm"
                           onClick={() => handleRevoke(k)}
-                          disabled={revoking === k.id}
-                          className="self-start border-red-500/40 bg-red-500/10 text-red-300 hover:border-red-500/60 hover:bg-red-500/20 hover:text-red-200 sm:self-auto"
+                          loading={revoking === k.id}
+                          className="self-start sm:self-auto min-h-11 sm:min-h-8"
                         >
-                          {revoking === k.id ? (
-                            <Loader2 className="size-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="size-4" />
-                          )}
+                          <Trash2 className="size-4" aria-hidden="true" />
                           {t('revoke')}
                         </Button>
                       </RequireRole>
@@ -292,6 +300,7 @@ function CreateKeyDialog({
   const t = useTranslations('Settings.apiKeys');
   const [name, setName] = useState('');
   const [scopes, setScopes] = useState<ApiScope[]>([]);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // Once set, we switch from the form to the reveal view.
   const [createdKey, setCreatedKey] = useState<string | null>(null);
@@ -299,6 +308,7 @@ function CreateKeyDialog({
   function reset() {
     setName('');
     setScopes([]);
+    setNameError(null);
     setSubmitting(false);
     setCreatedKey(null);
   }
@@ -312,9 +322,10 @@ function CreateKeyDialog({
   async function handleCreate() {
     const trimmed = name.trim();
     if (!trimmed) {
-      toast.error(t('nameRequired'));
+      setNameError(t('nameRequired'));
       return;
     }
+    setNameError(null);
     setSubmitting(true);
     try {
       const res = await fetch('/api/account/api-keys', {
@@ -414,9 +425,14 @@ function CreateKeyDialog({
                   id="api-key-name"
                   value={name}
                   maxLength={80}
+                  aria-invalid={!!nameError}
                   placeholder={t('namePlaceholder')}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (nameError) setNameError(null);
+                  }}
                 />
+                <InlineAlert tone="error" message={nameError} className="text-xs py-2" />
               </div>
 
               <div className="space-y-2">
@@ -466,15 +482,8 @@ function CreateKeyDialog({
               >
                 {t('cancel')}
               </Button>
-              <Button onClick={handleCreate} disabled={submitting}>
-                {submitting ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    {t('creating')}
-                  </>
-                ) : (
-                  t('createKey')
-                )}
+              <Button onClick={handleCreate} loading={submitting}>
+                {t('createKey')}
               </Button>
             </DialogFooter>
           </>

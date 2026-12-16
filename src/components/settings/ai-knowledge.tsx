@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Plus, Trash2, Pencil, RefreshCw, BookOpen } from 'lucide-react';
+import { Plus, Trash2, Pencil, RefreshCw, BookOpen } from 'lucide-react';
+import { Skeleton } from '@/components/dashboard/skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -190,8 +191,10 @@ export function AiKnowledgeCard({
       </CardHeader>
       <CardContent className="space-y-4">
         {loading ? (
-          <div className="flex items-center py-4 text-sm text-muted-foreground">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t('loading')}
+          <div className="space-y-2 py-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-md" />
+            ))}
           </div>
         ) : (
           <>
@@ -265,8 +268,7 @@ export function AiKnowledgeCard({
                   <Button variant="ghost" onClick={cancelEdit} disabled={saving}>
                     {t('cancel')}
                   </Button>
-                  <Button onClick={save} disabled={saving}>
-                    {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  <Button onClick={save} loading={saving}>
                     {t('saveDoc')}
                   </Button>
                 </div>
@@ -282,14 +284,10 @@ export function AiKnowledgeCard({
                       variant="ghost"
                       size="sm"
                       onClick={reindex}
-                      disabled={reindexing}
+                      loading={reindexing}
                       title={t('reindexTooltip')}
                     >
-                      {reindexing ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <RefreshCw className="mr-2 h-4 w-4" />
-                      )}
+                      <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
                       {t('reindex')}
                     </Button>
                   )}

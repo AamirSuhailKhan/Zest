@@ -105,7 +105,7 @@ export function AiSuggestionGhost({
               <Check className="size-3.5" strokeWidth={1.5} />
               <span>{t("aiAccept")}</span>
               <kbd className="hidden rounded-[4px] bg-primary-foreground/20 px-1 py-px text-[10px] font-medium sm:inline-block">
-                {t("aiTabHint")}
+                {t("aiAcceptHint")}
               </kbd>
             </Button>
             <Button

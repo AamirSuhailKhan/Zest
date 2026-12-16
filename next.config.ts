@@ -67,6 +67,24 @@ const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP
   ? (process.env.NEXT_PUBLIC_APP_LOCALE as string)
   : "en";
 
+const PRIVATE_HTML_SOURCES = [
+  "/login/:path*",
+  "/signup/:path*",
+  "/forgot-password/:path*",
+  "/reset-password/:path*",
+  "/join/:path*",
+  "/dashboard/:path*",
+  "/inbox/:path*",
+  "/contacts/:path*",
+  "/pipelines/:path*",
+  "/broadcasts/:path*",
+  "/automations/:path*",
+  "/flows/:path*",
+  "/agents/:path*",
+  "/notifications/:path*",
+  "/settings/:path*",
+] as const;
+
 const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
@@ -125,11 +143,16 @@ const nextConfig: NextConfig = {
    *   did nothing because the cache is server-side.
    *
    * Strategy:
+   *   - /               — public landing page: allow indexing and BFcache,
+   *     while forcing CDN revalidation (`max-age=0, must-revalidate`) so a
+   *     deploy never serves year-old HTML referencing deleted JS/CSS chunks.
    *   - /_next/static/* — leave to Next. Turbopack dev chunks can go
    *     stale if we force immutable caching here; Next already emits
    *     the correct production headers for hashed assets.
-   *   - /api/*          — no-store. API responses are per-user and
-   *     must never be shared across requests at the edge.
+   *   - /api/*, /auth/* — no-store. Responses and OAuth exchanges are
+   *     per-user and must never be shared across requests at the edge.
+   *   - (dashboard) / (auth) / join — private, no-store. Keeps signed-in
+   *     screens and auth forms out of shared caches.
    *
    * Security headers are appended via a separate catch-all rule
    * below — Next.js merges headers from every matching rule, so
@@ -139,18 +162,31 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
+          },
+        ],
+      },
+      {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
       {
-        source: "/:path((?!_next/static|_next/image|api).*)",
+        source: "/auth/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+      ...PRIVATE_HTML_SOURCES.map((source) => ({
+        source,
         headers: [
           {
             key: "Cache-Control",
             value: "private, no-store",
           },
         ],
-      },
+      })),
       {
         // Security headers on every response, including /_next/static
         // assets (nosniff matters there) and /api/* (HSTS + referrer-

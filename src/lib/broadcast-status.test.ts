@@ -5,6 +5,7 @@ import {
   broadcastStatusConfig,
   getBroadcastStatus,
   getRecipientStatus,
+  getRunStatusMeta,
   isValidRecipientTransition,
   recipientStatusConfig,
 } from "./broadcast-status";
@@ -85,5 +86,35 @@ describe("recipient status transitions", () => {
         expect(isValidRecipientTransition(current, next)).toBe(true);
       }
     }
+  });
+});
+
+describe("status icon & run-status badge mapping", () => {
+  it("provides semantic icons on all broadcast and recipient status badges", () => {
+    expect(getBroadcastStatus("sending").icon).toBe("sending");
+    expect(getBroadcastStatus("sent").icon).toBe("sent");
+    expect(getBroadcastStatus("failed").icon).toBe("failed");
+    expect(getRecipientStatus("delivered").icon).toBe("delivered");
+    expect(getRecipientStatus("read").icon).toBe("read");
+  });
+
+  it("maps automation and flow run statuses consistently with fallback", () => {
+    expect(getRunStatusMeta("completed")).toMatchObject({
+      label: "completed",
+      icon: "completed",
+    });
+    expect(getRunStatusMeta("running")).toMatchObject({
+      label: "running",
+      icon: "running",
+      pulse: true,
+    });
+    expect(getRunStatusMeta("failed")).toMatchObject({
+      label: "failed",
+      icon: "failed",
+    });
+    expect(getRunStatusMeta("unknown-state")).toMatchObject({
+      label: "cancelled",
+      icon: "cancelled",
+    });
   });
 });

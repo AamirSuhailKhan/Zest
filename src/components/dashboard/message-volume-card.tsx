@@ -117,28 +117,34 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
               )}
             </dl>
             {view === 'time' ? (
-              <BarChart
-                className="min-h-[240px] flex-1"
-                data={timeData}
-                index="label"
-                categories={[incomingLabel, outgoingLabel]}
-                colors={['teal', 'violet']}
-                type="stacked"
-                yAxisWidth={36}
-                legendPosition="right"
-                valueFormatter={(v) => format.number(v)}
-              />
+              <div className="min-w-0 flex-1 overflow-x-auto">
+                <BarChart
+                  className="min-h-[240px] min-w-[320px] flex-1"
+                  data={timeData}
+                  index="label"
+                  categories={[incomingLabel, outgoingLabel]}
+                  colors={['teal', 'violet']}
+                  type="stacked"
+                  yAxisWidth={36}
+                  legendPosition="right"
+                  accessibleSummary={`${t('title')} — ${incomingLabel}: ${format.number(totalIn)}, ${outgoingLabel}: ${format.number(totalOut)}`}
+                  valueFormatter={(v) => format.number(v)}
+                />
+              </div>
             ) : (
-              <BarChart
-                className="min-h-[240px] flex-1"
-                data={hoursData}
-                index="label"
-                categories={[averageLabel]}
-                colors={['teal']}
-                yAxisWidth={36}
-                showLegend={false}
-                valueFormatter={(v) => format.number(v, { maximumFractionDigits: 1 })}
-              />
+              <div className="min-w-0 flex-1 overflow-x-auto">
+                <BarChart
+                  className="min-h-[240px] min-w-[320px] flex-1"
+                  data={hoursData}
+                  index="label"
+                  categories={[averageLabel]}
+                  colors={['teal']}
+                  yAxisWidth={36}
+                  showLegend={false}
+                  accessibleSummary={`${t('title')} — ${t('hoursDescription')}`}
+                  valueFormatter={(v) => format.number(v, { maximumFractionDigits: 1 })}
+                />
+              </div>
             )}
           </>
         )}

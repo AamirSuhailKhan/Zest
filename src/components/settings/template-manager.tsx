@@ -12,7 +12,10 @@ import {
   Pencil,
   RotateCcw,
   Upload,
+  FileText,
 } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/dashboard/skeleton';
 import { createClient } from '@/lib/supabase/client';
 import {
   uploadAccountMedia,
@@ -65,9 +68,9 @@ type HeaderFormat = 'none' | 'text' | 'image' | 'video' | 'document';
 const HEADER_FORMATS: HeaderFormat[] = ['none', 'text', 'image', 'video', 'document'];
 
 const categoryColors: Record<string, string> = {
-  Marketing: 'bg-purple-600/20 text-purple-400 border-purple-600/30',
-  Utility: 'bg-blue-600/20 text-blue-400 border-blue-600/30',
-  Authentication: 'bg-amber-600/20 text-amber-400 border-amber-600/30',
+  Marketing: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25',
+  Utility: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25',
+  Authentication: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25',
 };
 
 interface TemplateFormData {
@@ -457,8 +460,20 @@ export function TemplateManager() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="size-6 animate-spin text-primary" />
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-36" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-32" />
+            <Skeleton className="h-9 w-32" />
+          </div>
+        </div>
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-24 w-full rounded-xl" />
+        ))}
       </div>
     );
   }
@@ -544,14 +559,21 @@ export function TemplateManager() {
       />
 
       {templates.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-muted-foreground text-sm">{t('noTemplates')}</p>
-            <p className="text-muted-foreground text-xs mt-1">
-              {t('createFirst')}
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          illustration={
+            <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <FileText className="size-5" aria-hidden="true" />
+            </span>
+          }
+          title={t('noTemplates')}
+          description={t('createFirst')}
+          action={
+            <Button onClick={openCreate}>
+              <Plus className="size-4" aria-hidden="true" />
+              {t('newTemplate')}
+            </Button>
+          }
+        />
       ) : (
         <div className="grid gap-3 xl:grid-cols-2">
           {templates.map((template) => {
@@ -580,10 +602,10 @@ export function TemplateManager() {
                         <span
                           className={`text-[10px] uppercase font-medium ${
                             template.quality_score === 'GREEN'
-                              ? 'text-emerald-400'
+                              ? 'text-status-good'
                               : template.quality_score === 'YELLOW'
-                                ? 'text-yellow-400'
-                                : 'text-red-400'
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : 'text-status-critical'
                           }`}
                           title={t('qualityScoreTitle')}
                         >
@@ -600,7 +622,7 @@ export function TemplateManager() {
                       </p>
                     )}
                     {(template.rejection_reason || template.submission_error) && (
-                      <div className="flex items-start gap-1.5 text-xs text-red-400 bg-red-950/20 border border-red-900/40 rounded px-2 py-1.5">
+                      <div className="flex items-start gap-1.5 text-xs text-status-critical bg-red-500/10 border border-red-500/25 rounded px-2 py-1.5">
                         <AlertCircle className="size-3.5 mt-0.5 shrink-0" />
                         <span>
                           {template.rejection_reason || template.submission_error}
@@ -650,7 +672,7 @@ export function TemplateManager() {
                           ? t('deleteMetaLocallyTitle')
                           : t('deleteLocallyTitle')
                       }
-                      className="text-muted-foreground hover:text-red-400 hover:bg-red-950/30 h-8 w-8"
+                      className="text-muted-foreground hover:text-status-critical hover:bg-red-500/10 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 h-8 w-8"
                     >
                       {deletingId === template.id ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -1107,19 +1129,10 @@ export function TemplateManager() {
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={submitting || form.category === 'Authentication'}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
+              loading={submitting}
+              disabled={form.category === 'Authentication'}
             >
-              {submitting ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {editingId ? t('saving') : t('submitting')}
-                </>
-              ) : editingId ? (
-                t('saveResubmit')
-              ) : (
-                t('submitApproval')
-              )}
+              {editingId ? t('saveResubmit') : t('submitApproval')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1153,18 +1166,11 @@ export function TemplateManager() {
               {t('cancel')}
             </Button>
             <Button
+              variant="destructive"
               onClick={confirmDelete}
-              disabled={deletingId !== null}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              loading={deletingId !== null}
             >
-              {deletingId !== null ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t('deleting')}
-                </>
-              ) : (
-                t('delete')
-              )}
+              {t('delete')}
             </Button>
           </DialogFooter>
         </DialogContent>

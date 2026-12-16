@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Bot, Sparkles, Settings2, BarChart3 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Skeleton } from '@/components/dashboard/skeleton';
 import { AiPlayground } from '@/components/agents/ai-playground';
 import { AiUsageCard } from '@/components/agents/ai-usage';
 import { AiConfig } from '@/components/settings/ai-config';
@@ -51,22 +52,31 @@ export default function AgentsPage() {
         {t('description')}
       </p>
 
-      {!authLoading && (!user || decided) && (
+      {authLoading || (Boolean(user) && !decided) ? (
+        <div className="mt-6 space-y-4">
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-32" />
+            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-9 w-24" />
+          </div>
+          <Skeleton className="h-[420px] w-full rounded-xl" />
+        </div>
+      ) : (
         <Tabs
           value={!user ? 'setup' : tab}
           onValueChange={(v) => setTab(v as Tab)}
           className="mt-6"
         >
-          <TabsList>
-            <TabsTrigger value="playground">
-              <Sparkles className="mr-1.5 h-4 w-4" /> {t('tabPlayground')}
+          <TabsList className="min-h-11 sm:min-h-9">
+            <TabsTrigger value="playground" className="min-h-9 sm:min-h-7">
+              <Sparkles className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('tabPlayground')}
             </TabsTrigger>
-            <TabsTrigger value="setup">
-              <Settings2 className="mr-1.5 h-4 w-4" /> {t('tabSetup')}
+            <TabsTrigger value="setup" className="min-h-9 sm:min-h-7">
+              <Settings2 className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('tabSetup')}
             </TabsTrigger>
             {canViewUsage && (
-              <TabsTrigger value="usage">
-                <BarChart3 className="mr-1.5 h-4 w-4" /> {t('tabUsage')}
+              <TabsTrigger value="usage" className="min-h-9 sm:min-h-7">
+                <BarChart3 className="mr-1.5 h-4 w-4" aria-hidden="true" /> {t('tabUsage')}
               </TabsTrigger>
             )}
           </TabsList>

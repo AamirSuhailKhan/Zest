@@ -37,6 +37,7 @@ import {
 } from "recharts"
 import type { AxisDomain } from "recharts/types/util/types"
 
+import { useReducedMotion } from "@/lib/motion"
 import { cn as cx } from "@/lib/utils"
 import {
   AvailableChartColors,
@@ -560,6 +561,7 @@ interface BarChartProps extends React.HTMLAttributes<HTMLDivElement> {
   legendPosition?: "left" | "center" | "right"
   tooltipCallback?: (tooltipCallbackContent: TooltipProps) => void
   customTooltip?: React.ComponentType<TooltipProps>
+  accessibleSummary?: string
 }
 
 const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
@@ -594,8 +596,17 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
       legendPosition = "right",
       tooltipCallback,
       customTooltip,
+      accessibleSummary,
       ...other
     } = props
+    const reducedMotion = useReducedMotion()
+    const [initialAnimDone, setInitialAnimDone] = React.useState(false)
+    React.useEffect(() => {
+      if (reducedMotion || initialAnimDone || data.length === 0) return
+      const timer = window.setTimeout(() => setInitialAnimDone(true), 650)
+      return () => window.clearTimeout(timer)
+    }, [reducedMotion, initialAnimDone, data.length])
+    const shouldAnimateBars = !reducedMotion && !initialAnimDone && data.length > 0
     const CustomTooltip = customTooltip
     const paddingValue =
       (!showXAxis && !showYAxis) || (startEndOnly && !showYAxis) ? 0 : 20
@@ -699,8 +710,8 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
               fill=""
               stroke=""
               className={cx(
-                "text-xs",
-                "fill-muted-foreground",
+                "text-[12px]",
+                "fill-text-tertiary",
                 { "mt-4": layout !== "vertical" },
               )}
               tickLine={false}
@@ -744,8 +755,8 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
               fill=""
               stroke=""
               className={cx(
-                "text-xs",
-                "fill-muted-foreground",
+                "text-[12px]",
+                "fill-text-tertiary",
               )}
               tick={{
                 transform:
@@ -784,8 +795,9 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
             </YAxis>
             <Tooltip
               wrapperStyle={{ outline: "none" }}
-              isAnimationActive={true}
+              isAnimationActive={!reducedMotion}
               animationDuration={100}
+              animationEasing="ease-out"
               cursor={{ fill: "#d1d5db", opacity: "0.15" }}
               offset={20}
               position={{
@@ -869,7 +881,9 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                 type="linear"
                 dataKey={category}
                 stackId={stacked ? "stack" : undefined}
-                isAnimationActive={false}
+                isAnimationActive={shouldAnimateBars}
+                animationDuration={600}
+                animationEasing="ease-out"
                 fill=""
                 shape={(props: any) =>
                   renderShape(props, activeBar, activeLegend, layout)
@@ -879,6 +893,38 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
             ))}
           </RechartsBarChart>
         </ResponsiveContainer>
+        {data.length > 0 && categories.length > 0 && (
+          <div className="sr-only">
+            {accessibleSummary ? <p>{accessibleSummary}</p> : null}
+            <table>
+              <caption>{accessibleSummary ?? index}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{index}</th>
+                  {categories.map((category) => (
+                    <th key={category} scope="col">
+                      {category}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((row, rowIdx) => (
+                  <tr key={rowIdx}>
+                    <th scope="row">{String(row[index] ?? rowIdx + 1)}</th>
+                    {categories.map((category) => (
+                      <td key={category}>
+                        {typeof row[category] === "number"
+                          ? valueFormatter(row[category])
+                          : String(row[category] ?? 0)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     )
   },

@@ -18,6 +18,9 @@ import type {
   PipelineStage,
   Profile,
 } from "@/types";
+import { motion } from "motion/react";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { TRANSITION, useReducedMotion } from "@/lib/motion";
 import {
   Sheet,
   SheetContent,
@@ -47,6 +50,7 @@ interface DealFormProps {
   stages: PipelineStage[];
   defaultStageId?: string;
   onSaved: () => void;
+  onWonDeal?: (dealId: string) => void;
 }
 
 export function DealForm({
@@ -57,8 +61,11 @@ export function DealForm({
   stages,
   defaultStageId,
   onSaved,
+  onWonDeal,
 }: DealFormProps) {
   const t = useTranslations("Pipelines.form");
+  const isMobile = useMediaQuery("(max-width: 639px)");
+  const reducedMotion = useReducedMotion();
   const supabase = createClient();
   const { accountId, defaultCurrency } = useAuth();
 
@@ -83,6 +90,7 @@ export function DealForm({
   const [statusAction, setStatusAction] = useState<DealStatus | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [submittedAttempt, setSubmittedAttempt] = useState(false);
 
   // Reset the form fields every time the sheet opens or its input
   // props change. This is a legitimate prop-driven sync; the rule is
@@ -91,6 +99,7 @@ export function DealForm({
   useEffect(() => {
     if (!open) return;
     setConfirmDelete(false);
+    setSubmittedAttempt(false);
     setContactSearch("");
     setPickedContact(deal?.contact ?? null);
     if (deal) {
@@ -183,6 +192,7 @@ export function DealForm({
   }, [open, contactId, supabase]);
 
   async function handleSave() {
+    setSubmittedAttempt(true);
     if (!title.trim() || !contactId || !stageId) {
       toast.error(t("toastRequired"));
       return;
@@ -257,6 +267,9 @@ export function DealForm({
     toast.success(
       status === "won" ? t("toastMarkedWon") : status === "lost" ? t("toastMarkedLost") : t("toastReopened"),
     );
+    if (status === "won") {
+      onWonDeal?.(deal.id);
+    }
     onOpenChange(false);
     onSaved();
   }
@@ -276,47 +289,69 @@ export function DealForm({
     onSaved();
   }
 
+  const titleInvalid = submittedAttempt && !title.trim();
+  const contactInvalid = submittedAttempt && !contactId;
+  const stageInvalid = submittedAttempt && !stageId;
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="right"
-        className="bg-popover border-border text-popover-foreground sm:max-w-lg w-full p-0"
+        side={isMobile ? "bottom" : "right"}
+        className={
+          isMobile
+            ? "max-h-[90dvh] w-full rounded-t-[14px] border-border bg-surface p-0 text-foreground shadow-soft-2"
+            : "w-full border-border bg-surface p-0 text-foreground shadow-soft-2 sm:max-w-lg"
+        }
       >
         <div className="flex h-full flex-col">
-          <SheetHeader className="border-b border-border/50 p-4">
-            <SheetTitle className="text-popover-foreground">
+          <SheetHeader className="border-b border-border px-5 py-4">
+            <SheetTitle className="text-foreground">
               {deal ? t("editDeal") : t("newDeal")}
             </SheetTitle>
           </SheetHeader>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("title")}</Label>
+          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-medium text-text-secondary">
+                {t("title")} <span className="text-danger">*</span>
+              </Label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t("titlePlaceholder")}
-                className="border-border bg-muted text-foreground"
+                aria-invalid={titleInvalid}
               />
+              {titleInvalid && (
+                <motion.p
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={TRANSITION.fast}
+                  className="text-xs text-danger"
+                >
+                  {t("validationTitleRequired")}
+                </motion.p>
+              )}
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("contact")}</Label>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-medium text-text-secondary">
+                {t("contact")} <span className="text-danger">*</span>
+              </Label>
               <Input
                 value={contactSearch}
                 onChange={(e) => setContactSearch(e.target.value)}
                 placeholder={t("searchContacts")}
-                className="border-border bg-muted text-foreground"
               />
               <select
                 value={contactId}
+                aria-invalid={contactInvalid}
                 onChange={(e) => {
                   setContactId(e.target.value);
                   setPickedContact(
                     contactOptions.find((c) => c.id === e.target.value) ?? null,
                   );
                 }}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                className="h-9 w-full rounded-[6px] border border-border bg-surface px-2.5 text-sm text-foreground outline-none transition-shadow focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45"
               >
                 <option value="">{t("selectContact")}</option>
                 {contactOptions.map((c) => (
@@ -325,38 +360,48 @@ export function DealForm({
                   </option>
                 ))}
               </select>
+              {contactInvalid && (
+                <motion.p
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={TRANSITION.fast}
+                  className="text-xs text-danger"
+                >
+                  {t("validationContactRequired")}
+                </motion.p>
+              )}
 
               {linkedConversation && (
                 <Link
                   href="/inbox"
-                  className="mt-1 inline-flex items-center gap-1.5 self-start rounded-md bg-primary/10 px-2 py-1 text-xs text-primary hover:bg-primary/20"
+                  className="mt-1 inline-flex items-center gap-1.5 self-start rounded-[6px] bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/15"
                 >
-                  <MessageSquare className="h-3 w-3" />
+                  <MessageSquare className="size-3.5" strokeWidth={1.5} />
                   {t("linkToConversation")}
                 </Link>
               )}
             </div>
 
             <div className="grid grid-cols-[1fr_110px] gap-3">
-              <div className="grid gap-2">
-                <Label className="text-muted-foreground">{t("value")}</Label>
+              <div className="grid gap-1.5">
+                <Label className="text-xs font-medium text-text-secondary">{t("value")}</Label>
                 <div className="relative">
-                  <DollarSign className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <DollarSign className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-text-tertiary" strokeWidth={1.5} />
                   <Input
                     type="number"
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     placeholder="0"
-                    className="border-border bg-muted pl-7 text-foreground"
+                    className="pl-7 tabular-nums"
                   />
                 </div>
               </div>
-              <div className="grid gap-2">
-                <Label className="text-muted-foreground">{t("currency")}</Label>
+              <div className="grid gap-1.5">
+                <Label className="text-xs font-medium text-text-secondary">{t("currency")}</Label>
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                  className="h-9 w-full rounded-[6px] border border-border bg-surface px-2.5 text-sm text-foreground outline-none transition-shadow focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45"
                 >
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -367,22 +412,25 @@ export function DealForm({
               </div>
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("expectedCloseDate")}</Label>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-medium text-text-secondary">{t("expectedCloseDate")}</Label>
               <Input
                 type="date"
                 value={expectedCloseDate}
                 onChange={(e) => setExpectedCloseDate(e.target.value)}
-                className="border-border bg-muted text-foreground"
+                className="tabular-nums"
               />
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("stage")}</Label>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-medium text-text-secondary">
+                {t("stage")} <span className="text-danger">*</span>
+              </Label>
               <select
                 value={stageId}
+                aria-invalid={stageInvalid}
                 onChange={(e) => setStageId(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                className="h-9 w-full rounded-[6px] border border-border bg-surface px-2.5 text-sm text-foreground outline-none transition-shadow focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45"
               >
                 {stages.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -390,14 +438,24 @@ export function DealForm({
                   </option>
                 ))}
               </select>
+              {stageInvalid && (
+                <motion.p
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={TRANSITION.fast}
+                  className="text-xs text-danger"
+                >
+                  {t("validationStageRequired")}
+                </motion.p>
+              )}
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("assignedTo")}</Label>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-medium text-text-secondary">{t("assignedTo")}</Label>
               <select
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
-                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                className="h-9 w-full rounded-[6px] border border-border bg-surface px-2.5 text-sm text-foreground outline-none transition-shadow focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/45"
               >
                 <option value="">{t("unassigned")}</option>
                 {profiles.map((p) => (
@@ -408,19 +466,19 @@ export function DealForm({
               </select>
             </div>
 
-            <div className="grid gap-2">
-              <Label className="text-muted-foreground">{t("notes")}</Label>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-medium text-text-secondary">{t("notes")}</Label>
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={t("notesPlaceholder")}
-                className="min-h-[100px] border-border bg-muted text-foreground"
+                className="min-h-[100px]"
               />
             </div>
 
             {deal && (
-              <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-3">
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="space-y-2 rounded-[10px] border border-border bg-surface-muted/60 p-3">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-text-tertiary">
                   {t("status")}
                 </p>
                 <div className="flex gap-2">
@@ -428,28 +486,29 @@ export function DealForm({
                     type="button"
                     onClick={() => handleStatusChange("won")}
                     disabled={!!statusAction || deal.status === "won"}
-                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    className="flex-1"
                   >
                     {statusAction === "won" ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
                     ) : (
                       <>
-                        <Check className="mr-1 h-4 w-4" />
+                        <Check className="mr-1 size-4" strokeWidth={1.5} />
                         {t("markAsWon")}
                       </>
                     )}
                   </Button>
                   <Button
                     type="button"
+                    variant="destructive"
                     onClick={() => handleStatusChange("lost")}
                     disabled={!!statusAction || deal.status === "lost"}
-                    className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                    className="flex-1"
                   >
                     {statusAction === "lost" ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
                     ) : (
                       <>
-                        <X className="mr-1 h-4 w-4" />
+                        <X className="mr-1 size-4" strokeWidth={1.5} />
                         {t("markAsLost")}
                       </>
                     )}
@@ -461,7 +520,7 @@ export function DealForm({
                     variant="ghost"
                     onClick={() => handleStatusChange("open")}
                     disabled={!!statusAction}
-                    className="w-full text-muted-foreground hover:text-foreground"
+                    className="w-full"
                   >
                     {t("reopenDeal")}
                   </Button>
@@ -470,19 +529,19 @@ export function DealForm({
             )}
           </div>
 
-          <div className="border-t border-border/50 bg-popover/80 p-4">
+          <div className="border-t border-border bg-surface-muted/40 px-5 py-4">
             <div className="flex gap-2">
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="flex-1 border-border bg-transparent text-muted-foreground hover:bg-muted"
+                className="flex-1"
               >
                 {t("cancel")}
               </Button>
               <Button
                 onClick={handleSave}
-                disabled={saving || !title.trim() || !contactId || !stageId}
-                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+                disabled={saving}
+                className="flex-1"
               >
                 {saving ? t("saving") : deal ? t("saveChanges") : t("createDeal")}
               </Button>
@@ -490,14 +549,14 @@ export function DealForm({
 
             {deal &&
               (confirmDelete ? (
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs">
-                  <span className="text-red-300">{t("deletePrompt")}</span>
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-[6px] border border-danger/35 bg-danger/10 px-3 py-2 text-xs">
+                  <span className="font-medium text-danger">{t("deletePrompt")}</span>
                   <div className="flex gap-1">
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
                       disabled={deleting}
-                      className="rounded px-2 py-1 text-muted-foreground hover:bg-muted"
+                      className="rounded px-2 py-1 text-text-secondary hover:bg-surface"
                     >
                       {t("cancel")}
                     </button>
@@ -505,7 +564,7 @@ export function DealForm({
                       type="button"
                       onClick={handleDelete}
                       disabled={deleting}
-                      className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                      className="rounded bg-danger px-2 py-1 font-medium text-white hover:opacity-90 disabled:opacity-50"
                     >
                       {deleting ? t("deleting") : t("confirm")}
                     </button>
@@ -515,9 +574,9 @@ export function DealForm({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="mt-3 flex w-full items-center justify-center gap-1 text-xs text-red-400 hover:text-red-300"
+                  className="mt-3 flex w-full items-center justify-center gap-1 text-xs font-medium text-danger hover:opacity-80"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 className="size-3.5" strokeWidth={1.5} />
                   {t("deleteDeal")}
                 </button>
               ))}

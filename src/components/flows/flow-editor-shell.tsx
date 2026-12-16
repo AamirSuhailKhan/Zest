@@ -139,8 +139,14 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
           </div>
         )}
 
+        {isMobile && (
+          <p className="mx-6 mt-3 rounded-lg border border-border bg-surface-muted/70 px-3 py-2 text-xs text-muted-foreground">
+            {t("mobileNotice")}
+          </p>
+        )}
+
         {/* ---- stage: the active view, owning its own overflow ---- */}
-        <div className="relative mx-6 min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card-2">
+        <div className="relative mx-6 mt-3 sm:mt-0 min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card-2">
           {effectiveView === "canvas" ? (
             <FlowCanvas />
           ) : (

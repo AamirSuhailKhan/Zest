@@ -5,6 +5,7 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 import { AlertTriangle, ChevronRight, Clock, MessageSquare, UserPlus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { NumberTicker } from '@/components/ui/number-ticker'
 import type { DashboardOverview } from '@/lib/dashboard/overview'
 import { minutesBetween } from '@/lib/dashboard/overview'
 import { cn } from '@/lib/utils'
@@ -22,7 +23,7 @@ const TONE_CLASS: Record<Tone, string> = {
 }
 
 const TILE_CLASS =
-  'group flex w-full items-center gap-3 rounded-xl bg-card px-4 py-3 text-left ring-1 ring-foreground/10 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  'group flex min-h-11 w-full items-center gap-3 rounded-xl bg-card px-4 py-3 text-left ring-1 ring-foreground/10 shadow-soft-1 transition-all hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
 function TileBody({
   icon: Icon,
@@ -40,16 +41,20 @@ function TileBody({
   return (
     <>
       <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', TONE_CLASS[tone])}>
-        <Icon className="size-4" />
+        <Icon className="size-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className="text-xl leading-none font-semibold text-foreground tabular-nums">{value}</span>
+          <NumberTicker
+            value={value}
+            duration={0.5}
+            className="text-xl leading-none font-semibold text-foreground tabular-nums"
+          />
           <span className="truncate text-sm text-foreground/90">{label}</span>
         </span>
         <span className="mt-1 block truncate text-xs text-muted-foreground">{meta}</span>
       </span>
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
     </>
   )
 }

@@ -180,7 +180,7 @@ export function CommandPalette({
         label: t("actions.newContact"),
         keywords: [t("actions.newContact"), "lead", "person", "contacts"],
         icon: UserPlus,
-        onSelect: () => router.push("/contacts"),
+        onSelect: () => router.push("/contacts?new=1"),
       },
       {
         id: "action:new-broadcast",

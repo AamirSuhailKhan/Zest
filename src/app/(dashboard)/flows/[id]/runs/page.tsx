@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  Loader2,
   CircleCheck,
   CircleAlert,
   Clock,
@@ -22,6 +21,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
 
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/dashboard/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 /**
@@ -67,15 +69,15 @@ const STATUS_META: Record<
   { classes: string; icon: typeof Clock }
 > = {
   active: {
-    classes: "border-emerald-600/40 bg-emerald-500/10 text-emerald-300",
+    classes: "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     icon: PlayCircle,
   },
   completed: {
-    classes: "border-border bg-muted text-muted-foreground",
+    classes: "border-primary/30 bg-primary/10 text-primary",
     icon: CircleCheck,
   },
   handed_off: {
-    classes: "border-amber-600/40 bg-amber-500/10 text-amber-300",
+    classes: "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
     icon: UserPlus,
   },
   timed_out: {
@@ -91,7 +93,7 @@ const STATUS_META: Record<
     icon: CircleSlash,
   },
   failed: {
-    classes: "border-red-600/40 bg-red-500/10 text-red-300",
+    classes: "border-red-600/40 bg-red-500/10 text-status-critical",
     icon: CircleAlert,
   },
 };
@@ -155,8 +157,15 @@ export default function FlowRunsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className="mx-auto max-w-4xl space-y-4 p-6">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-4 w-80" />
+        <div className="space-y-2 pt-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-lg" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -191,8 +200,15 @@ export default function FlowRunsPage() {
       </p>
 
       {runs.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-border bg-card/50 px-6 py-12 text-center text-sm text-muted-foreground">
-          {t("emptyState")}
+        <div className="mt-6">
+          <EmptyState
+            illustration={
+              <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                <Clock className="size-6" aria-hidden="true" />
+              </span>
+            }
+            title={t("emptyState")}
+          />
         </div>
       ) : (
         <div className="mt-6 flex flex-col gap-2">
@@ -230,6 +246,13 @@ function RunCard({
   const StatusIcon = meta.icon;
   const contactLabel =
     run.contact?.name?.trim() || run.contact?.phone || t("unknownContact");
+  const relativeStarted = formatDistance(new Date(run.started_at), new Date(), {
+    locale: dateLocale,
+    addSuffix: true,
+  });
+  const fullStarted = format(new Date(run.started_at), "PP p", {
+    locale: dateLocale,
+  });
   const duration = run.ended_at
     ? formatDistance(new Date(run.ended_at), new Date(run.started_at), {
         locale: dateLocale,
@@ -237,11 +260,12 @@ function RunCard({
       })
     : null;
   return (
-    <div className="rounded-lg border border-border bg-card">
+    <div className="rounded-[10px] border border-border bg-card shadow-soft-1">
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left"
+        aria-expanded={expanded}
+        className="flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-[10px]"
       >
         {expanded ? (
           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -277,8 +301,16 @@ function RunCard({
               </code>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-            <span>{t("started", { time: format(new Date(run.started_at), "PP p", { locale: dateLocale }) })}</span>
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
+            <Tooltip>
+              <TooltipTrigger
+                onClick={(e) => e.stopPropagation()}
+                className="underline decoration-dotted decoration-border underline-offset-4"
+              >
+                {t("started", { time: relativeStarted })}
+              </TooltipTrigger>
+              <TooltipContent>{fullStarted}</TooltipContent>
+            </Tooltip>
             {run.reprompt_count > 0 && (
               <span>· {t("reprompts", { count: run.reprompt_count })}</span>
             )}
@@ -286,43 +318,50 @@ function RunCard({
           </div>
         </div>
       </button>
-      {expanded && (
-        <div className="border-t border-border px-4 py-3">
-          {Object.keys(run.vars).length > 0 && (
-            <details className="mb-3">
-              <summary className="cursor-pointer text-xs text-muted-foreground">
-                {t("capturedVars", { count: Object.keys(run.vars).length })}
-              </summary>
-              <pre className="mt-2 overflow-x-auto rounded-md bg-background p-2 text-[11px] text-muted-foreground">
-                {JSON.stringify(run.vars, null, 2)}
-              </pre>
-            </details>
-          )}
-          <div className="flex flex-col gap-1">
-            {events.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                {t("noEvents")}
-              </p>
-            ) : (
-              events.map((ev, ix) => <EventLine key={ix} ev={ev} />)
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-200 ease-out",
+          expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="border-t border-border px-4 py-3">
+            {Object.keys(run.vars).length > 0 && (
+              <details className="mb-3">
+                <summary className="cursor-pointer text-xs text-muted-foreground">
+                  {t("capturedVars", { count: Object.keys(run.vars).length })}
+                </summary>
+                <pre className="mt-2 overflow-x-auto rounded-md bg-background p-2 text-[11px] text-muted-foreground">
+                  {JSON.stringify(run.vars, null, 2)}
+                </pre>
+              </details>
             )}
+            <div className="flex flex-col gap-1">
+              {events.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  {t("noEvents")}
+                </p>
+              ) : (
+                events.map((ev, ix) => <EventLine key={ix} ev={ev} />)
+              )}
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
 const EVENT_COLOR: Record<string, string> = {
-  started: "text-emerald-300",
+  started: "text-emerald-700 dark:text-emerald-300",
   node_entered: "text-muted-foreground",
-  message_sent: "text-sky-300",
+  message_sent: "text-sky-700 dark:text-sky-300",
   reply_received: "text-primary",
-  fallback_fired: "text-amber-300",
-  handoff: "text-amber-300",
+  fallback_fired: "text-amber-700 dark:text-amber-300",
+  handoff: "text-amber-700 dark:text-amber-300",
   timeout: "text-muted-foreground",
-  error: "text-red-300",
-  completed: "text-emerald-300",
+  error: "text-status-critical",
+  completed: "text-emerald-700 dark:text-emerald-300",
 };
 
 function EventLine({ ev }: { ev: EventRow }) {

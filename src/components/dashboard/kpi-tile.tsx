@@ -1,12 +1,15 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { motion } from 'motion/react'
 import { ArrowDown, ArrowUp, Info, Minus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Card } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { formatKpiDelta } from '@/lib/dashboard/kpi-helpers'
 import type { Change } from '@/lib/dashboard/overview'
+import { createFadeUpVariants, getStaggerDelay, TRANSITION, useReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Skeleton } from './skeleton'
 
@@ -19,12 +22,10 @@ const TONE_CLASS = {
 export function DeltaBadge({ change }: { change: Change }) {
   const t = useTranslations('Dashboard.overview.kpi')
   const Icon = change.trend === 'up' ? ArrowUp : change.trend === 'down' ? ArrowDown : Minus
-  const label =
-    change.percent == null
-      ? change.trend === 'flat'
-        ? t('noComparison')
-        : t('new')
-      : `${Math.abs(change.percent)}%`
+  const delta = formatKpiDelta(change, {
+    noComparison: t('noComparison'),
+    newLabel: t('new'),
+  })
   const srLabel =
     change.tone === 'good' ? t('better') : change.tone === 'bad' ? t('worse') : t('unchanged')
   return (
@@ -34,8 +35,8 @@ export function DeltaBadge({ change }: { change: Change }) {
         TONE_CLASS[change.tone],
       )}
     >
-      <Icon className="size-3" aria-hidden />
-      {label}
+      <Icon className="size-3 shrink-0" aria-hidden />
+      <span>{delta.text}</span>
       <span className="sr-only">{srLabel}</span>
     </span>
   )
@@ -49,6 +50,7 @@ export function KpiTile({
   change,
   comparisonLabel,
   footer,
+  index = 0,
 }: {
   title: string
   info: string
@@ -57,31 +59,43 @@ export function KpiTile({
   change: Change
   comparisonLabel: string
   footer: ReactNode
+  index?: number
 }) {
+  const reducedMotion = useReducedMotion()
+  const variants = createFadeUpVariants(reducedMotion, 8)
+  const delay = getStaggerDelay(index, reducedMotion)
+
   return (
-    <Card size="sm" className="gap-2 px-4">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <span className="truncate">{title}</span>
-        <Tooltip>
-          <TooltipTrigger
-            className="inline-flex shrink-0 rounded-full text-muted-foreground/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            aria-label={info}
-          >
-            <Info className="size-3.5" />
-          </TooltipTrigger>
-          <TooltipContent>{info}</TooltipContent>
-        </Tooltip>
-      </div>
-      <p className="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
-        {value}
-        {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
-      </p>
-      <div className="flex items-center justify-between gap-2">
-        <DeltaBadge change={change} />
-        <span className="truncate text-xs text-muted-foreground">{comparisonLabel}</span>
-      </div>
-      {footer}
-    </Card>
+    <motion.div
+      variants={variants}
+      initial="hidden"
+      animate="visible"
+      transition={{ ...TRANSITION.base, delay }}
+    >
+      <Card size="sm" className="h-full gap-2 px-4 shadow-soft-1">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <span className="truncate">{title}</span>
+          <Tooltip>
+            <TooltipTrigger
+              className="inline-flex min-h-6 min-w-6 items-center justify-center shrink-0 rounded-full text-muted-foreground/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              aria-label={info}
+            >
+              <Info className="size-3.5" />
+            </TooltipTrigger>
+            <TooltipContent>{info}</TooltipContent>
+          </Tooltip>
+        </div>
+        <p className="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
+          {value}
+          {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
+        </p>
+        <div className="flex items-center justify-between gap-2">
+          <DeltaBadge change={change} />
+          <span className="truncate text-xs text-muted-foreground">{comparisonLabel}</span>
+        </div>
+        {footer}
+      </Card>
+    </motion.div>
   )
 }
 

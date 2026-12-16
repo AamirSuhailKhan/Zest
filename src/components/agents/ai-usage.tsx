@@ -21,6 +21,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/dashboard/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { NumberTicker } from '@/components/ui/number-ticker';
 import { BarChart } from '@/components/tremor/bar-chart';
 import { formatCompactNumber } from '@/lib/currency';
 import { parseISO } from 'date-fns';
@@ -144,26 +146,39 @@ export function AiUsageCard() {
         {loading || !data ? (
           <Skeleton className="h-[220px] w-full" />
         ) : !hasSpend ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-sm text-muted-foreground">
-            <BarChart3 className="h-8 w-8 opacity-40" />
-            <p>{t('empty', { days: data.window_days })}</p>
-            <p className="text-xs">
-              {t('emptyHint')}
-            </p>
-          </div>
+          <EmptyState
+            illustration={
+              <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                <BarChart3 className="size-5" aria-hidden="true" />
+              </span>
+            }
+            title={t('empty', { days: data.window_days })}
+            description={t('emptyHint')}
+            className="border-dashed bg-surface-muted/40 py-8 shadow-none"
+          />
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Stat label={t('totalTokens')} value={formatCompactNumber(data.totals.total_tokens)} />
-              <Stat label={t('llmCalls')} value={String(data.totals.calls)} />
+              <Stat
+                label={t('totalTokens')}
+                numericValue={data.totals.total_tokens}
+                formatter={formatCompactNumber}
+              />
+              <Stat
+                label={t('llmCalls')}
+                numericValue={data.totals.calls}
+                formatter={(n) => Math.round(n).toLocaleString()}
+              />
               <Stat
                 label={t('autoReply')}
-                value={formatCompactNumber(data.by_mode.auto_reply.tokens)}
+                numericValue={data.by_mode.auto_reply.tokens}
+                formatter={formatCompactNumber}
                 icon={Bot}
               />
               <Stat
                 label={t('drafts')}
-                value={formatCompactNumber(data.by_mode.draft.tokens)}
+                numericValue={data.by_mode.draft.tokens}
+                formatter={formatCompactNumber}
                 icon={PencilLine}
               />
             </div>
@@ -172,16 +187,19 @@ export function AiUsageCard() {
               <p className="mb-2 text-xs font-medium text-muted-foreground">
                 {t('tokensPerDay')}
               </p>
-              <BarChart
-                data={chartData}
-                index="day"
-                categories={[tokensLabel]}
-                colors={['violet']}
-                valueFormatter={(v) => formatCompactNumber(v)}
-                showLegend={false}
-                yAxisWidth={48}
-                className="h-[200px]"
-              />
+              <div className="min-w-0 overflow-x-auto">
+                <BarChart
+                  data={chartData}
+                  index="day"
+                  categories={[tokensLabel]}
+                  colors={['violet']}
+                  valueFormatter={(v) => formatCompactNumber(v)}
+                  showLegend={false}
+                  yAxisWidth={48}
+                  accessibleSummary={`${t('title')} — ${t('totalTokens')}: ${formatCompactNumber(data.totals.total_tokens)}`}
+                  className="h-[200px] min-w-[300px]"
+                />
+              </div>
             </div>
 
             {data.by_model.length > 0 && (
@@ -227,21 +245,28 @@ export function AiUsageCard() {
 
 function Stat({
   label,
-  value,
+  numericValue,
+  formatter,
   icon: Icon,
 }: {
   label: string;
-  value: string;
+  numericValue: number;
+  formatter: (n: number) => string;
   icon?: typeof Bot;
 }) {
   return (
-    <div className="rounded-md border border-border p-3">
+    <div className="rounded-md border border-border p-3 shadow-soft-1">
       <p className="flex items-center gap-1 text-xs text-muted-foreground">
-        {Icon && <Icon className="h-3 w-3" />}
+        {Icon && <Icon className="h-3 w-3" aria-hidden="true" />}
         {label}
       </p>
       <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
-        {value}
+        <NumberTicker
+          value={numericValue}
+          fromZero
+          duration={0.6}
+          format={(n) => formatter(Math.round(n))}
+        />
       </p>
     </div>
   );

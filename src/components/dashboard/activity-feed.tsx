@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import {
   MessageSquare,
   UserPlus,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { ActivityItem, ActivityKind } from '@/lib/dashboard/types'
+import { createFadeUpVariants, getStaggerDelay, TRANSITION, useReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { EmptyState } from './empty-state'
 import { Skeleton } from './skeleton'
@@ -36,6 +38,8 @@ import { useTranslations } from 'next-intl'
 
 export function ActivityFeed({ items, loading }: ActivityFeedProps) {
   const t = useTranslations('Dashboard.activityFeed')
+  const reducedMotion = useReducedMotion()
+  const itemVariants = createFadeUpVariants(reducedMotion, 8)
   // Start at 5 — a quick scan of the most recent events without
   // dominating vertical real estate. User expands explicitly via the
   // footer control when they want deeper history.
@@ -99,15 +103,22 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
                 </div>
               )
               return (
-                <li key={it.id} className={cn(stripe, 'transition-colors hover:bg-muted/40')}>
+                <motion.li
+                  key={it.id}
+                  variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  transition={{ ...TRANSITION.base, delay: getStaggerDelay(i, reducedMotion) }}
+                  className={cn(stripe, 'transition-colors hover:bg-muted/40')}
+                >
                   {it.href ? (
-                    <Link href={it.href} className="block">
+                    <Link href={it.href} className="block min-h-11">
                       {row}
                     </Link>
                   ) : (
                     row
                   )}
-                </li>
+                </motion.li>
               )
             })}
           </ul>
@@ -126,7 +137,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
                     onClick={() => setPageSize(size)}
                     disabled={disabled}
                     className={cn(
-                      'rounded-md px-2 py-1 font-medium tabular-nums transition-colors',
+                      'min-h-11 min-w-11 sm:min-h-7 sm:min-w-7 rounded-md px-2 py-1 font-medium tabular-nums transition-colors',
                       pageSize === size
                         ? 'bg-secondary text-secondary-foreground'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground',

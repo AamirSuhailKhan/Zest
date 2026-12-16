@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
@@ -12,15 +13,15 @@ import { Step3Personalize } from '@/components/broadcasts/step3-personalize';
 import { Step4ScheduleSend } from '@/components/broadcasts/step4-schedule-send';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import type { AudienceConfig } from '@/lib/broadcast-audience';
-import { Check } from 'lucide-react';
+import {
+  BROADCAST_WIZARD_STEPS,
+  getBroadcastWizardStepMeta,
+} from '@/lib/broadcasts/wizard-helpers';
+import { EASING, TRANSITION, useReducedMotion } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 
-const steps = [
-  { label: 'template', key: 'template' },
-  { label: 'audience', key: 'audience' },
-  { label: 'personalize', key: 'personalize' },
-  { label: 'send', key: 'send' },
-] as const;
+const steps = BROADCAST_WIZARD_STEPS.map((key) => ({ key, label: key }));
 
 export default function NewBroadcastPage() {
   const router = useRouter();
@@ -29,6 +30,16 @@ export default function NewBroadcastPage() {
   const { createAndSendBroadcast, isProcessing, progress } = useBroadcastSending();
 
   const [currentStep, setCurrentStep] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const reducedMotion = useReducedMotion();
+
+  function goToStep(nextStep: number) {
+    setDirection(nextStep >= currentStep ? 1 : -1);
+    setCurrentStep(nextStep);
+  }
+
+  const activeKey = BROADCAST_WIZARD_STEPS[currentStep] ?? 'template';
+  const wizardMeta = getBroadcastWizardStepMeta(activeKey);
   const [template, setTemplate] = useState<MessageTemplate | null>(null);
   const [audience, setAudience] = useState<AudienceConfig>({ type: 'all' });
   const [variables, setVariables] = useState<
@@ -135,94 +146,149 @@ export default function NewBroadcastPage() {
       </div>
 
       {/* Step Indicator */}
-      <div className="flex items-center justify-between">
-        {steps.map((step, index) => {
-          const isActive = index === currentStep;
-          const isCompleted = index < currentStep;
-
-          return (
-            <div key={step.key} className="flex flex-1 items-center">
-              <div className="flex items-center gap-2">
-                <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-all ${
-                    isCompleted
-                      ? 'bg-primary text-primary-foreground'
-                      : isActive
-                        ? 'border-2 border-primary bg-primary/10 text-primary'
-                        : 'border border-border bg-muted text-muted-foreground'
-                  }`}
-                >
-                  {isCompleted ? <Check className="h-4 w-4" /> : index + 1}
-                </div>
-                <span
-                  className={`hidden text-sm font-medium sm:block ${
-                    isActive ? 'text-foreground' : isCompleted ? 'text-primary' : 'text-muted-foreground'
-                  }`}
-                >
-                  {t(`steps.${step.label}`)}
-                </span>
-              </div>
-              {index < steps.length - 1 && (
-                <div
-                  className={`mx-3 h-px flex-1 ${
-                    index < currentStep ? 'bg-primary' : 'bg-muted'
-                  }`}
-                />
-              )}
+      <div className="relative" aria-label={t('title')}>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="relative flex flex-1 items-center justify-between">
+            <div
+              className="pointer-events-none absolute top-4 right-4 left-4 h-0.5 rounded-full bg-muted"
+              aria-hidden="true"
+            >
+              <motion.div
+                className="h-full w-full origin-left rounded-full bg-primary"
+                initial={false}
+                animate={{ scaleX: wizardMeta.progressScaleX }}
+                transition={reducedMotion ? { duration: 0 } : TRANSITION.base}
+              />
             </div>
-          );
-        })}
+
+            {steps.map((step, index) => {
+              const status = wizardMeta.statuses[index];
+              const isActive = status === 'current';
+              const isCompleted = status === 'completed';
+
+              return (
+                <div
+                  key={step.key}
+                  className="relative z-10 flex items-center gap-2 bg-background pr-2 last:pr-0 sm:px-2"
+                >
+                  <div
+                    aria-current={isActive ? 'step' : undefined}
+                    className={cn(
+                      'flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-colors',
+                      isCompleted
+                        ? 'bg-primary text-primary-foreground'
+                        : isActive
+                          ? 'border-2 border-primary bg-background text-primary'
+                          : 'border border-border bg-surface-muted text-muted-foreground',
+                    )}
+                  >
+                    {isCompleted ? (
+                      <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
+                        <motion.path
+                          d="M3.5 8.5 6.5 11.5 12.5 5"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          initial={reducedMotion ? false : { pathLength: 0 }}
+                          animate={{ pathLength: 1 }}
+                          transition={
+                            reducedMotion
+                              ? { duration: 0 }
+                              : { duration: 0.22, ease: EASING.emphasizedOut }
+                          }
+                        />
+                      </svg>
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      'hidden text-sm font-medium sm:block',
+                      isActive
+                        ? 'text-foreground'
+                        : isCompleted
+                          ? 'text-primary'
+                          : 'text-muted-foreground',
+                    )}
+                  >
+                    {t(`steps.${step.label}`)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Step Content */}
-      <div className="relative min-h-[400px]">
+      <div className="relative min-h-[400px] overflow-x-clip">
         <div
-          className="transition-all duration-300 ease-in-out"
+          className="transition-opacity duration-200"
           style={{
             opacity: isProcessing ? 0.6 : 1,
             pointerEvents: isProcessing ? 'none' : 'auto',
           }}
         >
-          {currentStep === 0 && (
-            <Step1ChooseTemplate
-              selectedTemplate={template}
-              onSelect={setTemplate}
-              onNext={() => setCurrentStep(1)}
-              onBack={() => router.push('/broadcasts')}
-            />
-          )}
-          {currentStep === 1 && (
-            <Step2SelectAudience
-              audience={audience}
-              onUpdate={setAudience}
-              onNext={() => setCurrentStep(2)}
-              onBack={() => setCurrentStep(0)}
-            />
-          )}
-          {currentStep === 2 && template && (
-            <Step3Personalize
-              template={template}
-              variables={variables}
-              onUpdate={setVariables}
-              headerMediaUrl={headerMediaUrl}
-              onHeaderMediaUrlChange={setHeaderMediaUrl}
-              onNext={() => setCurrentStep(3)}
-              onBack={() => setCurrentStep(1)}
-            />
-          )}
-          {currentStep === 3 && template && (
-            <Step4ScheduleSend
-              name={name}
-              onNameChange={setName}
-              template={template}
-              audience={audience}
-              onSend={handleSend}
-              onSaveDraft={handleSaveDraft}
-              onBack={() => setCurrentStep(2)}
-              isProcessing={isProcessing}
-              progress={progress}
-            />
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={currentStep}
+              initial={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: direction * 16 }
+              }
+              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: direction * -16 }
+              }
+              transition={reducedMotion ? TRANSITION.instant : TRANSITION.base}
+            >
+              {currentStep === 0 && (
+                <Step1ChooseTemplate
+                  selectedTemplate={template}
+                  onSelect={setTemplate}
+                  onNext={() => goToStep(1)}
+                  onBack={() => router.push('/broadcasts')}
+                />
+              )}
+              {currentStep === 1 && (
+                <Step2SelectAudience
+                  audience={audience}
+                  onUpdate={setAudience}
+                  onNext={() => goToStep(2)}
+                  onBack={() => goToStep(0)}
+                />
+              )}
+              {currentStep === 2 && template && (
+                <Step3Personalize
+                  template={template}
+                  variables={variables}
+                  onUpdate={setVariables}
+                  headerMediaUrl={headerMediaUrl}
+                  onHeaderMediaUrlChange={setHeaderMediaUrl}
+                  onNext={() => goToStep(3)}
+                  onBack={() => goToStep(1)}
+                />
+              )}
+              {currentStep === 3 && template && (
+                <Step4ScheduleSend
+                  name={name}
+                  onNameChange={setName}
+                  template={template}
+                  audience={audience}
+                  onSend={handleSend}
+                  onSaveDraft={handleSaveDraft}
+                  onBack={() => goToStep(2)}
+                  isProcessing={isProcessing}
+                  progress={progress}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </div>

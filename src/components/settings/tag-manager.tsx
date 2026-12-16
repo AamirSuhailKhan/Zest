@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Plus, Tag as TagIcon, X } from 'lucide-react';
+import { Plus, Tag as TagIcon, X } from 'lucide-react';
+import { Skeleton } from '@/components/dashboard/skeleton';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { fetchAccountTags } from '@/lib/settings/account-catalog';
@@ -157,8 +158,10 @@ export function TagManager() {
       </CardHeader>
       <CardContent className="space-y-4">
         {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="size-6 animate-spin text-primary" />
+          <div className="flex flex-wrap gap-2 py-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-8 w-24 rounded-full" />
+            ))}
           </div>
         ) : (
           <>
@@ -231,13 +234,11 @@ export function TagManager() {
                 variant="outline"
                 size="sm"
                 onClick={handleCreate}
-                disabled={saving || !newTagName.trim()}
+                loading={saving}
+                disabled={!newTagName.trim()}
+                className="min-h-11 sm:min-h-8"
               >
-                {saving ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Plus className="size-4" />
-                )}
+                <Plus className="size-4" aria-hidden="true" />
                 {t('addTag')}
               </Button>
             </div>
@@ -265,16 +266,9 @@ export function TagManager() {
             <Button
               variant="destructive"
               onClick={handleDelete}
-              disabled={deleting}
+              loading={deleting}
             >
-              {deleting ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t('deleting')}
-                </>
-              ) : (
-                t('deleteTag')
-              )}
+              {t('deleteTag')}
             </Button>
           </DialogFooter>
         </DialogContent>

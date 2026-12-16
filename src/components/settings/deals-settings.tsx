@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Coins, Loader2 } from "lucide-react";
+import { Coins } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -92,7 +92,7 @@ export function DealsSettings() {
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
               disabled={!canEditSettings || profileLoading}
-              className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-11 sm:h-9 w-full rounded-sm border border-input bg-surface px-2.5 text-sm text-foreground shadow-soft-1 outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-50"
             >
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -110,17 +110,11 @@ export function DealsSettings() {
           {canEditSettings && (
             <Button
               onClick={handleSave}
-              disabled={saving || !dirty}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              loading={saving}
+              disabled={!dirty}
+              className="min-h-11 sm:min-h-9"
             >
-              {saving ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t("saving")}
-                </>
-              ) : (
-                t("save")
-              )}
+              {t("save")}
             </Button>
           )}
         </CardContent>

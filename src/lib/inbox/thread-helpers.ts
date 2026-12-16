@@ -239,3 +239,24 @@ export function computeTypewriterVisibleLength(
     Math.max(1, Math.floor((elapsedMs / totalDurationMs) * totalLength)),
   );
 }
+
+/**
+ * Keyboard shortcut to accept an active AI draft in the composer without
+ * trapping Tab focus navigation: Ctrl+Enter or Cmd+Enter.
+ */
+export function shouldAcceptAiSuggestionShortcut(
+  event: {
+    key: string;
+    metaKey: boolean;
+    ctrlKey: boolean;
+    altKey: boolean;
+  },
+  hasSuggestion: boolean,
+): boolean {
+  if (!hasSuggestion) return false;
+  return (
+    event.key === "Enter" &&
+    (event.metaKey || event.ctrlKey) &&
+    !event.altKey
+  );
+}

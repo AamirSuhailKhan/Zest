@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, KeyRound } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
+import { InlineAlert } from '@/components/auth/auth-card-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -144,25 +145,16 @@ export function PasswordForm() {
             </div>
           </div>
 
-          {confirmError && (
-            <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {confirmError}
-            </p>
-          )}
+          <InlineAlert tone="error" message={confirmError} />
 
           <div className="flex justify-end">
             <Button
               type="submit"
-              disabled={saving || !current || !next || !confirm}
+              loading={saving}
+              disabled={!current || !next || !confirm}
+              className="min-h-11 sm:min-h-9"
             >
-              {saving ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  {t('updating')}
-                </>
-              ) : (
-                t('updatePassword')
-              )}
+              {t('updatePassword')}
             </Button>
           </div>
         </form>

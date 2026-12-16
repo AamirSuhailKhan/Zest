@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -12,11 +12,17 @@ import {
   useDraggable,
   closestCorners,
   type DragEndEvent,
+  type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { motion } from "motion/react";
 import type { Deal, PipelineStage } from "@/types";
 import { DealCard } from "./deal-card";
 import { Button } from "@/components/ui/button";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { computeStageStats } from "@/lib/pipelines/board-helpers";
+import { SPRING, useReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { formatCurrency } from "@/lib/currency";
@@ -37,12 +43,30 @@ export function PipelineBoard({
   onAddDeal,
   onEditDeal,
 }: PipelineBoardProps) {
+  const t = useTranslations("Pipelines.board");
   const { defaultCurrency } = useAuth();
+  const reducedMotion = useReducedMotion();
+  const instructionsId = useId();
   const [activeDealId, setActiveDealId] = useState<string | null>(null);
+  const [overStageId, setOverStageId] = useState<string | null>(null);
+  const [recentlyMovedDealId, setRecentlyMovedDealId] = useState<string | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
+  const [nowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
 
   const sortedStages = useMemo(
     () => [...stages].sort((a, b) => a.position - b.position),
     [stages],
+  );
+
+  const stageStats = useMemo(
+    () => computeStageStats(sortedStages, deals),
+    [sortedStages, deals],
   );
 
   const dealsByStage = useMemo(() => {
@@ -67,12 +91,25 @@ export function PipelineBoard({
     ? deals.find((d) => d.id === activeDealId) ?? null
     : null;
 
+  const dealTitleFor = (id: string | number) =>
+    deals.find((d) => d.id === String(id))?.title ?? "";
+  const stageNameFor = (id: string | number | undefined) =>
+    id ? sortedStages.find((s) => s.id === String(id))?.name ?? "" : "";
+
   function handleDragStart(event: DragStartEvent) {
     setActiveDealId(String(event.active.id));
   }
 
+  function handleDragOver(event: DragOverEvent) {
+    const targetId = event.over ? String(event.over.id) : null;
+    setOverStageId(
+      targetId && sortedStages.some((s) => s.id === targetId) ? targetId : null,
+    );
+  }
+
   function handleDragEnd(event: DragEndEvent) {
     setActiveDealId(null);
+    setOverStageId(null);
     const { active, over } = event;
     if (!over) return;
     const dealId = String(active.id);
@@ -82,11 +119,18 @@ export function PipelineBoard({
     if (!deal || deal.stage_id === targetStageId) return;
     if (!sortedStages.some((s) => s.id === targetStageId)) return;
 
+    setRecentlyMovedDealId(dealId);
+    if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => {
+      setRecentlyMovedDealId((curr) => (curr === dealId ? null : curr));
+    }, 320);
+
     onDealMoved(dealId, targetStageId);
   }
 
   function handleDragCancel() {
     setActiveDealId(null);
+    setOverStageId(null);
   }
 
   return (
@@ -94,29 +138,63 @@ export function PipelineBoard({
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
+      accessibility={{
+        screenReaderInstructions: { draggable: t("dragInstructions") },
+        announcements: {
+          onDragStart({ active }) {
+            return t("pickedUpAnnouncement", { deal: dealTitleFor(active.id) });
+          },
+          onDragOver({ active, over }) {
+            if (!over) return;
+            const stageName = stageNameFor(over.id);
+            if (!stageName) return;
+            return t("movedOverAnnouncement", {
+              deal: dealTitleFor(active.id),
+              stage: stageName,
+            });
+          },
+          onDragEnd({ active, over }) {
+            if (!over) return t("cancelledAnnouncement");
+            const stageName = stageNameFor(over.id);
+            if (!stageName) return t("cancelledAnnouncement");
+            return t("droppedAnnouncement", {
+              deal: dealTitleFor(active.id),
+              stage: stageName,
+            });
+          },
+          onDragCancel() {
+            return t("cancelledAnnouncement");
+          },
+        },
+      }}
     >
+      <p id={instructionsId} className="sr-only">
+        {t("dragInstructions")}
+      </p>
       {/* snap-x + snap-mandatory on mobile so swipes land the next
           stage cleanly at the viewport edge instead of mid-column.
-          Disabled on lg+ where snapping would interfere with the
-          natural layout. The board can still overflow horizontally on
-          lg+ once a pipeline has many stages (columns keep a 260px
-          min-width), so a thin scrollbar stays visible on desktop. */}
-      <div className="pipeline-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 lg:snap-none">
+          Desktop columns stay a consistent 300px wide for smooth multi-stage scrolling. */}
+      <div className="pipeline-scroll flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-4 lg:snap-none">
         {sortedStages.map((stage) => {
           const stageDeals = dealsByStage.get(stage.id) ?? [];
-          const totalValue = stageDeals.reduce(
-            (s, d) => s + Number(d.value || 0),
-            0,
-          );
+          const stats = stageStats[stage.id] ?? { count: 0, totalValue: 0 };
           return (
             <StageColumn
               key={stage.id}
               stage={stage}
               deals={stageDeals}
-              totalValue={totalValue}
+              dealCount={stats.count}
+              totalValue={stats.totalValue}
               currency={defaultCurrency}
+              isDropTarget={overStageId === stage.id}
+              activeDealId={activeDealId}
+              recentlyMovedDealId={recentlyMovedDealId}
+              nowMs={nowMs}
+              instructionsId={instructionsId}
+              reducedMotion={reducedMotion}
               onAddDeal={onAddDeal}
               onEditDeal={onEditDeal}
             />
@@ -126,12 +204,12 @@ export function PipelineBoard({
 
       <DragOverlay
         dropAnimation={{
-          duration: 200,
-          easing: "cubic-bezier(0.2, 0, 0, 1)",
+          duration: 220,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
         {activeDeal ? (
-          <div className="opacity-90">
+          <div>
             <DealCard
               deal={activeDeal}
               stage={
@@ -139,6 +217,7 @@ export function PipelineBoard({
               }
               onEdit={() => {}}
               isOverlay
+              nowMs={nowMs}
             />
           </div>
         ) : null}
@@ -189,67 +268,121 @@ export function PipelineBoard({
 function StageColumn({
   stage,
   deals,
+  dealCount,
   totalValue,
   currency,
+  isDropTarget,
+  activeDealId,
+  recentlyMovedDealId,
+  nowMs,
+  instructionsId,
+  reducedMotion,
   onAddDeal,
   onEditDeal,
 }: {
   stage: PipelineStage;
   deals: Deal[];
+  dealCount: number;
   totalValue: number;
   currency: string;
+  isDropTarget: boolean;
+  activeDealId: string | null;
+  recentlyMovedDealId: string | null;
+  nowMs: number;
+  instructionsId: string;
+  reducedMotion: boolean;
   onAddDeal: (stageId: string) => void;
   onEditDeal: (deal: Deal) => void;
 }) {
   const t = useTranslations("Pipelines.board");
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
+  const highlighted = isOver || isDropTarget;
 
   return (
-    // On mobile each column is `w-[85vw]` (with a reasonable min/max)
-    // so the next column's edge peeks in — a "there's more here" hint.
-    // snap-start lands each column cleanly when swiping. On lg+ we
-    // restore the flex-1 share-the-row behavior. The droppable ref is
-    // on the inner messages region below — intentionally NOT here, so
-    // a drag over the column header doesn't highlight the whole column.
-    <div className="flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-xl border border-border bg-card/60 p-4 lg:w-auto lg:max-w-none lg:flex-1 lg:basis-[260px] lg:shrink lg:snap-none">
+    // 300px desktop width columns; 85vw snap-start on mobile for horizontal swipe peek.
+    <section
+      aria-label={t("regionLabel", { stage: stage.name })}
+      className={cn(
+        "flex w-[85vw] shrink-0 snap-start flex-col rounded-[10px] border bg-surface p-3.5 shadow-soft-1 transition-colors sm:w-[300px] lg:snap-none",
+        highlighted ? "border-primary/45 bg-primary-soft/35" : "border-border",
+      )}
+    >
       {/* 3px colored top border — sits above the column's padding */}
       <div
-        className="-mx-4 -mt-4 h-[3px] rounded-t-xl"
+        className="-mx-3.5 -mt-3.5 h-[3px] rounded-t-[10px]"
         style={{ backgroundColor: stage.color }}
       />
-      <div className="flex items-center justify-between pt-3">
-        <h3 className="truncate text-sm font-semibold text-foreground">
-          {stage.name}
-        </h3>
-        <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-          {deals.length}
-        </span>
+      <div className="flex items-center justify-between gap-2 pt-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="size-2 shrink-0 rounded-full"
+            style={{ backgroundColor: stage.color }}
+          />
+          <h3 className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground">
+            {stage.name}
+          </h3>
+          <span className="shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-text-secondary">
+            <NumberTicker value={dealCount} duration={0.25} />
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => onAddDeal(stage.id)}
+          aria-label={`${t("addDeal")} (${stage.name})`}
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-[6px] text-text-secondary transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:size-7"
+        >
+          <Plus className="size-4" strokeWidth={1.5} />
+        </button>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {formatCurrency(totalValue, currency)}
+      <p className="mt-0.5 pl-4 text-xs font-medium tabular-nums text-text-secondary">
+        <NumberTicker
+          value={totalValue}
+          duration={0.4}
+          format={(v) => formatCurrency(v, currency)}
+        />
       </p>
 
       <div
         ref={setNodeRef}
-        className={`mt-3 flex flex-1 flex-col gap-2 rounded-lg transition-all ${
-          isOver
-            ? "bg-primary/5 outline outline-2 outline-dashed outline-primary outline-offset-2"
-            : ""
-        }`}
+        className={cn(
+          "mt-3 flex min-h-32 flex-1 flex-col gap-2 rounded-[8px] transition-colors",
+          highlighted && "bg-primary-soft/45 p-1 -m-1",
+        )}
       >
         {deals.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-lg border-2 border-dashed border-border py-10 text-xs text-muted-foreground">
+          <div
+            className={cn(
+              "flex flex-1 items-center justify-center rounded-[8px] border-2 border-dashed py-10 text-xs transition-colors",
+              highlighted
+                ? "border-primary/60 bg-primary-soft/50 text-primary"
+                : "border-border text-text-secondary",
+            )}
+          >
             {t("dropDealHere")}
           </div>
         ) : (
-          deals.map((deal) => (
-            <DraggableDealCard
-              key={deal.id}
-              deal={deal}
-              stage={stage}
-              onEdit={onEditDeal}
-            />
-          ))
+          <>
+            {deals.map((deal) => (
+              <DraggableDealCard
+                key={deal.id}
+                deal={deal}
+                stage={stage}
+                justMoved={recentlyMovedDealId === deal.id}
+                nowMs={nowMs}
+                instructionsId={instructionsId}
+                onEdit={onEditDeal}
+              />
+            ))}
+            {highlighted && activeDealId && !deals.some((d) => d.id === activeDealId) && (
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, scaleY: 0.7 }}
+                animate={{ opacity: 1, scaleY: 1 }}
+                transition={reducedMotion ? { duration: 0 } : SPRING.snappy}
+                className="h-16 origin-top rounded-[10px] border-2 border-dashed border-primary/50 bg-primary-soft/50"
+              />
+            )}
+          </>
         )}
       </div>
 
@@ -257,22 +390,28 @@ function StageColumn({
         variant="ghost"
         size="sm"
         onClick={() => onAddDeal(stage.id)}
-        className="mt-3 w-full justify-start border border-dashed border-border bg-transparent text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground"
+        className="mt-3 min-h-[40px] w-full justify-start border border-dashed border-border bg-transparent text-text-secondary hover:border-primary/35 hover:bg-surface-muted hover:text-foreground sm:min-h-8"
       >
-        <Plus className="mr-1 h-3 w-3" />
+        <Plus className="mr-1 size-3.5" strokeWidth={1.5} />
         {t("addDeal")}
       </Button>
-    </div>
+    </section>
   );
 }
 
 function DraggableDealCard({
   deal,
   stage,
+  justMoved,
+  nowMs,
+  instructionsId,
   onEdit,
 }: {
   deal: Deal;
   stage: PipelineStage;
+  justMoved: boolean;
+  nowMs: number;
+  instructionsId: string;
   onEdit: (deal: Deal) => void;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -284,9 +423,17 @@ function DraggableDealCard({
       ref={setNodeRef}
       {...listeners}
       {...attributes}
+      aria-describedby={instructionsId}
       style={{ opacity: isDragging ? 0.3 : 1, touchAction: "none" }}
+      className="rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <DealCard deal={deal} stage={stage} onEdit={onEdit} />
+      <DealCard
+        deal={deal}
+        stage={stage}
+        justMoved={justMoved}
+        nowMs={nowMs}
+        onEdit={onEdit}
+      />
     </div>
   );
 }

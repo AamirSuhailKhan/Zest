@@ -24,7 +24,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/dashboard/skeleton';
+import { motion } from 'motion/react';
+import { TRANSITION, useReducedMotion } from '@/lib/motion';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -51,6 +53,7 @@ export function ContactForm({
   const supabase = createClient();
   const { accountId } = useAuth();
   const isEdit = !!contact;
+  const reducedMotion = useReducedMotion();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -235,12 +238,12 @@ export function ContactForm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-popover border-border text-popover-foreground sm:max-w-md">
+      <DialogContent className="rounded-[14px] border-border bg-surface text-foreground shadow-soft-2 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-popover-foreground">
+          <DialogTitle className="text-foreground">
             {isEdit ? t('editTitle') : t('addTitle')}
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <DialogDescription className="text-text-secondary">
             {isEdit
               ? t('editDesc')
               : t('addDesc')}
@@ -248,8 +251,8 @@ export function ContactForm({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="cf-name" className="text-muted-foreground">
+          <div className="space-y-1.5">
+            <Label htmlFor="cf-name" className="text-xs font-medium text-text-secondary">
               {t('nameLabel')}
             </Label>
             <Input
@@ -257,13 +260,12 @@ export function ContactForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('namePlaceholder')}
-              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="cf-phone" className="text-muted-foreground">
-              {t('phoneLabel')} <span className="text-red-400">*</span>
+          <div className="space-y-1.5">
+            <Label htmlFor="cf-phone" className="text-xs font-medium text-text-secondary">
+              {t('phoneLabel')} <span className="text-danger">*</span>
             </Label>
             <Input
               id="cf-phone"
@@ -274,17 +276,19 @@ export function ContactForm({
               }}
               onBlur={checkDuplicate}
               placeholder={t('phonePlaceholder')}
-              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
             {dupMatch ? (
-              <div
-                className={`flex items-start gap-2 rounded-md border px-2.5 py-2 text-xs ${
+              <motion.div
+                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={TRANSITION.fast}
+                className={`flex items-start gap-2 rounded-[6px] border px-2.5 py-2 text-xs ${
                   dupMatch.exact
-                    ? 'border-red-500/40 bg-red-500/10 text-red-300'
-                    : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                    ? 'border-danger/35 bg-danger/10 text-danger'
+                    : 'border-warning/35 bg-warning/10 text-warning'
                 }`}
               >
-                <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
+                <AlertTriangle className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.5} />
                 <div className="space-y-1">
                   <p>
                     {dupMatch.exact
@@ -301,16 +305,16 @@ export function ContactForm({
                     </button>
                   )}
                 </div>
-              </div>
+              </motion.div>
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-text-secondary">
                 {t('phoneHint')}
               </p>
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="cf-email" className="text-muted-foreground">
+          <div className="space-y-1.5">
+            <Label htmlFor="cf-email" className="text-xs font-medium text-text-secondary">
               {t('emailLabel')}
             </Label>
             <Input
@@ -319,12 +323,11 @@ export function ContactForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t('emailPlaceholder')}
-              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="cf-company" className="text-muted-foreground">
+          <div className="space-y-1.5">
+            <Label htmlFor="cf-company" className="text-xs font-medium text-text-secondary">
               {t('companyLabel')}
             </Label>
             <Input
@@ -332,19 +335,19 @@ export function ContactForm({
               value={company}
               onChange={(e) => setCompany(e.target.value)}
               placeholder={t('companyPlaceholder')}
-              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label className="text-muted-foreground">{t('tagsLabel')}</Label>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-text-secondary">{t('tagsLabel')}</Label>
             {loadingTags ? (
-              <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                <Loader2 className="size-3 animate-spin" />
-                {t('loadingTags')}
+              <div className="flex flex-wrap gap-1.5">
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+                <Skeleton className="h-5 w-14 rounded-full" />
               </div>
             ) : tags.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-text-secondary">
                 {t('noTagsAvailable')}
               </p>
             ) : (
@@ -356,15 +359,15 @@ export function ContactForm({
                       key={tag.id}
                       type="button"
                       onClick={() => toggleTag(tag.id)}
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex cursor-pointer items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-all ${
                         selected
-                          ? 'ring-2 ring-primary ring-offset-1 ring-offset-border'
-                          : 'opacity-60 hover:opacity-100'
+                          ? 'ring-2 ring-primary ring-offset-1 ring-offset-surface'
+                          : 'opacity-65 hover:opacity-100'
                       }`}
                       style={{
-                        backgroundColor: tag.color + '20',
+                        backgroundColor: tag.color + '18',
+                        borderColor: tag.color + '40',
                         color: tag.color,
-                        borderColor: tag.color,
                       }}
                     >
                       {tag.name}
@@ -375,21 +378,19 @@ export function ContactForm({
             )}
           </div>
 
-          <DialogFooter className="bg-popover border-border">
+          <DialogFooter className="border-t border-border pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="border-border text-muted-foreground hover:bg-muted"
             >
               {t('cancel')}
             </Button>
             <Button
               type="submit"
               disabled={saving || checkingDup || (!isEdit && !!dupMatch?.exact)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
-              {saving && <Loader2 className="size-4 animate-spin" />}
+              {saving && <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />}
               {isEdit ? t('update') : t('create')}
             </Button>
           </DialogFooter>

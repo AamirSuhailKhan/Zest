@@ -12,8 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowLeft, ArrowRight, Eye, ImageIcon, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Eye, ImageIcon, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { parseTemplatePreviewSegments } from '@/lib/broadcasts/wizard-helpers';
 import { extractTemplateVariables } from '@/lib/whatsapp/template-validators';
 import { CONTACT_VARIABLE_FIELDS, contactVariableValue } from '@/lib/broadcast-variables';
 import { isSendableMediaUrl } from '@/lib/storage/media-ref';
@@ -388,51 +389,75 @@ export function Step3Personalize({
         </div>
       )}
 
-      {/* Live Preview — rendered as a WhatsApp-style bubble so the user
-          sees approximately what the recipient will see. */}
+      {/* Live Preview — rendered as a calm WhatsApp-style bubble with highlighted placeholders. */}
       <div className="rounded-xl border border-border bg-card/50 p-4">
         <div className="mb-3 flex items-center gap-2">
-          <Eye className="h-4 w-4 text-primary" />
+          <Eye className="h-4 w-4 text-primary" aria-hidden="true" />
           <p className="text-sm font-medium text-foreground">{t('personalize.preview')}</p>
           <span className="text-xs text-muted-foreground">({previewLabel})</span>
           {loadingPreview && (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
           )}
         </div>
-        <div className="rounded-lg bg-[#0e1a12] p-3">
-          <div className="ml-auto max-w-[85%] rounded-lg bg-primary/30 px-3 py-2 shadow-sm">
-            <p className="whitespace-pre-wrap text-sm text-primary">
-              {previewText}
+        <div className="rounded-lg border border-border/70 bg-surface-muted p-4">
+          <div className="ml-auto max-w-[85%] rounded-xl rounded-tr-sm border border-primary/15 bg-primary-soft px-3.5 py-2.5 shadow-soft-1">
+            {mediaHeaderType && (
+              <div className="mb-2 flex aspect-video items-center justify-center rounded-md border border-border/70 bg-background/70 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <ImageIcon className="mr-1.5 size-4" aria-hidden="true" />
+                {mediaHeaderType}
+              </div>
+            )}
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+              {parseTemplatePreviewSegments(previewText).map((seg, idx) =>
+                seg.isVariable ? (
+                  <span
+                    key={idx}
+                    className="mx-0.5 inline-flex items-center rounded bg-primary/15 px-1.5 py-0.5 font-mono text-xs font-medium text-primary"
+                  >
+                    {seg.text}
+                  </span>
+                ) : (
+                  <span key={idx}>{seg.text}</span>
+                ),
+              )}
             </p>
+            {template.footer_text && (
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                {template.footer_text}
+              </p>
+            )}
           </div>
         </div>
       </div>
 
       {unmappedKeys.length > 0 && (
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
-          {t.rich('personalize.unmappedWarning', {
-            keys: unmappedKeys.join(', '),
-            mono: (chunks) => <span className="font-mono font-semibold">{chunks}</span>,
-          })}
+        <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {t.rich('personalize.unmappedWarning', {
+              keys: unmappedKeys.join(', '),
+              mono: (chunks) => <span className="font-mono font-semibold">{chunks}</span>,
+            })}
+          </span>
         </div>
       )}
 
-      <div className="flex items-center justify-between border-t border-border pt-4">
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:pt-4">
         <Button
           variant="outline"
           onClick={onBack}
-          className="border-border text-muted-foreground"
+          className="min-h-11 sm:min-h-9 border-border text-muted-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t('back')}
         </Button>
         <Button
           onClick={onNext}
           disabled={unmappedKeys.length > 0 || headerMediaError !== null}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          className="min-h-11 sm:min-h-9 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {t('next')}
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
     </div>

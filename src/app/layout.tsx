@@ -7,6 +7,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { ThemedToaster } from "@/components/themed-toaster";
 import { BRAND } from "@/lib/brand";
+import { resolveMetadataBase } from "@/lib/site-url";
 import {
   DEFAULT_MODE,
   DEFAULT_THEME,
@@ -30,13 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const metadata: Metadata = {
+  metadataBase: resolveMetadataBase(),
   title: {
     default: BRAND.name,
     template: BRAND.titleTemplate,
-  },
-  robots: {
-    index: false,
-    follow: false,
   },
   icons: {
     icon: [{ url: "/icon" }],

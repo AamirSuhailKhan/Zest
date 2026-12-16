@@ -326,7 +326,8 @@
         },
         "previewTitle": "Your numbers will show up here",
         "previewHint": "Once customers start messaging you, this page shows who is waiting, how fast your team replies, and how your deals and campaigns are doing.",
-        "previewAction": "Open inbox"
+        "previewAction": "Open inbox",
+        "dismiss": "Dismiss setup checklist"
       },
       "duration": {
         "seconds": "{value} s",
@@ -466,7 +467,7 @@
       "aiAccept": "Accept",
       "aiEdit": "Edit",
       "aiDismiss": "Dismiss",
-      "aiTabHint": "Tab",
+      "aiAcceptHint": "Ctrl/⌘+↵",
       "searchTemplates": "Search templates...",
       "searchQuickReplies": "Search quick replies..."
     },
@@ -614,7 +615,19 @@
       "selectedCount": "{count} selected",
       "clearSelection": "Clear",
       "deleteSelected": "Delete selected",
+      "selectedSuffix": "selected",
+      "columnsBtn": "Columns",
+      "columnsMenuLabel": "Toggle columns",
+      "tableAriaLabel": "Contacts list",
+      "copyPhone": "Copy phone",
+      "phoneCopied": "Phone copied",
+      "messageContact": "Message",
+      "openContact": "Open",
+      "clearFilters": "Clear filters",
+      "emptyDesc": "Add contacts manually or import from a CSV file to get started.",
+      "emptyFilteredDesc": "Try clearing or adjusting your search, tags, or country filter.",
       "tableColumns": {
+        "contact": "Contact",
         "name": "Name",
         "phone": "Phone",
         "email": "Email",
@@ -750,7 +763,10 @@
       "toastCustomFieldsFailed": "Failed to save custom fields",
       "toastTemplateSent": "Template \"{name}\" sent",
       "toastTemplateFailed": "Failed to send template: {reason}",
-      "networkError": "network error"
+      "networkError": "network error",
+      "inlineSaveHint": "Saved",
+      "clickToEdit": "Click to edit",
+      "overview": "Overview"
     },
     "importModal": {
       "title": "Import Contacts",
@@ -803,7 +819,34 @@
       "toastError": "Import failed",
       "notAuthenticated": "Not authenticated",
       "notLinkedToAccount": "Your profile is not linked to an account.",
-      "toastTagsSkippedMore": " (+{count} more)"
+      "toastTagsSkippedMore": " (+{count} more)",
+      "steps": {
+        "upload": "Upload",
+        "map": "Columns",
+        "review": "Review"
+      },
+      "dragActiveDropzone": "Drop your CSV file here",
+      "removeFile": "Remove file",
+      "back": "Back",
+      "continue": "Continue",
+      "mappingHeading": "Column mapping",
+      "mappingDesc": "Verify how your CSV headers match contact fields.",
+      "csvColumn": "CSV column",
+      "mapsTo": "Maps to",
+      "sampleValue": "Sample",
+      "autoMatched": "Matched",
+      "unmatchedColumn": "Ignored",
+      "missingPhoneColumnError": "Missing required \"phone\" column header. Include a \"phone\" column with +country code numbers.",
+      "summaryReady": "Ready to import",
+      "summaryDuplicates": "In-file duplicates",
+      "summaryInvalid": "Invalid phones",
+      "importingProgress": "Importing contacts ({pct}%)…",
+      "cancelImportTitle": "Cancel import?",
+      "cancelImportDesc": "Contacts are currently being imported. Closing now may leave a partial batch.",
+      "continueImport": "Keep importing",
+      "discardImport": "Close anyway",
+      "showFailedRows": "Show failed rows ({count})",
+      "hideFailedRows": "Hide failed rows ({count})"
     },
     "customFields": {
       "title": "Custom fields",
@@ -856,12 +899,20 @@
     },
     "board": {
       "dropDealHere": "Drop a deal here",
-      "addDeal": "Add Deal"
+      "addDeal": "Add Deal",
+      "regionLabel": "{stage} stage column",
+      "dragInstructions": "Press Space to pick up a deal, arrow keys to move between stages, Space to drop, or Escape to cancel.",
+      "pickedUpAnnouncement": "Picked up deal {deal}",
+      "movedOverAnnouncement": "Deal {deal} over {stage}",
+      "droppedAnnouncement": "Moved {deal} to {stage}",
+      "cancelledAnnouncement": "Drag cancelled"
     },
     "card": {
       "noContact": "No contact",
       "won": "Won",
-      "lost": "Lost"
+      "lost": "Lost",
+      "overdueDays": "Overdue · {days}d",
+      "dueToday": "Due today"
     },
     "form": {
       "editDeal": "Edit Deal",
@@ -904,7 +955,10 @@
       "toastMarkedLost": "Marked as lost",
       "toastReopened": "Deal reopened",
       "toastFailedDelete": "Failed to delete deal",
-      "toastDeleted": "Deal deleted"
+      "toastDeleted": "Deal deleted",
+      "validationTitleRequired": "Enter a deal title",
+      "validationContactRequired": "Select a contact",
+      "validationStageRequired": "Select a stage"
     },
     "settings": {
       "managePipeline": "Manage Pipeline",
@@ -929,7 +983,19 @@
       "toastFailedDeleteStage": "Failed to delete stage",
       "toastFailedDeletePipeline": "Failed to delete pipeline",
       "toastDeleted": "Pipeline deleted",
-      "pickColor": "Pick color {color}"
+      "pickColor": "Pick color {color}",
+      "colors": {
+        "blue": "Blue",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "pink": "Pink",
+        "rose": "Rose",
+        "orange": "Orange",
+        "amber": "Amber",
+        "green": "Green",
+        "teal": "Teal",
+        "cyan": "Cyan"
+      }
     },
     "analytics": {
       "totalDeals": "Total Deals",
@@ -944,7 +1010,9 @@
       "wonThisMonthTooltip": "Deals marked as Won since the first day of the current month.",
       "lostThisMonth": "Lost This Month",
       "lostThisMonthTooltip": "Deals marked as Lost since the first day of the current month.",
-      "howCalculated": "How {label} is calculated"
+      "howCalculated": "How {label} is calculated",
+      "stageBreakdownTitle": "Stage pipeline breakdown",
+      "stageDealsCount": "{count} deals"
     }
   },
   "Broadcasts": {
@@ -1054,6 +1122,11 @@
       "chooseTemplate": {
         "title": "Choose a Template",
         "subtitle": "Select an approved message template for your broadcast.",
+        "searchPlaceholder": "Search templates by name, text, or category...",
+        "clearSearch": "Clear template search",
+        "noMatches": "No matching templates found.",
+        "previewTitle": "Live WhatsApp preview",
+        "previewEmpty": "Select a template to preview how it will appear in WhatsApp.",
         "noTemplates": "No templates available.",
         "createFirst": "Create a template in Settings first.",
         "errorLoad": "Failed to load templates"
@@ -1307,6 +1380,14 @@
       "saveDraft": "Save Draft",
       "untitled": "Untitled automation",
       "backToAutomations": "Back to automations",
+      "saveStatus": {
+        "saving": "Saving...",
+        "unsaved": "Unsaved changes",
+        "saved": "Saved"
+      },
+      "mobileNotice": "Complex branching automations edit best on a tablet or desktop screen.",
+      "searchStep": "Search steps...",
+      "noMatchingSteps": "No matching steps",
       "toasts": {
         "saved": "Automation saved",
         "created": "Automation created",
@@ -1510,6 +1591,9 @@
       "noNodeSelected": "No node selected",
       "noNodeDesc": "Select a node on the canvas to edit its configuration.",
       "editorView": "Editor view",
+      "mobileNotice": "Graph canvas editing works best on a larger screen — list editing remains fully available here.",
+      "searchNode": "Search nodes...",
+      "noMatchingNodes": "No matching nodes",
       "form": {
         "advancesTo": "Advances to",
         "textToCustomer": "Text sent to the customer",
@@ -1626,7 +1710,8 @@
     "validation": {
       "noIssues": "No issues. Ready to activate.",
       "summary": "{errorCount} {errorCount, plural, =1 {error} other {errors}}, {warningCount} {warningCount, plural, =1 {warning} other {warnings}}",
-      "jumpToNode": "Jump to node {key}"
+      "jumpToNode": "Jump to node {key}",
+      "goToNode": "Go to node"
     },
     "editorState": {
       "saved": "Saved.",
@@ -1667,6 +1752,9 @@
       "namePlaceholder": "Flow name",
       "unsavedHint": "Unsaved changes — hit Save to persist",
       "edited": "Edited",
+      "savingStatus": "Saving...",
+      "unsavedStatus": "Unsaved changes",
+      "savedStatus": "Saved",
       "runs": "Runs",
       "delete": "Delete",
       "pause": "Pause",
@@ -2338,7 +2426,8 @@
       "kindInteractive": "Interactive",
       "textPlaceholder": "The message text to insert",
       "cancel": "Cancel",
-      "save": "Save"
+      "save": "Save",
+      "delete": "Delete"
     }
   },
   "SignupPage": {
@@ -3095,6 +3184,165 @@
       "switchDark": "Switch to dark mode",
       "collapseSidebar": "Collapse sidebar",
       "expandSidebar": "Expand sidebar"
+    }
+  },
+  "Landing": {
+    "metaTitle": "{brand} — WhatsApp CRM for fast-moving teams",
+    "metaDescription": "Shared team inbox, visual sales pipeline, targeted template broadcasts, visual flows, and AI draft replies on the official WhatsApp Cloud API.",
+    "skipToContent": "Skip to main content",
+    "nav": {
+      "features": "Features",
+      "workflow": "Workflow",
+      "faq": "FAQ",
+      "signIn": "Sign in",
+      "getStarted": "Get started",
+      "openDashboard": "Open dashboard",
+      "openMenu": "Open navigation menu",
+      "closeMenu": "Close navigation menu"
+    },
+    "hero": {
+      "eyebrow": "Official WhatsApp Cloud API · Built for teams",
+      "title": "Turn every WhatsApp chat into closed revenue.",
+      "subtitle": "{brand} brings your shared inbox, Kanban deal pipeline, template broadcasts, visual automation flows, and AI reply drafts into one calm workspace.",
+      "ctaPrimary": "Start free workspace",
+      "ctaSecondary": "Sign in",
+      "ctaDashboard": "Open dashboard",
+      "ctaInbox": "Go to inbox",
+      "trustApi": "Official Cloud API",
+      "trustWindow": "24-hour window guard",
+      "trustRoles": "Role-based team access"
+    },
+    "preview": {
+      "windowTitle": "{brand} · Workspace",
+      "liveLabel": "Live sync",
+      "tablistLabel": "Product workspace previews",
+      "tabs": {
+        "inbox": "Shared Inbox",
+        "pipeline": "Sales Pipeline",
+        "automation": "Broadcasts & Flows",
+        "ai": "AI Copilot"
+      },
+      "inbox": {
+        "listHeader": "Open · 14",
+        "contactOne": "Elena Rostova",
+        "msgOne": "Can we move 25 seats onto the annual plan today?",
+        "timeOne": "Just now",
+        "contactTwo": "Marcus Vance",
+        "msgTwo": "Received the invoice, confirming payment.",
+        "timeTwo": "12m",
+        "contactThree": "Priya Nair",
+        "msgThree": "Quick question about webhook retries...",
+        "timeThree": "1h",
+        "threadPhone": "+1 (415) 555-0194",
+        "windowRemaining": "23h 18m left in service window",
+        "customerMsg": "We need WhatsApp routing for 4 sales reps plus HubSpot sync.",
+        "agentMsg": "You can assign leads automatically by region and push deal updates via API v1 or flows.",
+        "msgTime": "12:41",
+        "ghostLabel": "Suggested reply",
+        "ghostText": "I can enable team routing on a test workspace right now—shall I send the onboarding link?",
+        "ghostHint": "⌘+Enter to accept",
+        "composerPlaceholder": "Reply via WhatsApp..."
+      },
+      "pipeline": {
+        "stageOne": "Qualified",
+        "stageOneCount": "4 deals · $18,400",
+        "stageTwo": "Proposal Sent",
+        "stageTwoCount": "3 deals · $31,200",
+        "stageThree": "Closed Won",
+        "stageThreeCount": "5 deals · $44,900",
+        "dealOneTitle": "Northstar Logistics — 25 seats",
+        "dealOneOwner": "Assigned · Alex",
+        "dealTwoTitle": "Kestrel Retail — Broadcast Suite",
+        "dealTwoOwner": "Assigned · Maya",
+        "dealThreeTitle": "Solstice Health — Cloud API Migration",
+        "dealThreeOwner": "Assigned · Sam"
+      },
+      "automation": {
+        "broadcastTitle": "Q4 Renewal Check-in",
+        "broadcastRecipients": "1,240 recipients",
+        "sent": "Sent 100%",
+        "delivered": "Delivered 96%",
+        "read": "Read 74%",
+        "flowTitle": "Inbound Demo Triage Flow",
+        "nodeTrigger": "Inbound WhatsApp",
+        "nodeCondition": "Contains “pricing”",
+        "nodeAction": "Assign Sales Queue"
+      },
+      "ai": {
+        "badge": "Knowledge Base Match · 94% confidence",
+        "source": "pricing-faq.md",
+        "draftHeader": "Auto-draft ready for agent review",
+        "draftBody": "Annual workspaces include unlimited conversation history, webhook triggers, and 4 role levels with zero per-message markup.",
+        "handoffNote": "Human takeover enabled on billing intents",
+        "metricLabel": "Median first response",
+        "metricValue": "38s"
+      }
+    },
+    "stats": {
+      "windowValue": "24h",
+      "windowLabel": "Customer service window tracking before Meta templates lock",
+      "syncValue": "< 1s",
+      "syncLabel": "Realtime delivery ticks, unread badges, and conversation assignment",
+      "rolesValue": "4 roles",
+      "rolesLabel": "Owner, Admin, Agent, and Viewer permissions enforced across API and UI",
+      "apiValue": "100%",
+      "apiLabel": "Direct Meta Cloud API webhooks with zero middleman markup"
+    },
+    "features": {
+      "eyebrow": "Built for daily operators",
+      "title": "Everything your team needs to run customer operations on WhatsApp.",
+      "subtitle": "Designed for speed: keyboard-first command palette, dense clarity without clutter, and zero extra per-seat plugins.",
+      "items": {
+        "inboxTitle": "Shared multi-agent inbox",
+        "inboxDesc": "Collaborate on one WhatsApp Business number with assignee ownership, quoted replies, emoji reactions, voice notes, and an always-visible 24-hour window timer.",
+        "pipelineTitle": "Kanban sales pipeline",
+        "pipelineDesc": "Drag deals across customizable stages right next to each contact’s message history, custom fields, and deal totals.",
+        "broadcastTitle": "Meta template broadcasts",
+        "broadcastDesc": "Submit and sync approved templates, target segmented contact tags, preview rendered variables, and watch delivery and read bars in real time.",
+        "flowsTitle": "Visual flows & automations",
+        "flowsDesc": "Build interactive button menus, delayed follow-ups, webhook triggers, and scheduled rules on a calm node canvas.",
+        "aiTitle": "AI drafts & knowledge RAG",
+        "aiDesc": "Index your docs and let AI stream suggested replies above the composer—with one-click human takeover whenever a thread needs a personal touch.",
+        "apiTitle": "Team RBAC & REST API v1",
+        "apiDesc": "Invite teammates via scoped links, enforce permissions in Postgres RLS, and connect external CRMs with hashed API keys and signed webhooks."
+      }
+    },
+    "workflow": {
+      "eyebrow": "From setup to live messages in minutes",
+      "title": "Clean architecture, zero vendor lock-in.",
+      "stepOneTitle": "Connect your Meta Cloud API number",
+      "stepOneDesc": "Enter your Phone Number ID, WABA ID, and verify webhook health directly inside Settings with built-in diagnostics.",
+      "stepTwoTitle": "Route chats and qualify deals",
+      "stepTwoDesc": "New inbound leads appear in your shared inbox instantly—tag contacts, assign owners, and move opportunities down your pipeline.",
+      "stepThreeTitle": "Automate follow-ups safely",
+      "stepThreeDesc": "Trigger flows from interactive replies, send compliant template campaigns outside the 24h window, and monitor AI resolution metrics."
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "Answers before you deploy.",
+      "items": {
+        "q1": "Does {brand} connect directly to Meta’s official WhatsApp Cloud API?",
+        "a1": "Yes. You connect your own WhatsApp Business Account credentials directly, verify HMAC-SHA256 webhook signatures, and pay Meta’s official conversation rates without third-party markups.",
+        "q2": "How does the 24-hour WhatsApp service window work?",
+        "a2": "Each conversation tracks the time remaining since the customer’s last inbound message. When time runs out, the composer automatically switches to approved Meta template mode so your team stays compliant.",
+        "q3": "Can multiple agents reply from the same WhatsApp number?",
+        "a3": "Yes. Invite your team with scoped invite links and Owner, Admin, Agent, or Viewer roles. Conversations support real-time assignment, unread counts, and status filters.",
+        "q4": "Is AI auto-reply forced on every customer?",
+        "a4": "No. You control whether AI generates one-click draft suggestions above the composer or handles first-touch auto-replies—with instant agent takeover on any thread."
+      }
+    },
+    "cta": {
+      "title": "Ready to give your team a calmer WhatsApp workspace?",
+      "subtitle": "Create your workspace in under a minute or open your active dashboard to start messaging.",
+      "primarySignedOut": "Create free account",
+      "secondarySignedOut": "Sign in",
+      "primarySignedIn": "Open dashboard"
+    },
+    "footer": {
+      "tagline": "Calm, fast WhatsApp CRM built on Next.js, Supabase, and the official Cloud API.",
+      "productHeading": "Product",
+      "accountHeading": "Workspace",
+      "copyright": "© {year} {brand}. Built for teams running on WhatsApp."
     }
   }
 }

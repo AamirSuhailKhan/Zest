@@ -6,8 +6,12 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { notificationsAccountFilter } from "@/lib/notifications/unread-count";
 import type { Notification } from "@/types";
-import { Bell, CheckCheck, Loader2, UserPlus } from "lucide-react";
+import { motion } from "motion/react";
+import { Bell, CheckCheck, UserPlus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/dashboard/skeleton";
+import { createFadeUpVariants, getStaggerDelay, TRANSITION, useReducedMotion } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -25,6 +29,8 @@ export default function NotificationsPage() {
   const t = useTranslations("Notifications");
   const dateLocale = getDateLocale(useLocale());
   const router = useRouter();
+  const reducedMotion = useReducedMotion();
+  const itemVariants = createFadeUpVariants(reducedMotion, 8);
   const { loading: authLoading, accountId } = useAuth();
   const [notifications, setNotifications] = useState<Notification[] | null>(
     null,
@@ -188,15 +194,26 @@ export default function NotificationsPage() {
 
   if (authLoading || (accountId && notifications === null)) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-40" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <Skeleton className="h-9 w-36" />
+        </div>
+        <div className="space-y-2">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 w-full rounded-xl" />
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -206,33 +223,29 @@ export default function NotificationsPage() {
         <Button
           variant="outline"
           size="sm"
-          disabled={unreadIds.length === 0 || markingAll}
+          loading={markingAll}
+          disabled={unreadIds.length === 0}
           onClick={markAllRead}
+          className="min-h-11 sm:min-h-8"
         >
-          {markingAll ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <CheckCheck className="h-4 w-4" />
-          )}
+          <CheckCheck className="h-4 w-4" aria-hidden="true" />
           {t("markAllRead")}
         </Button>
       </div>
 
       {!notifications || notifications.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-            <Bell className="h-6 w-6 text-primary" />
-          </div>
-          <p className="mt-3 text-sm font-medium text-foreground">
-            {t("emptyTitle")}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("emptyDesc")}
-          </p>
-        </div>
+        <EmptyState
+          illustration={
+            <span className="flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              <Bell className="size-6" aria-hidden="true" />
+            </span>
+          }
+          title={t("emptyTitle")}
+          description={t("emptyDesc")}
+        />
       ) : (
         <ul className="space-y-2">
-          {notifications.map((n) => {
+          {notifications.map((n, index) => {
             const Icon = TYPE_ICON[n.type] ?? Bell;
             const isUnread = !n.read_at;
             const copy = notificationText(n, {
@@ -240,30 +253,31 @@ export default function NotificationsPage() {
               contact: n.contact_id ? contactNames[n.contact_id] : undefined,
             }, t);
             return (
-              <li key={n.id}>
+              <motion.li
+                key={n.id}
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
+                transition={{ ...TRANSITION.base, delay: getStaggerDelay(index, reducedMotion) }}
+              >
                 <button
                   type="button"
                   onClick={() => handleClick(n)}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors",
+                    "flex min-h-11 w-full items-start gap-3 rounded-xl border p-4 text-left shadow-soft-1 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                     isUnread
-                      ? "border-primary/30 bg-primary/5 hover:border-primary/50"
-                      : "border-border bg-card hover:border-border/70",
+                      ? "border-primary/30 bg-primary-soft/50 hover:border-primary/50"
+                      : "border-border bg-card hover:bg-surface-muted/50",
                   )}
                 >
                   <div
                     className={cn(
                       "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg",
-                      isUnread ? "bg-primary/15" : "bg-muted",
+                      isUnread ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
                     )}
-                    aria-hidden
+                    aria-hidden="true"
                   >
-                    <Icon
-                      className={cn(
-                        "h-5 w-5",
-                        isUnread ? "text-primary" : "text-muted-foreground",
-                      )}
-                    />
+                    <Icon className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -287,7 +301,7 @@ export default function NotificationsPage() {
                         {copy.body}
                       </p>
                     )}
-                    <p className="mt-1 text-[11px] text-muted-foreground/70">
+                    <p className="mt-1 text-[11px] tabular-nums text-text-tertiary">
                       {formatDistanceToNow(new Date(n.created_at), {
                         locale: dateLocale,
                         addSuffix: true,
@@ -295,7 +309,7 @@ export default function NotificationsPage() {
                     </p>
                   </div>
                 </button>
-              </li>
+              </motion.li>
             );
           })}
         </ul>
