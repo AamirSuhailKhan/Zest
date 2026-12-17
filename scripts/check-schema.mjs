@@ -22,8 +22,9 @@ const REQUIRED_TABLES = [
   "broadcasts",
   "automations",
   "flows",
-  "ai_config",
-  "ai_knowledge",
+  "ai_configs",
+  "ai_knowledge_documents",
+  "ai_knowledge_chunks",
   "notifications",
   "api_keys",
   "webhook_endpoints",
@@ -118,7 +119,7 @@ async function main() {
 
   if (missingTables.length > 0 || missingBuckets.length > 0 || otherErrors.length > 0) {
     console.error(
-      "\nSchema check FAILED. Link and push repository migrations:\n  npx supabase login\n  npx supabase link --project-ref <your-project-ref>\n  npx supabase db push\nSee docs/database-repair.md for full steps.",
+      "\nSchema check FAILED. Link and push repository migrations:\n  npx.cmd supabase login\n  npx.cmd supabase link --project-ref <your-project-ref>\n  npx.cmd supabase db push --remote\nSee docs/database-repair.md for full steps.",
     );
     process.exit(1);
   }

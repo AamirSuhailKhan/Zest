@@ -45,11 +45,12 @@ npx.cmd supabase login
 # 2. Link this repository to your Singapore project
 npx.cmd supabase link --project-ref mqesptvpthqmhrrpnjfi
 
-# 3. Preview all pending migrations without mutating data
-npx.cmd supabase db push --dry-run
+# 3. Preview all pending migrations on the remote database without mutating data
+npx.cmd supabase migration list --remote
+npx.cmd supabase db push --remote --dry-run
 
 # 4. Push migrations 001..070 cleanly (includes orphan auth.users heal & RLS policies)
-npx.cmd supabase db push
+npx.cmd supabase db push --remote
 
 # 5. Verify schema, storage buckets, and user profile link (zero secrets printed)
 npm.cmd run db:check

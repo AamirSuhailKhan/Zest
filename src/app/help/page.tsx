@@ -112,8 +112,9 @@ export default function HelpPage() {
           <pre className="mt-4 overflow-x-auto rounded-xl border border-border bg-surface-muted p-4 font-mono text-xs leading-relaxed text-foreground">
 {`npx.cmd supabase login
 npx.cmd supabase link --project-ref <your-project-ref>
-npx.cmd supabase db push --dry-run
-npx.cmd supabase db push
+npx.cmd supabase migration list --remote
+npx.cmd supabase db push --remote --dry-run
+npx.cmd supabase db push --remote
 npm.cmd run db:check`}
           </pre>
         </section>
