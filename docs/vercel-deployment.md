@@ -92,4 +92,14 @@ Vercel's free **Hobby** plan is restricted to personal, non-commercial use under
 1. `GET /api/health` returns HTTP `200` with `{ "status": "ok", "checks": { "database": "ok" } }`.
 2. Unauthenticated visit to `/dashboard` redirects to `/login`; unauthenticated `GET /api/flows` returns `401`.
 3. Sign up / sign in / `/forgot-password` / `/reset-password` redirect via `/auth/callback` on the live domain (not `localhost`).
-4. Dashboard, Inbox, Contacts, Pipelines, Automations, Flows, and Settings load with your Singapore Supabase data and persist changes after reload.
+4. Dashboard, Inbox, Contacts, Pipelines, Automations, Flows, Broadcasts, AI agents, and Settings load with your Singapore Supabase data and persist changes after reload.
+
+---
+
+## 7. Troubleshooting `500 MIDDLEWARE_INVOCATION_FAILED`
+
+If `https://<your-app>.vercel.app/` shows `500 MIDDLEWARE_INVOCATION_FAILED`:
+
+1. Confirm `NEXT_PUBLIC_SUPABASE_URL` (`https://mqesptvpthqmhrrpnjfi.supabase.co`) and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (`sb_publishable_...`) are both configured in **Vercel → Settings → Environment Variables** for the **Production** target (and trimmed with no extra quotes or spaces).
+2. Trigger a fresh **Redeploy** (Next.js inlines `NEXT_PUBLIC_*` values at build time into the Edge Middleware bundle, so changing env vars without redeploying does not update the existing deployment).
+3. Check **Vercel → Logs** for `[middleware] Supabase public config unavailable` or `[middleware] Unexpected auth exception` to identify whether env vars were missing during build or Supabase auth failed at runtime. Public routes stay online while protected `/dashboard` routes redirect securely to `/login` when auth is unavailable.

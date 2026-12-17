@@ -11,6 +11,8 @@ import { NextRequest } from "next/server";
 //                      of the test is that these must survive onto whatever
 //                      response the middleware returns — including redirects.
 let mockUser: { id: string } | null = null;
+let mockGetUserError: Error | null = null;
+let lastCreateServerClientArgs: [string, string] | null = null;
 let refreshedCookies: Array<{
   name: string;
   value: string;
@@ -19,22 +21,26 @@ let refreshedCookies: Array<{
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: (
-    _url: string,
-    _key: string,
+    url: string,
+    key: string,
     opts: {
       cookies: { setAll: (c: typeof refreshedCookies) => void };
     },
-  ) => ({
-    auth: {
-      // Mirrors real auth-js: an expired access token is transparently
-      // refreshed inside getUser(), which rotates the refresh token and
-      // pushes the new cookies through setAll() before resolving.
-      getUser: async () => {
-        if (refreshedCookies.length) opts.cookies.setAll(refreshedCookies);
-        return { data: { user: mockUser } };
+  ) => {
+    lastCreateServerClientArgs = [url, key];
+    return {
+      auth: {
+        // Mirrors real auth-js: an expired access token is transparently
+        // refreshed inside getUser(), which rotates the refresh token and
+        // pushes the new cookies through setAll() before resolving.
+        getUser: async () => {
+          if (mockGetUserError) throw mockGetUserError;
+          if (refreshedCookies.length) opts.cookies.setAll(refreshedCookies);
+          return { data: { user: mockUser }, error: null };
+        },
       },
-    },
-  }),
+    };
+  },
 }));
 
 // Imported after the mock is registered.
@@ -43,7 +49,10 @@ const { middleware } = await import("./middleware");
 beforeEach(() => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = "https://test.supabase.co";
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon-key";
+  delete process.env.NEXT_PUBLIC_UI_PREVIEW;
   mockUser = null;
+  mockGetUserError = null;
+  lastCreateServerClientArgs = null;
   refreshedCookies = [];
 });
 
@@ -136,5 +145,64 @@ describe("middleware — every dashboard route requires a session", () => {
 
     expect(res.status).toBe(307);
     expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
+  });
+});
+
+describe("middleware — fail-safe error and missing-config handling", () => {
+  it("trims whitespace around public Supabase env vars", async () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "  https://test.supabase.co\n";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = " anon-key \r\n";
+
+    await middleware(new NextRequest("https://app.test/"));
+
+    expect(lastCreateServerClientArgs).toEqual([
+      "https://test.supabase.co",
+      "anon-key",
+    ]);
+  });
+
+  it("keeps public routes up and fails closed on protected routes when Supabase env vars are missing", async () => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+      const homeRes = await middleware(new NextRequest("https://app.test/"));
+      expect(homeRes.status).toBe(200);
+
+      const healthRes = await middleware(new NextRequest("https://app.test/api/health"));
+      expect(healthRes.status).toBe(200);
+
+      const webhookRes = await middleware(new NextRequest("https://app.test/api/whatsapp/webhook"));
+      expect(webhookRes.status).toBe(200);
+
+      const dashRes = await middleware(new NextRequest("https://app.test/dashboard"));
+      expect(dashRes.status).toBe(307);
+      expect(new URL(dashRes.headers.get("location")!).pathname).toBe("/login");
+
+      const apiRes = await middleware(new NextRequest("https://app.test/api/whatsapp/send"));
+      expect(apiRes.status).toBe(503);
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  it("keeps public routes up and fails closed when getUser throws", async () => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      mockGetUserError = new Error("fetch failed");
+
+      const homeRes = await middleware(new NextRequest("https://app.test/"));
+      expect(homeRes.status).toBe(200);
+
+      const dashRes = await middleware(new NextRequest("https://app.test/dashboard"));
+      expect(dashRes.status).toBe(307);
+      expect(new URL(dashRes.headers.get("location")!).pathname).toBe("/login");
+
+      const apiRes = await middleware(new NextRequest("https://app.test/api/whatsapp/send"));
+      expect(apiRes.status).toBe(401);
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 });

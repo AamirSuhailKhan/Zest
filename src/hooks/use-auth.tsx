@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { readSupabasePublicEnv } from "@/lib/supabase/env";
 import type { User } from "@supabase/supabase-js";
 import { DEFAULT_CURRENCY } from "@/lib/currency";
 import {
@@ -322,6 +323,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const env = readSupabasePublicEnv();
+    if (!env.configured) {
+      setStatusDetail(env.message);
+      setLoading(false);
+      setProfileLoading(false);
+      return;
+    }
+
     const supabase = createClient();
     let mounted = true;
 

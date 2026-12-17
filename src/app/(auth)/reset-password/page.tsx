@@ -46,12 +46,20 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     let cancelled = false;
-    const supabase = createClient();
-    // The callback wrote the session cookies server-side; the browser
-    // client reads them here. No user → the link didn't yield a session.
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!cancelled) setStatus(user ? "ready" : "expired");
-    });
+    async function checkSession() {
+      try {
+        const supabase = createClient();
+        // The callback wrote the session cookies server-side; the browser
+        // client reads them here. No user → the link didn't yield a session.
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!cancelled) setStatus(user ? "ready" : "expired");
+      } catch {
+        if (!cancelled) setStatus("expired");
+      }
+    }
+    void checkSession();
     return () => {
       cancelled = true;
     };
@@ -72,15 +80,20 @@ export default function ResetPasswordPage() {
     }
 
     setSaving(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.updateUser({ password });
-    setSaving(false);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.updateUser({ password });
+      setSaving(false);
 
-    if (error) {
-      setError(error.message);
-      return;
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      setStatus("done");
+    } catch (err) {
+      setSaving(false);
+      setError(err instanceof Error ? err.message : "Unable to update password.");
     }
-    setStatus("done");
   };
 
   if (status === "checking") {

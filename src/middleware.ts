@@ -1,29 +1,89 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { readSupabasePublicEnv } from '@/lib/supabase/env'
+
+const PROTECTED_PATHS = [
+  '/dashboard',
+  '/inbox',
+  '/contacts',
+  '/pipelines',
+  '/broadcasts',
+  '/automations',
+  '/flows',
+  '/agents',
+  '/notifications',
+  '/settings',
+  '/onboarding',
+] as const
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
+  const pathname = request.nextUrl.pathname
+  const isUiPreview = process.env.NEXT_PUBLIC_UI_PREVIEW === 'true'
+  const isProtectedPage = PROTECTED_PATHS.some((path) => pathname.startsWith(path))
+  const isProtectedWhatsAppApi =
+    pathname.startsWith('/api/whatsapp/') && !pathname.includes('/webhook')
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  const env = readSupabasePublicEnv()
+  if (!env.configured) {
+    console.error('[middleware] Supabase public config unavailable:', {
+      reason: env.reason,
+      path: pathname,
+    })
+
+    if (!isUiPreview && isProtectedPage) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.search = ''
+      return NextResponse.redirect(url)
+    }
+
+    if (isProtectedWhatsAppApi) {
+      return NextResponse.json(
+        { error: 'Authentication service not configured' },
+        { status: 503 }
+      )
+    }
+
+    return supabaseResponse
+  }
+
+  let user: { id: string } | null = null
+  try {
+    const supabase = createServerClient(env.url, env.anonKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
           )
         },
       },
-    }
-  )
+    })
 
-  const { data: { user } } = await supabase.auth.getUser()
+    const authResult = await supabase.auth.getUser()
+    if (authResult?.error) {
+      const status = (authResult.error as { status?: number }).status
+      if (typeof status === 'number' && status >= 500) {
+        console.error('[middleware] Supabase auth error:', {
+          status,
+          path: pathname,
+        })
+      }
+    }
+    user = authResult?.data?.user ?? null
+  } catch (err) {
+    console.error('[middleware] Unexpected auth exception:', {
+      path: pathname,
+      message: err instanceof Error ? err.message : 'Unknown error',
+    })
+    // Fail closed: never treat an auth exception as an authenticated session.
+    user = null
+  }
 
   // getUser() transparently refreshes an expired access token, which
   // ROTATES the refresh token and writes the new cookies onto
@@ -48,17 +108,17 @@ export async function middleware(request: NextRequest) {
   // they can accept the invitation in one click. Without this,
   // a forwarded invite link to someone who's already signed in
   // would silently drop them on /dashboard.
-  if (user && (
-    request.nextUrl.pathname === '/login' ||
-    request.nextUrl.pathname === '/signup' ||
-    request.nextUrl.pathname === '/forgot-password'
-  )) {
+  if (
+    user &&
+    (pathname === '/login' ||
+      pathname === '/signup' ||
+      pathname === '/forgot-password')
+  ) {
     const url = request.nextUrl.clone()
     const inviteToken = request.nextUrl.searchParams.get('invite')
     if (
       inviteToken &&
-      (request.nextUrl.pathname === '/login' ||
-        request.nextUrl.pathname === '/signup')
+      (pathname === '/login' || pathname === '/signup')
     ) {
       url.pathname = `/join/${encodeURIComponent(inviteToken)}`
       url.search = ''
@@ -69,21 +129,17 @@ export async function middleware(request: NextRequest) {
     return withRefreshedCookies(NextResponse.redirect(url))
   }
 
-  const isUiPreview = process.env.NEXT_PUBLIC_UI_PREVIEW === 'true'
-
   // Protected pages - redirect to login if not authenticated
   // Every top-level route under src/app/(dashboard)/ belongs here —
   // middleware.test.ts reads that directory and fails on a missing one.
-  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/flows', '/agents', '/notifications', '/settings', '/onboarding']
-  if (!isUiPreview && !user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
+  if (!isUiPreview && !user && isProtectedPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return withRefreshedCookies(NextResponse.redirect(url))
   }
 
   // API routes that need auth (not webhooks)
-  if (!user && request.nextUrl.pathname.startsWith('/api/whatsapp/') &&
-      !request.nextUrl.pathname.includes('/webhook')) {
+  if (!user && isProtectedWhatsAppApi) {
     return withRefreshedCookies(
       NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     )
