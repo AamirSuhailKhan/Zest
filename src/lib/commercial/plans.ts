@@ -111,13 +111,16 @@ export const PRICING_PLANS: readonly PlanEntitlements[] = [
 ] as const;
 
 export const BILLING_TRANSPARENCY = {
-  billingStatus: "Validation & Sandbox Mode — live card/UPI subscriptions are disabled until commercial activation.",
+  summary:
+    "Pay one transparent workspace fee for your team software—with zero markups on WhatsApp messages.",
+  billingStatus:
+    "Early-access validation mode — live card and UPI payments are turned off while onboarding early teams.",
   metaCharges:
-    "Effective July 1, 2025, Meta bills WhatsApp Business Platform messages per delivered template (Marketing, Utility, Authentication) by country. Zest adds zero markup — you pay Meta directly.",
+    "Effective July 1, 2025, Meta bills WhatsApp Business messages per delivered template (Marketing, Utility, or Authentication) based on your customer's country. Zest adds zero markup — you pay Meta directly.",
   aiCharges:
-    "AI reply suggestions and playground testing remain completely optional. Connecting OpenAI, Anthropic, or compatible providers uses your own API key and bills to your provider account.",
+    "AI reply suggestions and testing are completely optional. If you connect an AI account like OpenAI or Anthropic, usage bills directly to your provider account.",
   taxesAndCancellation:
-    "Listed prices exclude applicable GST/taxes. When paid subscriptions launch, workspaces can cancel at any time before the next renewal cycle with full CSV data export.",
+    "Listed prices exclude applicable GST/taxes. When paid plans launch, you can cancel anytime before your next renewal date and export all contacts as CSV.",
 } as const;
 
 export function getPlanPriceInr(

@@ -118,19 +118,19 @@ export const NODE_META: Record<
   send_list: {
     slugSeed: 'Send list',
     icon: ListPlus,
-    color: 'text-indigo-400',
+    color: 'text-sky-500',
     category: 'messaging',
   },
   send_media: {
     slugSeed: 'Send media',
     icon: Paperclip,
-    color: 'text-cyan-400',
+    color: 'text-blue-500',
     category: 'messaging',
   },
   collect_input: {
     slugSeed: 'Collect input',
     icon: Inbox,
-    color: 'text-teal-400',
+    color: 'text-amber-500',
     category: 'logic',
   },
   condition: {
@@ -187,15 +187,15 @@ export function groupNodeTypesByCategory(
 // ============================================================
 
 const NODE_HUE: Record<NodeType, { l: number; c: number; h: number }> = {
-  start: { l: 0.62, c: 0.13, h: 162 }, // emerald — the start, echoes WhatsApp green
-  send_message: { l: 0.6, c: 0.18, h: 293 }, // violet — the workhorse
+  start: { l: 0.62, c: 0.14, h: 152 }, // semantic green — entry
+  send_message: { l: 0.56, c: 0.16, h: 238 }, // sky blue — primary messaging
   send_buttons: { l: 0.62, c: 0.16, h: 254 }, // cobalt
-  send_list: { l: 0.62, c: 0.15, h: 277 }, // indigo
-  send_media: { l: 0.65, c: 0.12, h: 210 }, // sky
-  collect_input: { l: 0.65, c: 0.1, h: 185 }, // teal — capture
-  condition: { l: 0.72, c: 0.15, h: 65 }, // amber — a fork in the road
-  set_tag: { l: 0.65, c: 0.15, h: 350 }, // pink
-  handoff: { l: 0.65, c: 0.17, h: 16 }, // rose — hands off
+  send_list: { l: 0.64, c: 0.14, h: 222 }, // clean azure
+  send_media: { l: 0.65, c: 0.12, h: 210 }, // ice sky
+  collect_input: { l: 0.72, c: 0.16, h: 85 }, // signal gold — input capture
+  condition: { l: 0.72, c: 0.15, h: 65 }, // amber — fork decision
+  set_tag: { l: 0.65, c: 0.15, h: 350 }, // rose tag
+  handoff: { l: 0.65, c: 0.17, h: 16 }, // warm coral — human handoff
   end: { l: 0.55, c: 0.01, h: 260 }, // neutral grey — terminal
 };
 

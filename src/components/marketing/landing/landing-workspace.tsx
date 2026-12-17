@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  GitBranch,
   Inbox,
   Kanban,
   Lock,
@@ -22,14 +21,9 @@ import {
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { EASING, SPRING, VIEWPORT_REVEAL, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { HoverPatternLayer } from "./landing-patterns";
 
-type WorkspaceTab =
-  | "inbox"
-  | "customers"
-  | "pipeline"
-  | "automation"
-  | "campaigns"
-  | "ai";
+type WorkspaceTab = "inbox" | "customers" | "pipeline" | "campaigns" | "ai";
 
 interface DemoMessage {
   id: string;
@@ -53,14 +47,13 @@ interface DemoDeal {
   title: string;
   contact: string;
   valueInr: number;
-  stage: "New enquiry" | "Qualified" | "Visit / Proposal" | "Closed deal";
+  stage: "New enquiry" | "Qualified" | "Visit scheduled" | "Closed deal";
 }
 
 const TABS = [
   { id: "inbox", label: "Shared inbox", icon: Inbox },
-  { id: "customers", label: "Customers", icon: Users },
+  { id: "customers", label: "Customer profiles", icon: Users },
   { id: "pipeline", label: "Sales pipeline", icon: Kanban },
-  { id: "automation", label: "Automation", icon: GitBranch },
   { id: "campaigns", label: "Campaigns", icon: Megaphone },
   { id: "ai", label: "AI assistance", icon: Sparkles },
 ] as const;
@@ -69,10 +62,10 @@ const INITIAL_THREADS: DemoThread[] = [
   {
     id: "rohan",
     name: "Rohan Kulkarni",
-    company: "Crestline Homes (Sample)",
+    company: "Crestline Homes (Example data)",
     unread: true,
     assignee: "Ananya Sharma",
-    windowText: "22h 40m left in 24h reply window",
+    windowText: "22h left in 24h reply window",
     messages: [
       {
         id: "m1",
@@ -83,7 +76,7 @@ const INITIAL_THREADS: DemoThread[] = [
       {
         id: "m2",
         sender: "note",
-        text: "Internal note: Prefers covered parking access near East Gate.",
+        text: "Private team note: Prefers covered parking access near East Gate.",
         time: "10:15 AM",
       },
     ],
@@ -91,89 +84,86 @@ const INITIAL_THREADS: DemoThread[] = [
   {
     id: "meera",
     name: "Meera Nair",
-    company: "Horizon Academy (Sample)",
+    company: "Horizon Academy (Example data)",
     unread: false,
     assignee: "Vikram Rao",
-    windowText: "18h 10m left in 24h reply window",
+    windowText: "18h left in 24h reply window",
     messages: [
       {
         id: "m3",
         sender: "customer",
-        text: "Could you confirm the weekend batch counselling schedule?",
-        time: "09:42 AM",
+        text: "Could you share evening batch start dates and fee details?",
+        time: "9:30 AM",
+      },
+      {
+        id: "m4",
+        sender: "agent",
+        text: "Yes Meera! Our evening batch begins Monday at 6 PM.",
+        time: "9:34 AM",
       },
     ],
   },
 ];
 
-const PIPELINE_STAGES: readonly DemoDeal["stage"][] = [
-  "New enquiry",
-  "Qualified",
-  "Visit / Proposal",
-  "Closed deal",
-];
-
 const INITIAL_DEALS: DemoDeal[] = [
   {
     id: "d1",
-    title: "Block B Saturday Walkthrough",
-    contact: "Rohan Kulkarni",
-    valueInr: 120000,
-    stage: "Qualified",
-  },
-  {
-    id: "d2",
-    title: "Foundation Batch Seat",
+    title: "Evening Batch Admission",
     contact: "Meera Nair",
     valueInr: 48000,
     stage: "New enquiry",
   },
   {
+    id: "d2",
+    title: "Block B Property Viewing",
+    contact: "Rohan Kulkarni",
+    valueInr: 120000,
+    stage: "Qualified",
+  },
+  {
     id: "d3",
-    title: "Annual Retail Rollout",
-    contact: "Arjun Traders (Sample)",
-    valueInr: 95000,
-    stage: "Visit / Proposal",
+    title: "Annual Team Retainer",
+    contact: "Arjun Mehta",
+    valueInr: 85000,
+    stage: "Visit scheduled",
   },
 ];
 
+const PIPELINE_STAGES: DemoDeal["stage"][] = [
+  "New enquiry",
+  "Qualified",
+  "Visit scheduled",
+  "Closed deal",
+];
+
 const SUGGESTED_AI_REPLY =
-  "Hi Rohan, yes — Saturday 11 AM is available at Block B. East Gate visitor parking is reserved for you. Shall I confirm your walkthrough?";
+  "Hi Rohan, yes—Saturday 11 AM at Crestline Block B is open. East Gate visitor parking is included. Shall I confirm your walkthrough?";
 
 export function LandingWorkspace() {
   const reducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("inbox");
 
-  // Inbox state
   const [threads, setThreads] = useState<DemoThread[]>(INITIAL_THREADS);
   const [selectedThreadId, setSelectedThreadId] = useState("rohan");
   const [composerMode, setComposerMode] = useState<"agent" | "note">("agent");
   const [composerText, setComposerText] = useState("");
 
-  // Customer CRM state
   const [customerTags, setCustomerTags] = useState<string[]>([
     "Site Visit",
     "Bengaluru",
     "Saturday 11 AM",
   ]);
   const [timelineEvents, setTimelineEvents] = useState<string[]>([
-    "10:14 AM · WhatsApp enquiry received from Rohan Kulkarni",
+    "10:14 AM · Incoming message received from Rohan Kulkarni",
     "10:15 AM · Conversation assigned to Ananya Sharma",
-    "10:18 AM · Opportunity linked under Qualified stage",
+    "10:18 AM · Opportunity tracked under Qualified stage",
   ]);
 
-  // Pipeline state
   const [deals, setDeals] = useState<DemoDeal[]>(INITIAL_DEALS);
 
-  // Automation SVG branching state
-  const [windowMode, setWindowMode] = useState<"open" | "closed">("open");
-  const [flowStep, setFlowStep] = useState<number>(3);
-
-  // Campaigns state
   const [sampleLead, setSampleLead] = useState<"Rohan" | "Meera">("Rohan");
-  const [campaignRunCount, setCampaignRunCount] = useState(0);
+  const [campaignChecked, setCampaignChecked] = useState(false);
 
-  // Optional AI assistance state
   const [aiDrafted, setAiDrafted] = useState("");
   const [aiStreaming, setAiStreaming] = useState(false);
   const [aiApproved, setAiApproved] = useState(false);
@@ -182,9 +172,7 @@ export function LandingWorkspace() {
 
   const handleSelectThread = (id: string) => {
     setSelectedThreadId(id);
-    setThreads((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, unread: false } : t)),
-    );
+    setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, unread: false } : t)));
   };
 
   const handleSendSampleMessage = () => {
@@ -202,7 +190,7 @@ export function LandingWorkspace() {
                   id: `msg-${Date.now()}`,
                   sender: composerMode,
                   text: clean,
-                  time: "Just now (sample)",
+                  time: "Just now (example)",
                 },
               ],
             }
@@ -214,7 +202,7 @@ export function LandingWorkspace() {
 
   const handleAddSampleEnquiry = () => {
     setTimelineEvents((prev) => [
-      "Just now · Sample follow-up check logged (East Gate brochure shared)",
+      "Just now · Follow-up note logged (East Gate brochure shared)",
       ...prev.slice(0, 4),
     ]);
   };
@@ -228,13 +216,6 @@ export function LandingWorkspace() {
         return { ...d, stage: PIPELINE_STAGES[nextIdx] };
       }),
     );
-  };
-
-  const simulateAutomationRun = () => {
-    setFlowStep(0);
-    window.setTimeout(() => setFlowStep(1), 280);
-    window.setTimeout(() => setFlowStep(2), 620);
-    window.setTimeout(() => setFlowStep(3), 940);
   };
 
   useEffect(() => {
@@ -257,9 +238,7 @@ export function LandingWorkspace() {
     setComposerText("");
     setCustomerTags(["Site Visit", "Bengaluru", "Saturday 11 AM"]);
     setDeals(INITIAL_DEALS);
-    setWindowMode("open");
-    setFlowStep(3);
-    setCampaignRunCount(0);
+    setCampaignChecked(false);
     setAiDrafted("");
     setAiApproved(false);
     setAiStreaming(false);
@@ -270,11 +249,10 @@ export function LandingWorkspace() {
       id="workbench"
       className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
     >
-      {/* Header + Synthetic Data Banner */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#E2E6ED] pb-6 md:flex-row md:items-end">
         <div>
           <p className="text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-            Interactive Product Workspace
+            Try It Yourself
           </p>
           <motion.h2
             initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -283,28 +261,28 @@ export function LandingWorkspace() {
             transition={{ duration: 0.48, ease: EASING.emphasizedOut }}
             className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#0E1116] sm:text-4xl"
           >
-            Explore every core workflow in Zest.
+            Click through your daily Zest workspace.
           </motion.h2>
           <p className="mt-2 max-w-2xl text-sm text-[#4B5563]">
-            Interactive Demo · Sample data only. Changes stay inside your browser—zero real WhatsApp
-            messages sent, zero production records modified, and zero AI API calls made.
+            Interactive demo with example data. Changes stay right inside your browser—nothing is
+            sent to real phone numbers.
           </p>
         </div>
 
         <button
           type="button"
           onClick={resetAll}
-          className="inline-flex h-9 w-fit items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-3.5 text-xs font-semibold text-[#0E1116] hover:border-[#BAE6FD] hover:text-[#0369A1]"
+          className="inline-flex h-9 w-fit items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-3.5 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
-          <span>Reset sample data</span>
+          <span>Reset example data</span>
         </button>
       </div>
 
-      {/* 6-Tab Switcher */}
+      {/* 5-Tab Switcher */}
       <div
         role="tablist"
-        aria-label="Zest workspace feature demonstrations"
+        aria-label="Workspace features"
         className="mt-6 flex flex-wrap gap-1.5 border-b border-[#E2E6ED] pb-3"
       >
         {TABS.map((tab) => {
@@ -336,7 +314,6 @@ export function LandingWorkspace() {
         })}
       </div>
 
-      {/* Unified Interactive Demonstration Frame */}
       <div className="mt-5 overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white shadow-[0_18px_46px_-24px_rgba(14,17,22,0.1)]">
         <AnimatePresence mode="wait">
           {/* 1. SHARED INBOX */}
@@ -352,10 +329,10 @@ export function LandingWorkspace() {
               <div className="min-w-0 divide-y divide-[#E2E6ED] bg-[#F5F6F8]/60">
                 <div className="p-4">
                   <h3 className="font-display text-base font-semibold text-[#0E1116]">
-                    Every message. One team.
+                    All your messages. One place.
                   </h3>
                   <p className="mt-1 text-xs text-[#4B5563]">
-                    Select a thread to clear unread status and reply in context.
+                    Select a customer chat to read messages and assign a teammate.
                   </p>
                 </div>
                 {threads.map((thread) => (
@@ -388,8 +365,10 @@ export function LandingWorkspace() {
                 ))}
               </div>
 
-              <div className="flex min-h-[380px] min-w-0 flex-col justify-between p-5">
-                <div>
+              <div className="group relative flex min-h-[380px] min-w-0 flex-col justify-between p-5">
+                <HoverPatternLayer variant="inbox" className="opacity-[0.22]" />
+
+                <div className="relative z-10">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6ED] pb-3">
                     <div>
                       <p className="text-sm font-semibold text-[#0E1116]">{selectedThread.name}</p>
@@ -397,7 +376,7 @@ export function LandingWorkspace() {
                     </div>
                     <div className="flex items-center gap-2">
                       <select
-                        aria-label="Assign conversation owner"
+                        aria-label="Assign teammate"
                         value={selectedThread.assignee}
                         onChange={(e) => {
                           const next = e.target.value;
@@ -419,7 +398,10 @@ export function LandingWorkspace() {
                     </div>
                   </div>
 
-                  <div className="mt-4 max-h-[210px] space-y-2.5 overflow-y-auto pr-1" data-lenis-prevent>
+                  <div
+                    className="mt-4 max-h-[210px] space-y-2.5 overflow-y-auto pr-1"
+                    data-lenis-prevent
+                  >
                     {selectedThread.messages.map((msg) => (
                       <motion.div
                         key={msg.id}
@@ -430,13 +412,13 @@ export function LandingWorkspace() {
                           msg.sender === "customer"
                             ? "border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116]"
                             : msg.sender === "note"
-                              ? "border border-[#FDE047] bg-[#FEF9C3]/75 text-[#0E1116]"
+                              ? "border border-[#FDE047] bg-[#FEF9C3]/80 text-[#0E1116]"
                               : "ml-auto border border-[#BAE6FD] bg-[#E0F2FE] text-[#0E1116]",
                         )}
                       >
                         {msg.sender === "note" ? (
                           <span className="mb-1 inline-flex items-center gap-1 font-semibold text-[#0E1116]">
-                            <Lock className="size-3" aria-hidden="true" /> Team note
+                            <Lock className="size-3" aria-hidden="true" /> Private team note
                           </span>
                         ) : null}
                         <p>{msg.text}</p>
@@ -446,7 +428,7 @@ export function LandingWorkspace() {
                   </div>
                 </div>
 
-                <div className="mt-4 border-t border-[#E2E6ED] pt-3">
+                <div className="relative z-10 mt-4 border-t border-[#E2E6ED] pt-3">
                   <div className="mb-2 flex items-center gap-2">
                     <button
                       type="button"
@@ -458,7 +440,7 @@ export function LandingWorkspace() {
                           : "bg-[#F5F6F8] text-[#4B5563]",
                       )}
                     >
-                      Customer reply
+                      Reply to customer
                     </button>
                     <button
                       type="button"
@@ -470,7 +452,7 @@ export function LandingWorkspace() {
                           : "bg-[#F5F6F8] text-[#4B5563]",
                       )}
                     >
-                      Internal note
+                      Private team note
                     </button>
                   </div>
 
@@ -484,8 +466,8 @@ export function LandingWorkspace() {
                       }}
                       placeholder={
                         composerMode === "note"
-                          ? "Write a private internal team note..."
-                          : "Write a sample customer reply..."
+                          ? "Write a note only your team sees..."
+                          : "Write a reply to test this preview..."
                       }
                       className="h-10 flex-1 rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] px-3 text-sm text-[#0E1116]"
                     />
@@ -503,7 +485,7 @@ export function LandingWorkspace() {
             </motion.div>
           ) : null}
 
-          {/* 2. CUSTOMERS CRM */}
+          {/* 2. CUSTOMER PROFILES */}
           {activeTab === "customers" ? (
             <motion.div
               key="tab-customers"
@@ -511,11 +493,13 @@ export function LandingWorkspace() {
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
-              className="grid divide-y divide-[#E2E6ED] p-5 sm:p-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 lg:divide-x lg:divide-y-0"
+              className="group relative grid divide-y divide-[#E2E6ED] p-5 sm:p-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 lg:divide-x lg:divide-y-0"
             >
-              <div className="space-y-4 pb-6 lg:pr-8 lg:pb-0">
+              <HoverPatternLayer variant="crm" className="opacity-[0.22]" />
+
+              <div className="relative z-10 space-y-4 pb-6 lg:pr-8 lg:pb-0">
                 <h3 className="font-display text-xl font-semibold text-[#0E1116]">
-                  Customer relationships, not just contact lists.
+                  Know every customer.
                 </h3>
                 <div className="flex items-center gap-3 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4">
                   <span className="inline-flex size-11 items-center justify-center rounded-lg bg-[#E0F2FE] text-sm font-bold text-[#0369A1]">
@@ -524,24 +508,26 @@ export function LandingWorkspace() {
                   <div>
                     <p className="text-sm font-semibold text-[#0E1116]">Rohan Kulkarni</p>
                     <p className="text-xs text-[#4B5563]">
-                      +91 98XXX XX214 · Bengaluru (Sample)
+                      +91 98XXX XX214 · Bengaluru (Example data)
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-lg border border-[#E2E6ED] p-3">
-                    <span className="text-[#4B5563]">Primary interest</span>
+                  <div className="rounded-lg border border-[#E2E6ED] bg-white p-3">
+                    <span className="text-[#4B5563]">What they want</span>
                     <p className="mt-1 font-semibold text-[#0E1116]">Block B Walkthrough</p>
                   </div>
-                  <div className="rounded-lg border border-[#E2E6ED] p-3">
-                    <span className="text-[#4B5563]">Active opportunity</span>
-                    <p className="mt-1 font-mono font-semibold text-[#0369A1]">₹1,20,000 (Sample)</p>
+                  <div className="rounded-lg border border-[#E2E6ED] bg-white p-3">
+                    <span className="text-[#4B5563]">Estimated deal</span>
+                    <p className="mt-1 font-mono font-semibold text-[#0369A1]">
+                      ₹1,20,000 (Example)
+                    </p>
                   </div>
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold text-[#0E1116]">Toggle customer tags</p>
+                  <p className="text-xs font-semibold text-[#0E1116]">Customer tags</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {["Site Visit", "Bengaluru", "Saturday 11 AM", "Brochure Sent"].map((tag) => {
                       const selected = customerTags.includes(tag);
@@ -569,15 +555,15 @@ export function LandingWorkspace() {
                 </div>
               </div>
 
-              <div className="pt-6 lg:pt-0 lg:pl-8">
+              <div className="relative z-10 pt-6 lg:pt-0 lg:pl-8">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-[#0E1116]">Customer timeline</p>
+                  <p className="text-sm font-semibold text-[#0E1116]">Activity history</p>
                   <button
                     type="button"
                     onClick={handleAddSampleEnquiry}
                     className="rounded-lg border border-[#EAB308] bg-[#FACC15] px-3 py-1.5 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
                   >
-                    + Log new sample enquiry
+                    + Add example note
                   </button>
                 </div>
 
@@ -613,21 +599,23 @@ export function LandingWorkspace() {
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
-              className="p-5 sm:p-6"
+              className="group relative p-5 sm:p-6"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
+              <HoverPatternLayer variant="pipeline" className="opacity-[0.22]" />
+
+              <div className="relative z-10 flex flex-wrap items-baseline justify-between gap-2 pb-4">
                 <div>
                   <h3 className="font-display text-xl font-semibold text-[#0E1116]">
-                    Know where every opportunity stands.
+                    Never lose track of a deal.
                   </h3>
                   <p className="mt-1 text-xs text-[#4B5563]">
-                    Move sample opportunities across stages to update pipeline totals live
-                    (fictional estimates).
+                    Move deals across stages to see how totals update automatically (example
+                    numbers).
                   </p>
                 </div>
               </div>
 
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+              <div className="relative z-10 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
                 {PIPELINE_STAGES.map((stage) => {
                   const stageDeals = deals.filter((d) => d.stage === stage);
                   const total = stageDeals.reduce((sum, d) => sum + d.valueInr, 0);
@@ -637,7 +625,7 @@ export function LandingWorkspace() {
                       className={cn(
                         "flex min-h-[210px] flex-col rounded-xl border p-3.5",
                         stage === "Closed deal"
-                          ? "border-[#EAB308] bg-[#FEF9C3]/45"
+                          ? "border-[#EAB308] bg-[#FEF9C3]/55"
                           : "border-[#E2E6ED] bg-[#F5F6F8]",
                       )}
                     >
@@ -698,229 +686,7 @@ export function LandingWorkspace() {
             </motion.div>
           ) : null}
 
-          {/* 4. AUTOMATION BRANCHING SVG CANVAS */}
-          {activeTab === "automation" ? (
-            <motion.div
-              key="tab-automation"
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
-              className="p-5 sm:p-6"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6ED] pb-4">
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-[#0E1116]">
-                    Put repetitive work on autopilot.
-                  </h3>
-                  <p className="mt-1 text-xs text-[#4B5563]">
-                    Test how conditional branching respects reply-window permissions and customer
-                    consent.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWindowMode("open");
-                      simulateAutomationRun();
-                    }}
-                    className={cn(
-                      "rounded-lg border px-3 py-1.5 text-xs font-semibold",
-                      windowMode === "open"
-                        ? "border-[#BAE6FD] bg-[#E0F2FE] text-[#0369A1]"
-                        : "border-[#E2E6ED] bg-white text-[#4B5563]",
-                    )}
-                  >
-                    Inside 24h reply window
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWindowMode("closed");
-                      simulateAutomationRun();
-                    }}
-                    className={cn(
-                      "rounded-lg border px-3 py-1.5 text-xs font-semibold",
-                      windowMode === "closed"
-                        ? "border-[#EAB308] bg-[#FEF9C3] text-[#0E1116]"
-                        : "border-[#E2E6ED] bg-white text-[#4B5563]",
-                    )}
-                  >
-                    Window closed
-                  </button>
-                  <button
-                    type="button"
-                    onClick={simulateAutomationRun}
-                    className="rounded-lg border border-[#EAB308] bg-[#FACC15] px-3.5 py-1.5 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
-                  >
-                    Simulate run →
-                  </button>
-                </div>
-              </div>
-
-              {/* Horizontal Branching SVG Node Flow Canvas */}
-              <div className="relative mt-6 overflow-hidden rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-5 sm:p-8">
-                {/* Animated SVG Connection Wires on Desktop */}
-                <svg
-                  viewBox="0 0 900 220"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                  className="pointer-events-none hidden lg:block lg:absolute lg:inset-0 lg:h-full lg:w-full"
-                >
-                  {/* Node 1 -> Node 2 connector */}
-                  <line
-                    x1="278"
-                    y1="110"
-                    x2="332"
-                    y2="110"
-                    stroke="#CBD5E1"
-                    strokeWidth="2"
-                  />
-                  <motion.line
-                    x1="278"
-                    y1="110"
-                    x2="332"
-                    y2="110"
-                    stroke="#0369A1"
-                    strokeWidth="2.5"
-                    initial={false}
-                    animate={{ pathLength: flowStep >= 1 ? 1 : 0 }}
-                    transition={{ duration: 0.35, ease: EASING.emphasizedOut }}
-                  />
-
-                  {/* Node 2 -> Upper Pass Branch (Inside 24h) */}
-                  <path
-                    d="M 556 110 C 590 110, 594 58, 624 58"
-                    stroke="#CBD5E1"
-                    strokeWidth="2"
-                  />
-                  <motion.path
-                    d="M 556 110 C 590 110, 594 58, 624 58"
-                    stroke="#15803D"
-                    strokeWidth="2.5"
-                    initial={false}
-                    animate={{
-                      pathLength: windowMode === "open" && flowStep >= 2 ? 1 : 0,
-                      opacity: windowMode === "open" ? 1 : 0.25,
-                    }}
-                    transition={{ duration: 0.4, ease: EASING.emphasizedOut }}
-                  />
-
-                  {/* Node 2 -> Lower Guarded Branch (Window closed) */}
-                  <path
-                    d="M 556 110 C 590 110, 594 162, 624 162"
-                    stroke="#CBD5E1"
-                    strokeWidth="2"
-                  />
-                  <motion.path
-                    d="M 556 110 C 590 110, 594 162, 624 162"
-                    stroke="#B45309"
-                    strokeWidth="2.5"
-                    initial={false}
-                    animate={{
-                      pathLength: windowMode === "closed" && flowStep >= 2 ? 1 : 0,
-                      opacity: windowMode === "closed" ? 1 : 0.25,
-                    }}
-                    transition={{ duration: 0.4, ease: EASING.emphasizedOut }}
-                  />
-                </svg>
-
-                <div className="relative z-10 grid items-center gap-6 lg:grid-cols-[1fr_1fr_1.15fr] lg:gap-10">
-                  {/* Node 1: Trigger */}
-                  <div
-                    className={cn(
-                      "rounded-xl border bg-white p-4 transition-colors",
-                      flowStep >= 0 ? "border-[#0369A1]" : "border-[#E2E6ED]",
-                    )}
-                  >
-                    <span className="text-[11px] font-semibold text-[#0369A1]">01 Incoming message</span>
-                    <p className="mt-1 text-sm font-semibold text-[#0E1116]">
-                      Customer asks about visit
-                    </p>
-                    <p className="mt-1 text-xs text-[#4B5563]">
-                      Rohan Kulkarni · Conversation routed
-                    </p>
-                  </div>
-
-                  {/* Node 2: Permission & Window Check */}
-                  <div
-                    className={cn(
-                      "rounded-xl border bg-white p-4 transition-colors",
-                      flowStep >= 1 ? "border-[#EAB308] ring-1 ring-[#FDE047]" : "border-[#E2E6ED]",
-                    )}
-                  >
-                    <span className="text-[11px] font-semibold text-[#0369A1]">
-                      02 Consent &amp; Window Check
-                    </span>
-                    <p className="mt-1 text-sm font-semibold text-[#0E1116]">
-                      Condition branch
-                    </p>
-                    <p className="mt-1 text-xs text-[#4B5563]">
-                      {windowMode === "open"
-                        ? "Customer replied within 24h window"
-                        : "24h window closed — free-form reply blocked"}
-                    </p>
-                  </div>
-
-                  {/* Node 3: Branch Outcomes */}
-                  <div className="space-y-3">
-                    <motion.div
-                      animate={
-                        reducedMotion
-                          ? undefined
-                          : { opacity: windowMode === "open" && flowStep >= 2 ? 1 : 0.45 }
-                      }
-                      className={cn(
-                        "rounded-xl border p-3.5 text-xs",
-                        windowMode === "open" && flowStep >= 2
-                          ? "border-[#15803D] bg-white"
-                          : "border-[#E2E6ED] bg-white",
-                      )}
-                    >
-                      <div className="flex items-center justify-between font-semibold text-[#0E1116]">
-                        <span>Assign team &amp; prepare follow-up</span>
-                        <span className="text-[#15803D]">
-                          {windowMode === "open" && flowStep >= 3 ? "Done ✓" : "Pass branch"}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[#4B5563]">
-                        Assigns Ananya Sharma and queues weekend confirmation.
-                      </p>
-                    </motion.div>
-
-                    <motion.div
-                      animate={
-                        reducedMotion
-                          ? undefined
-                          : { opacity: windowMode === "closed" && flowStep >= 2 ? 1 : 0.6 }
-                      }
-                      className={cn(
-                        "rounded-xl border p-3.5 text-xs",
-                        windowMode === "closed" && flowStep >= 2
-                          ? "border-[#B45309] bg-[#FFFBEB]"
-                          : "border-[#E2E6ED] bg-white",
-                      )}
-                    >
-                      <div className="flex items-center justify-between font-semibold text-[#0E1116]">
-                        <span>Switch to approved template review</span>
-                        <span className="text-[#B45309]">
-                          {windowMode === "closed" && flowStep >= 3 ? "Guarded" : "Blocked state"}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[#4B5563]">
-                        Requires opt-in + approved Meta template outside 24h window.
-                      </p>
-                    </motion.div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ) : null}
-
-          {/* 5. CAMPAIGNS */}
+          {/* 4. CAMPAIGNS */}
           {activeTab === "campaigns" ? (
             <motion.div
               key="tab-campaigns"
@@ -932,24 +698,22 @@ export function LandingWorkspace() {
             >
               <div className="space-y-4">
                 <h3 className="font-display text-xl font-semibold text-[#0E1116]">
-                  Reach the right customers at the right time.
+                  Keep your customers informed.
                 </h3>
                 <p className="text-xs leading-relaxed text-[#4B5563]">
-                  Prepare approved WhatsApp message templates for customers who have explicitly
-                  opted in. No unsolicited bulk sending—review recipients before scheduling.
+                  Send important announcements using approved WhatsApp message templates only to
+                  customers who chose to receive updates from you.
                 </p>
 
                 <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#0E1116]">
-                      Sample opted-in audience
-                    </span>
+                    <span className="font-semibold text-[#0E1116]">Audience with permission</span>
                     <span className="rounded bg-[#E0F2FE] px-2 py-0.5 font-semibold text-[#0369A1]">
-                      Opted-in segment (Sample)
+                      Opt-in verified (Example)
                     </span>
                   </div>
                   <p className="mt-2 text-[#4B5563]">
-                    Preview personalization as:{" "}
+                    Preview personalized name:{" "}
                     {(["Rohan", "Meera"] as const).map((name) => (
                       <button
                         key={name}
@@ -970,37 +734,35 @@ export function LandingWorkspace() {
 
                 <button
                   type="button"
-                  onClick={() => setCampaignRunCount((c) => c + 1)}
+                  onClick={() => setCampaignChecked(true)}
                   className="rounded-lg border border-[#EAB308] bg-[#FACC15] px-4 py-2 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
                 >
-                  Simulate delivery review ({campaignRunCount})
+                  Check if messages can be sent
                 </button>
               </div>
 
               <div className="space-y-4 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#0E1116]">
-                    Approved Template Preview
-                  </span>
+                  <span className="font-semibold text-[#0E1116]">Approved Template Preview</span>
                   <span className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[#4B5563]">
-                    Illustrative only · Not sent
+                    Example only · Nothing sent
                   </span>
                 </div>
 
                 <div className="rounded-xl border border-[#E2E6ED] bg-white p-4 text-sm leading-relaxed text-[#0E1116]">
-                  Hi <strong>{sampleLead}</strong>, your Saturday consultation slot at Crestline
-                  Block B is confirmed for 11:00 AM. Reply here if you need to reschedule.
+                  Hi <strong>{sampleLead}</strong>, your Saturday walkthrough at Crestline Block B
+                  is confirmed for 11:00 AM. Reply here anytime if you want to change the slot.
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
                   {[
-                    { label: "Reviewed", val: campaignRunCount > 0 ? "120" : "Ready" },
-                    { label: "Sample Delivered", val: campaignRunCount > 0 ? "118" : "—" },
-                    { label: "Sample Opened", val: campaignRunCount > 0 ? "94" : "—" },
+                    { label: "Audience check", val: campaignChecked ? "Verified ✓" : "Waiting" },
+                    { label: "Template status", val: campaignChecked ? "Approved ✓" : "Ready" },
+                    { label: "Ready to queue", val: campaignChecked ? "Yes" : "Pending check" },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-lg border border-[#E2E6ED] bg-white p-2.5">
                       <span className="block text-[11px] text-[#4B5563]">{stat.label}</span>
-                      <span className="mt-1 block font-mono text-sm font-semibold text-[#0E1116]">
+                      <span className="mt-1 block font-mono text-xs font-semibold text-[#0E1116]">
                         {stat.val}
                       </span>
                     </div>
@@ -1010,7 +772,7 @@ export function LandingWorkspace() {
             </motion.div>
           ) : null}
 
-          {/* 6. OPTIONAL AI */}
+          {/* 5. OPTIONAL AI ASSISTANCE */}
           {activeTab === "ai" ? (
             <motion.div
               key="tab-ai"
@@ -1022,18 +784,19 @@ export function LandingWorkspace() {
             >
               <div className="space-y-4">
                 <h3 className="font-display text-xl font-semibold text-[#0E1116]">
-                  Better replies. Human judgment.
+                  Find the right words, faster.
                 </h3>
                 <p className="text-xs leading-relaxed text-[#4B5563]">
-                  Optionally connect your own OpenAI, Anthropic, or compatible API provider key to
-                  draft helpful replies for teammates to review, edit, or discard before anything is
-                  sent. Core inbox, CRM, pipelines, and flows work completely without AI.
+                  Want help writing faster replies? Connect your own AI account (like OpenAI or
+                  Anthropic) in Settings. Your team always reviews and approves every message before
+                  it is sent—or turn AI off completely.
                 </p>
 
                 <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 text-xs">
                   <span className="font-semibold text-[#0369A1]">Incoming customer question</span>
                   <p className="mt-1.5 text-sm text-[#0E1116]">
-                    &ldquo;Hi, can we confirm East Gate visitor parking for Saturday at 11 AM?&rdquo;
+                    &ldquo;Hi, can we confirm East Gate visitor parking for Saturday at 11
+                    AM?&rdquo;
                   </p>
                 </div>
 
@@ -1052,28 +815,28 @@ export function LandingWorkspace() {
                   className="inline-flex items-center gap-2 rounded-lg border border-[#EAB308] bg-[#FACC15] px-4 py-2 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
                 >
                   <Sparkles className="size-3.5" aria-hidden="true" />
-                  <span>Generate sample AI draft</span>
+                  <span>Write suggested reply</span>
                 </button>
               </div>
 
               <div className="space-y-3 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#0E1116]">Human-reviewed draft</span>
-                  <span className="text-[#4B5563]">Synthetic preview · No API call made</span>
+                  <span className="font-semibold text-[#0E1116]">Draft for team review</span>
+                  <span className="text-[#4B5563]">Example preview · Nothing sent</span>
                 </div>
 
                 <textarea
                   rows={4}
                   value={aiDrafted}
                   onChange={(e) => setAiDrafted(e.target.value)}
-                  placeholder="Click 'Generate sample AI draft' to preview suggested text you can edit before sending..."
+                  placeholder="Click 'Write suggested reply' to see a draft your team can edit before sending..."
                   className="w-full rounded-xl border border-[#E2E6ED] bg-white p-3.5 text-xs leading-relaxed text-[#0E1116]"
                 />
 
                 <div className="flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-1 text-[11px] text-[#4B5563]">
                     <ShieldAlert className="size-3.5 text-[#0369A1]" aria-hidden="true" />
-                    Optional AI uses your own provider key &amp; billing
+                    Optional feature · Connect your own AI account
                   </span>
                   <button
                     type="button"
@@ -1082,7 +845,7 @@ export function LandingWorkspace() {
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E1116] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
                   >
                     <Check className="size-3.5" aria-hidden="true" />
-                    <span>{aiApproved ? "Approved for reply" : "Approve draft"}</span>
+                    <span>{aiApproved ? "Ready to send" : "Approve reply"}</span>
                   </button>
                 </div>
               </div>

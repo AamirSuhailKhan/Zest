@@ -100,7 +100,7 @@ export const recipientStatusConfig: Record<RecipientStatus, StatusDisplay> = {
   replied: {
     label: "replied",
     icon: "replied",
-    classes: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+    classes: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
   },
   failed: {
     label: "failed",

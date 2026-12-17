@@ -26,7 +26,9 @@
 // ============================================================
 
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ZestLogo } from '@/components/brand/zest-logo';
 
 export const metadata: Metadata = {
   referrer: 'no-referrer',
@@ -37,7 +39,14 @@ export const metadata: Metadata = {
 
 export default function JoinLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="zest-marketing flex min-h-screen flex-col items-center justify-center bg-[#F5F6F8] px-4 py-10 text-[#0E1116]">
+      <Link
+        href="/"
+        aria-label="Zest home"
+        className="mb-8 inline-flex items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none"
+      >
+        <ZestLogo size="md" />
+      </Link>
       {children}
     </div>
   );

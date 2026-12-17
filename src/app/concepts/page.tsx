@@ -99,8 +99,8 @@ export default function ConceptsPrototypePage() {
                   Watch live messages become assigned deals step-by-step.
                 </h2>
                 <p className="mt-2 text-sm text-text-secondary">
-                  Integrated directly into Concept A&apos;s hero and guided 7-stage tour at / and
-                  expanded into the full sandbox at /demo.
+                  Integrated directly into the homepage hero and interactive walkthrough, and
+                  expanded into the full interactive demo at /demo.
                 </p>
               </div>
               <Link href="/" className={cn(buttonVariants({ size: "lg" }), "gap-1.5")}>

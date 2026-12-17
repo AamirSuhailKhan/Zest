@@ -20,7 +20,7 @@ export function ZestFooter() {
             </p>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-1 font-mono text-[11px] font-semibold text-[#0369A1]">
               <span className="size-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />
-              <span>Provisional Zest Identity · Sandbox Billing</span>
+              <span>Early-Access Validation Pricing · Billing Off</span>
             </div>
           </div>
 

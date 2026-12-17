@@ -12,10 +12,9 @@ import {
 } from "lucide-react";
 
 import {
-  HeroConversationSculpture,
   HeroHalftoneCanvas,
 } from "@/components/brand/zest-graphics";
-import { ZestLogo } from "@/components/brand/zest-logo";
+import { ZestLogo, ZestMark } from "@/components/brand/zest-logo";
 import { createFadeUpVariants, TRANSITION, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +59,7 @@ export function AuthScreen({ children }: { children: ReactNode }) {
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 pl-10 text-xs text-[#64748B] sm:pl-0">
           <span>Encrypted credentials · Private team workspace</span>
           <Link href="/demo" className="font-semibold text-[#0369A1] hover:underline">
-            Explore sandbox demo →
+            Explore interactive demo →
           </Link>
         </div>
       </div>
@@ -81,40 +80,43 @@ export function AuthScreen({ children }: { children: ReactNode }) {
         </div>
 
         <div className="relative z-10 my-auto max-w-md space-y-6">
-          <div className="flex items-center gap-4">
-            <HeroConversationSculpture className="mx-0 size-24 shrink-0 sm:size-28" />
-            <div className="rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 shadow-xs">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-bold text-[#0E1116]">Shared Inbox</span>
-                <span className="rounded-full bg-[#FEF9C3] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0E1116] ring-1 ring-[#FDE047]">
-                  22h left
-                </span>
+          <div className="rounded-2xl border border-[#D5E2EC] bg-[#F4F9FC] p-4 shadow-xs">
+            <div className="flex items-center justify-between gap-3">
+              <div className="rounded-xl border border-[#E2E6ED] bg-white px-3.5 py-2.5 text-xs">
+                <div className="flex items-center gap-2 font-semibold text-[#0E1116]">
+                  <span>Shared Inbox</span>
+                  <span className="rounded-full bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-bold text-[#0E1116] ring-1 ring-[#FDE047]">
+                    22h left
+                  </span>
+                </div>
+                <p className="mt-1 text-[#4B5563]">Rohan K. · Saturday walkthrough</p>
               </div>
-              <p className="mt-2 text-xs font-semibold text-[#0E1116]">
-                Rohan D. · Whitefield 3BHK
-              </p>
-              <p className="mt-0.5 text-[11px] text-[#4B5563]">
-                Site Visit · ₹1,45,00,000
-              </p>
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#FACC15] shadow-xs">
+                <ZestMark className="size-7 border-0 bg-transparent shadow-none" />
+              </span>
+              <div className="rounded-xl border border-[#E2E6ED] bg-white px-3.5 py-2.5 text-xs">
+                <p className="font-semibold text-[#0E1116]">Sales Pipeline</p>
+                <p className="mt-1 font-mono font-bold text-[#0369A1]">Visit · ₹1,20,000</p>
+              </div>
             </div>
           </div>
 
           <h2 className="text-4xl leading-[1.06] font-bold tracking-[-0.04em] text-[#0E1116]">
-            From first hello to{" "}
+            From first message to{" "}
             <span className="inline-block rounded-lg bg-[#FEF9C3] px-2 py-0.5 ring-1 ring-[#FDE047]">
               closed deal.
             </span>
           </h2>
           <p className="text-sm leading-relaxed text-[#4B5563]">
-            Organize incoming WhatsApp enquiries with your team, keep buyer details alongside
-            every message, and stay on top of every follow-up.
+            Keep every WhatsApp chat, customer detail, sales stage, and follow-up reminder organized
+            in one shared workspace for your team.
           </p>
 
           <ul className="space-y-2.5 text-xs font-medium text-[#0E1116]">
             {[
-              "Shared multi-agent inbox with private internal notes",
-              "Structured customer profiles beside every chat",
-              "Visual sales pipelines, broadcasts & automated follow-ups",
+              "Shared team inbox with ownership and private notes",
+              "Customer profiles kept right beside every message",
+              "Visual sales pipelines, broadcasts & follow-up rules",
             ].map((item) => (
               <li key={item} className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#0369A1]" />
@@ -125,13 +127,13 @@ export function AuthScreen({ children }: { children: ReactNode }) {
         </div>
 
         <div className="relative z-10 flex items-center justify-between border-t border-[#E2E6ED] pt-5 text-xs text-[#4B5563]">
-          <span>Provisional tiers from ₹299/mo · MIT Core</span>
+          <span>Simple plans from ₹299/mo · Direct WhatsApp connection</span>
           <Link
             href="/demo"
             className="inline-flex items-center gap-1.5 font-semibold text-[#0369A1] hover:underline"
           >
             <PlayCircle className="size-3.5" />
-            <span>Try interactive sandbox</span>
+            <span>Try interactive demo</span>
           </Link>
         </div>
       </aside>

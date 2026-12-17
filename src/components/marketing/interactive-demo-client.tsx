@@ -169,7 +169,7 @@ const INITIAL_RULES: SandboxRule[] = [
   {
     id: "r1",
     name: "Auto-assign property leads to Ananya",
-    trigger: "Inbound message contains “3BHK” or “site visit”",
+    trigger: "Incoming message contains “3BHK” or “site visit”",
     action: "Assign owner Ananya + apply Whitefield tag",
     active: true,
     runs: 14,
@@ -285,9 +285,9 @@ export function InteractiveDemoClient() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-lg font-semibold text-foreground sm:text-xl">
-                Zest Interactive Product Sandbox
+                Zest Interactive Product Demo
               </h1>
-              <Badge variant="outline">Isolated Synthetic Data</Badge>
+              <Badge variant="outline">Example Business Data</Badge>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-text-secondary">
               Everything here runs locally in your browser using fictional sample businesses—zero
@@ -308,10 +308,10 @@ export function InteractiveDemoClient() {
         </div>
       </div>
 
-      {/* Sandbox Navigation Tabs */}
+      {/* Demo Navigation Tabs */}
       <div
         role="tablist"
-        aria-label="Interactive sandbox views"
+        aria-label="Interactive demo views"
         className="mt-6 flex flex-wrap gap-2 border-b border-border pb-3"
       >
         {(
@@ -529,7 +529,7 @@ export function InteractiveDemoClient() {
 
                 <div className="rounded-xl border border-border bg-background p-3 text-[11px] text-text-secondary">
                   <ShieldAlert className="mb-1 size-3.5 text-primary" aria-hidden="true" />
-                  Sandbox mode records messages strictly in browser memory and never writes to any
+                  Interactive demo records messages strictly inside your browser and never writes to any
                   database.
                 </div>
               </div>

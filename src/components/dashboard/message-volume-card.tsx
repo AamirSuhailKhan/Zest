@@ -123,7 +123,7 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
                   data={timeData}
                   index="label"
                   categories={[incomingLabel, outgoingLabel]}
-                  colors={['teal', 'violet']}
+                  colors={['blue', 'amber']}
                   type="stacked"
                   yAxisWidth={36}
                   legendPosition="right"
@@ -138,7 +138,7 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
                   data={hoursData}
                   index="label"
                   categories={[averageLabel]}
-                  colors={['teal']}
+                  colors={['blue']}
                   yAxisWidth={36}
                   showLegend={false}
                   accessibleSummary={`${t('title')} — ${t('hoursDescription')}`}

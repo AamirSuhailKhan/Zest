@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useReducedMotion as useMotionReducedMotion, type Transition, type Variants } from "motion/react";
 
 /**
@@ -14,11 +14,15 @@ import { useReducedMotion as useMotionReducedMotion, type Transition, type Varia
  */
 export const DURATION = {
   instant: 0.08,
+  button: 0.15,
   fast: 0.15,
+  hover: 0.24,
   base: 0.24,
   standard: 0.3,
+  state: 0.42,
   reveal: 0.55,
   story: 0.75,
+  workflowStage: 0.85,
   slow: 0.4,
   page: 0.6,
 } as const;
@@ -54,34 +58,35 @@ export const TRANSITION = {
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-function subscribeReducedMotion(onStoreChange: () => void): () => void {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return () => {};
-  }
-  const mq = window.matchMedia(REDUCED_MOTION_QUERY);
-  mq.addEventListener("change", onStoreChange);
-  return () => mq.removeEventListener("change", onStoreChange);
-}
-
-function getReducedMotionSnapshot(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return false;
-  }
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
-}
-
 /**
- * Hydration-safe wrapper around Motion's useReducedMotion + media query store.
- * Returns false on SSR to avoid hydration mismatch, then mirrors OS preference.
+ * Hydration-safe wrapper around Motion's useReducedMotion + media query state.
+ * Always returns false during SSR and initial client hydration so server/client
+ * attributes match 100%, then syncs post-hydration via useEffect.
  */
 export function useReducedMotion(): boolean {
   const motionPref = useMotionReducedMotion();
-  const mediaPref = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    () => false,
-  );
+  const [mounted, setMounted] = useState(false);
+  const [mediaPref, setMediaPref] = useState(false);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia(REDUCED_MOTION_QUERY)
+        : null;
+    const sync = () => {
+      setMounted(true);
+      if (mq) setMediaPref(mq.matches);
+    };
+    const raf = window.requestAnimationFrame(sync);
+    mq?.addEventListener("change", sync);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      mq?.removeEventListener("change", sync);
+    };
+  }, []);
+
+  if (!mounted) return false;
   return Boolean(motionPref || mediaPref);
 }
 

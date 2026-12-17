@@ -68,9 +68,9 @@ type HeaderFormat = 'none' | 'text' | 'image' | 'video' | 'document';
 const HEADER_FORMATS: HeaderFormat[] = ['none', 'text', 'image', 'video', 'document'];
 
 const categoryColors: Record<string, string> = {
-  Marketing: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25',
-  Utility: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25',
-  Authentication: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25',
+  Marketing: 'border-[#FDE047] bg-[#FEF9C3] text-[#0E1116] dark:border-yellow-500/30 dark:bg-yellow-500/15 dark:text-yellow-300',
+  Utility: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
+  Authentication: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25',
 };
 
 interface TemplateFormData {

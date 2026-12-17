@@ -103,8 +103,8 @@ function SegmentedDeliveryBar({ broadcast }: { broadcast: Broadcast }) {
       label: t('stats.delivered'),
       count: broadcast.delivered_count,
       pct: segmented.percentages.delivered,
-      barClass: 'bg-teal-500',
-      dotClass: 'bg-teal-500',
+      barClass: 'bg-sky-500',
+      dotClass: 'bg-sky-500',
     },
     {
       key: 'sent',
@@ -556,21 +556,21 @@ export default function BroadcastDetailPage() {
           value={broadcast.delivered_count}
           total={broadcast.total_recipients}
           icon={<CheckCheck className="h-4 w-4" />}
-          color="bg-teal-500/10 text-teal-400"
+          color="bg-sky-500/10 text-sky-700 dark:text-sky-300"
         />
         <StatCard
           label={t('stats.read')}
           value={broadcast.read_count}
           total={broadcast.total_recipients}
           icon={<Eye className="h-4 w-4" />}
-          color="bg-blue-500/10 text-blue-400"
+          color="bg-blue-500/10 text-blue-700 dark:text-blue-300"
         />
         <StatCard
           label={t('stats.replied')}
           value={broadcast.replied_count}
           total={broadcast.total_recipients}
           icon={<MessageCircle className="h-4 w-4" />}
-          color="bg-indigo-500/10 text-indigo-400"
+          color="bg-amber-500/15 text-amber-800 dark:text-amber-300"
         />
         <StatCard
           label={t('stats.failed')}

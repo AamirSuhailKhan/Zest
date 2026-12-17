@@ -7,7 +7,7 @@ import { MarketingShell } from "@/components/marketing/marketing-shell";
 export const metadata: Metadata = {
   title: "About Zest",
   description:
-    "How Zest is building a fast, transparent Swiss-grid WhatsApp CRM powered directly by the official WhatsApp Cloud API.",
+    "How Zest builds a calm, clear WhatsApp workspace powered directly by the official WhatsApp Business Cloud API.",
   alternates: { canonical: "/about" },
   robots: { index: true, follow: true },
 };
@@ -37,18 +37,18 @@ export default function AboutPage() {
           <div className="rounded-2xl border border-[#E2E6ED] bg-white p-6 sm:p-8">
             <h2 className="text-xl font-bold text-[#0E1116]">Built for Direct Control</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
-              Zest pairs a fast Swiss-grid workspace with Meta&apos;s official WhatsApp Cloud API
-              so organizations own their contacts, conversations, and Meta billing directly without
-              hidden per-message surcharges.
+              Zest connects a simple team workspace directly to Meta&apos;s official WhatsApp Cloud API
+              so businesses keep full control over customer contacts, chat history, and direct Meta
+              message rates without extra markups.
             </p>
           </div>
           <div className="rounded-2xl border border-[#E2E6ED] bg-white p-6 sm:p-8">
-            <h2 className="text-xl font-bold text-[#0E1116]">Honest Software Principles</h2>
+            <h2 className="text-xl font-bold text-[#0E1116]">Built for Long-Term Control</h2>
             <ul className="mt-3 space-y-2.5 text-sm text-[#4B5563]">
               {[
-                "Real Supabase Postgres tenancy and AES-256-GCM credentials.",
-                "Optional customer-owned AI keys with instant human takeover.",
-                "Open MIT software heritage preserved cleanly.",
+                "Dedicated PostgreSQL database isolation and encrypted WhatsApp tokens.",
+                "Optional AI reply drafts connected to your own AI account.",
+                "Full customer CSV export anytime with zero platform lock-in.",
               ].map((pt) => (
                 <li key={pt} className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#0369A1]" />
@@ -67,7 +67,7 @@ export default function AboutPage() {
                 <span>Self-Guided Exploration</span>
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em]">
-                Experience the Zest workbench yourself.
+                Explore the Zest workspace yourself.
               </h2>
             </div>
             <div className="flex flex-wrap gap-3">

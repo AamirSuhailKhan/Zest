@@ -3,6 +3,8 @@
 import { MotionConfig, motion, useScroll, useSpring } from "motion/react";
 
 import { LenisProvider } from "@/components/marketing/lenis-provider";
+import { LandingAutomationSection } from "@/components/marketing/landing/landing-automation";
+import { LandingFeaturesGrid } from "@/components/marketing/landing/landing-features";
 import { LandingHero } from "@/components/marketing/landing/landing-hero";
 import { LandingNav } from "@/components/marketing/landing/landing-nav";
 import {
@@ -29,13 +31,11 @@ export function ZestLanding() {
     <MotionConfig reducedMotion="user">
       <LenisProvider>
         <div className="zl zest-marketing min-h-screen bg-[#F5F6F8] text-[#0E1116] selection:bg-[#FEF9C3] selection:text-[#0E1116]">
-          {!reducedMotion ? (
-            <motion.div
-              aria-hidden="true"
-              style={{ scaleX }}
-              className="fixed top-0 right-0 left-0 z-50 h-[2.5px] origin-left bg-[#FACC15]"
-            />
-          ) : null}
+          <motion.div
+            aria-hidden="true"
+            style={reducedMotion ? { scaleX: 0, opacity: 0 } : { scaleX }}
+            className="fixed top-0 right-0 left-0 z-50 h-[2.5px] origin-left bg-[#FACC15]"
+          />
 
           <a
             href="#main-content"
@@ -48,8 +48,10 @@ export function ZestLanding() {
 
           <main id="main-content">
             <LandingHero />
+            <LandingFeaturesGrid />
             <LandingStory />
             <LandingWorkspace />
+            <LandingAutomationSection />
             <LandingIndustries />
             <LandingPricingOverview />
             <LandingFaqSection />

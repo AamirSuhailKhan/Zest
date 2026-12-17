@@ -21,10 +21,10 @@ import { cn } from "@/lib/utils";
 type OpenMenu = "product" | "solutions" | null;
 
 const PRODUCT_LINKS = [
-  { href: "#connect", label: "Shared inbox", desc: "One team inbox with notes and routing" },
-  { href: "#organize", label: "Customer CRM", desc: "Full profiles, tags and timeline history" },
-  { href: "#convert", label: "Sales pipeline", desc: "Track deals cleanly across clear stages" },
-  { href: "#automate", label: "Automation & Flows", desc: "Branching rules respecting reply windows" },
+  { href: "#connect", label: "Shared inbox", desc: "One team inbox with private notes and routing" },
+  { href: "#organize", label: "Customer profiles", desc: "Full details, tags and history beside every chat" },
+  { href: "#convert", label: "Sales pipeline", desc: "Track deals clearly from new enquiry to win" },
+  { href: "#automate", label: "Automation & flows", desc: "Automatic routing with reply-window protection" },
 ] as const;
 
 export function LandingNav() {
@@ -142,7 +142,7 @@ export function LandingNav() {
                           onClick={() => setOpenMenu(null)}
                           className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[#0369A1] hover:bg-[#E0F2FE]/55"
                         >
-                          <span>Explore the 6-tab interactive product demo</span>
+                          <span>Explore the 5-tab interactive demo</span>
                           <ArrowRight className="size-3.5" aria-hidden="true" />
                         </a>
                       </div>

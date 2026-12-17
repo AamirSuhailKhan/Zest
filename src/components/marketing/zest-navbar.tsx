@@ -72,8 +72,8 @@ const PRODUCT_PILLARS = [
 const RESOURCE_ITEMS = [
   {
     href: "/demo",
-    title: "Interactive Sandbox",
-    desc: "Try Zest live with sample SMB records — no signup needed.",
+    title: "Interactive Demo",
+    desc: "Try Zest live with example business records — no signup needed.",
     icon: PlayCircle,
   },
   {

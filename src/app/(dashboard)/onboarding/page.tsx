@@ -40,12 +40,12 @@ export default function OnboardingPage() {
     {
       id: "demo",
       step: "02",
-      title: "Explore the synthetic workflow sandbox (optional)",
+      title: "Explore the interactive product demo (optional)",
       description:
-        "Walk through shared inbox replies, pipeline movement, and automations safely without needing live WhatsApp API keys first.",
+        "Walk through shared inbox replies, pipeline movement, and automations safely without needing live WhatsApp API credentials first.",
       done: false,
       href: "/demo",
-      cta: "Try sandbox demo",
+      cta: "Try interactive demo",
       icon: PlayCircle,
     },
     {

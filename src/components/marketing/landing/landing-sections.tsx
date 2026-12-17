@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import {
   AnimatePresence,
   motion,
   useScroll,
   useTransform,
 } from "motion/react";
-import { ArrowRight, Check, Info, Plus } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Info, Plus } from "lucide-react";
 
 import { ZestLogo } from "@/components/brand/zest-logo";
 import { HeroHalftoneCanvas } from "@/components/brand/zest-graphics";
@@ -25,22 +25,33 @@ import { resolveLandingAuthCta } from "@/lib/landing/helpers";
 import { EASING, SPRING, VIEWPORT_REVEAL, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { INDUSTRY_SHOWCASES, VERIFIED_FAQS } from "./landing-data";
+import { HoverPatternLayer } from "./landing-patterns";
 
 export function LandingIndustries() {
   const reducedMotion = useReducedMotion();
   const [selectedIdx, setSelectedIdx] = useState(0);
   const current = INDUSTRY_SHOWCASES[selectedIdx];
 
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      setSelectedIdx((i) => (i + 1) % INDUSTRY_SHOWCASES.length);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      setSelectedIdx((i) => (i - 1 + INDUSTRY_SHOWCASES.length) % INDUSTRY_SHOWCASES.length);
+    }
+  };
+
   return (
     <section
       id="solutions"
-      className="border-y border-[#E2E6ED] bg-white py-16 sm:py-24"
+      className="bg-[#F5F6F8] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-              Industry Solutions
+              Tailored Workflows
             </p>
             <motion.h2
               initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -49,23 +60,27 @@ export function LandingIndustries() {
               transition={{ duration: 0.48, ease: EASING.emphasizedOut }}
               className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#0E1116] sm:text-4xl"
             >
-              Built around the way you do business.
+              Your business. Your way of working.
             </motion.h2>
           </div>
           <Link
             href="/solutions"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369A1] hover:underline"
+            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369A1] hover:underline"
           >
-            <span>Explore all solutions</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
+            <span>Explore all industries</span>
+            <ArrowRight
+              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
-        {/* Asymmetric Editorial Directory + Journey Stage */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
+        {/* Left Industry Directory + Right Dynamic Scenario Visual */}
+        <div className="mt-10 grid gap-8 lg:grid-cols-[0.65fr_1.35fr]">
           <div
             role="tablist"
             aria-label="Industries"
+            onKeyDown={handleTabKeyDown}
             className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0"
           >
             {INDUSTRY_SHOWCASES.map((item, idx) => {
@@ -75,78 +90,146 @@ export function LandingIndustries() {
                   key={item.slug}
                   type="button"
                   role="tab"
+                  data-testid={`industry-tab-${item.slug}`}
                   aria-selected={active}
                   onClick={() => setSelectedIdx(idx)}
                   className={cn(
-                    "relative shrink-0 rounded-xl border px-4 py-3 text-left transition-colors",
+                    "group relative shrink-0 overflow-hidden rounded-xl border px-4 py-3 text-left transition-colors",
                     active
-                      ? "border-[#EAB308] bg-[#FEF9C3]/65 text-[#0E1116]"
-                      : "border-[#E2E6ED] bg-[#F5F6F8] text-[#4B5563] hover:bg-white hover:text-[#0E1116]",
+                      ? "border-[#EAB308] bg-[#FEF9C3] text-[#0E1116]"
+                      : "border-[#E2E6ED] bg-white text-[#4B5563] hover:border-[#38BDF8] hover:text-[#0E1116]",
                   )}
                 >
                   {active ? (
                     <motion.span
                       layoutId={reducedMotion ? undefined : "industry-bar"}
                       transition={SPRING.snappy}
-                      className="hidden lg:block lg:absolute lg:top-2 lg:bottom-2 lg:left-0 lg:w-1 lg:rounded-r bg-[#FACC15]"
+                      className="hidden lg:block lg:absolute lg:top-2 lg:bottom-2 lg:left-0 lg:w-1 lg:rounded-r bg-[#0E1116]"
                     />
                   ) : null}
-                  <span className="block text-sm font-semibold">{item.label}</span>
+                  <span className="relative z-10 block text-sm font-semibold">{item.label}</span>
+                  <span className="relative z-10 mt-0.5 hidden text-[11px] text-[#4B5563] lg:block">
+                    {item.customerContext}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="rounded-2xl border border-[#BAE6FD] bg-[#E0F2FE]/45 p-6 sm:p-8">
+          <div
+            data-testid="industry-panel"
+            data-industry={current.slug}
+            className="group relative overflow-hidden rounded-2xl border border-[#BAE6FD] bg-white p-6 shadow-[0_20px_48px_-24px_rgba(14,17,22,0.1)] sm:p-8"
+          >
+            <HoverPatternLayer variant={current.pattern} active className="opacity-[0.35]" />
+
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.slug}
-                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
-                className="space-y-6"
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
+                className="relative z-10 space-y-6"
               >
-                <div>
-                  <span className="text-xs font-semibold text-[#0369A1]">{current.label}</span>
-                  <h3 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.02em] text-[#0E1116]">
-                    {current.headline}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-                    {current.description}
-                  </p>
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="max-w-xl">
+                    <span className="inline-flex rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-xs font-semibold text-[#0369A1]">
+                      {current.label}
+                    </span>
+                    <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[#0E1116]">
+                      {current.headline}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+                      {current.description}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="rounded-xl border border-[#BAE6FD] bg-white p-4">
-                  <span className="text-[11px] font-semibold text-[#0369A1]">
-                    Sample customer enquiry
-                  </span>
-                  <p className="mt-1 text-sm font-medium text-[#0E1116]">
-                    &ldquo;{current.sampleQuestion}&rdquo;
-                  </p>
+                {/* Bespoke Customer Conversation + Industry Workspace Visual */}
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 text-xs">
+                    <div className="flex items-center justify-between border-b border-[#E2E6ED] pb-2">
+                      <div>
+                        <span className="font-semibold text-[#0E1116]">{current.customerName}</span>
+                        <p className="text-[11px] text-[#4B5563]">{current.customerContext}</p>
+                      </div>
+                      <span className="rounded bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-semibold text-[#0E1116] ring-1 ring-[#FDE047]">
+                        {current.customerTag}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 space-y-2">
+                      <div className="rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-[#0E1116]">
+                        &ldquo;{current.sampleQuestion}&rdquo;
+                      </div>
+                      <div className="ml-6 rounded-lg border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-2 text-[#0E1116]">
+                        {current.sampleReply}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Industry-Specific Visual Board */}
+                  <div className="flex flex-col justify-between rounded-xl border border-[#E2E6ED] bg-white p-4 text-xs">
+                    <div className="space-y-2.5">
+                      <span className="text-[11px] font-semibold text-[#0369A1]">
+                        Inside your Zest workspace
+                      </span>
+                      {current.visualRows.map((row, idx) => (
+                        <motion.div
+                          key={row.title}
+                          initial={reducedMotion ? false : { opacity: 0, x: 8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: idx * 0.08, duration: 0.25 }}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] px-3 py-2.5"
+                        >
+                          <div>
+                            <p className="font-semibold text-[#0E1116]">{row.title}</p>
+                            <p className="text-[11px] text-[#4B5563]">{row.meta}</p>
+                          </div>
+                          <span className="shrink-0 rounded bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#15803D] ring-1 ring-[#E2E6ED]">
+                            {row.status}
+                          </span>
+                        </motion.div>
+                      ))}
+                    </div>
+
+                    <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#FEF9C3]/75 px-3 py-2 text-[11.5px] font-semibold text-[#0E1116]">
+                      <CheckCircle2 className="size-3.5 shrink-0 text-[#0E1116]" aria-hidden="true" />
+                      <span>{current.outcomeLabel}</span>
+                    </div>
+                  </div>
                 </div>
 
+                {/* Animated Sequential 4-Step Flow Strip */}
                 <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                   {current.steps.map((step, i) => (
-                    <div
+                    <motion.div
                       key={step.title}
-                      className="rounded-xl border border-[#E2E6ED] bg-white p-3.5"
+                      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.035, duration: 0.2 }}
+                      className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8]/80 p-3.5"
                     >
                       <span className="font-mono text-[11px] font-semibold text-[#0369A1]">
                         Step 0{i + 1}
                       </span>
                       <p className="mt-1 text-xs font-semibold text-[#0E1116]">{step.title}</p>
                       <p className="mt-1 text-[11px] leading-snug text-[#4B5563]">{step.note}</p>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
 
                 <Link
                   href={`/solutions/${current.slug}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369A1] hover:underline"
+                  data-testid="industry-cta"
+                  className="group/link inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369A1] hover:underline"
                 >
-                  <span>View {current.label.toLowerCase()} workflow</span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
+                  <span>{current.ctaLabel}</span>
+                  <ArrowRight
+                    className="size-4 transition-transform duration-150 group-hover/link:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
               </motion.div>
             </AnimatePresence>
@@ -169,7 +252,7 @@ export function LandingPricingOverview() {
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-            Provisional Early-Access Pricing
+            Transparent Software Plans
           </p>
           <motion.h2
             initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -178,81 +261,68 @@ export function LandingPricingOverview() {
             transition={{ duration: 0.48, ease: EASING.emphasizedOut }}
             className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#0E1116] sm:text-4xl"
           >
-            Transparent plans. Zero Meta markups.
+            Simple plans. No confusing costs.
           </motion.h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-            {BILLING_TRANSPARENCY.billingStatus} {BILLING_TRANSPARENCY.metaCharges}
+          <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
+            {BILLING_TRANSPARENCY.summary} {BILLING_TRANSPARENCY.metaCharges}
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Billing cadence"
-          className="inline-flex w-fit rounded-lg border border-[#E2E6ED] bg-white p-1"
-        >
-          {(
-            [
-              { id: "monthly", label: "Monthly" },
-              { id: "annual", label: "Annual (-17%)" },
-            ] as const
-          ).map((opt) => {
-            const active = interval === opt.id;
+        <div className="inline-flex w-fit rounded-xl border border-[#E2E6ED] bg-white p-1">
+          {(["monthly", "annual"] as const).map((mode) => {
+            const active = interval === mode;
             return (
               <button
-                key={opt.id}
+                key={mode}
                 type="button"
-                onClick={() => setInterval(opt.id)}
+                onClick={() => setInterval(mode)}
                 className={cn(
-                  "relative rounded-md px-3.5 py-2 text-xs font-semibold transition-colors",
-                  active ? "text-[#0E1116]" : "text-[#4B5563] hover:text-[#0E1116]",
+                  "rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                  active
+                    ? "bg-[#FACC15] text-[#0E1116]"
+                    : "text-[#4B5563] hover:text-[#0E1116]",
                 )}
               >
-                {active ? (
-                  <motion.span
-                    layoutId={reducedMotion ? undefined : "landing-pricing-switch"}
-                    transition={SPRING.snappy}
-                    className="absolute inset-0 rounded-md bg-[#FACC15]"
-                  />
-                ) : null}
-                <span className="relative z-10">{opt.label}</span>
+                {mode === "monthly" ? "Monthly" : "Annual (Save ~17%)"}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Architectural 4-Column Comparison Hairline Grid (Zero excessive nested boxes) */}
-      <div className="mt-10 grid divide-y divide-[#E2E6ED] overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white md:grid-cols-2 md:divide-x lg:grid-cols-4 lg:divide-y-0">
+      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {PRICING_PLANS.map((plan) => {
           const price = getPlanPriceInr(plan, interval);
           return (
             <div
               key={plan.id}
               className={cn(
-                "flex flex-col justify-between p-6",
-                plan.highlighted ? "bg-[#FEF9C3]/35" : "bg-white",
+                "flex flex-col justify-between rounded-2xl border p-5 transition-colors",
+                plan.highlighted
+                  ? "border-[#EAB308] bg-white ring-1 ring-[#FDE047]"
+                  : "border-[#E2E6ED] bg-white hover:border-[#BAE6FD]",
               )}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-lg font-semibold text-[#0E1116]">{plan.name}</h3>
                   {plan.highlighted ? (
-                    <span className="rounded bg-[#FACC15] px-2 py-0.5 text-[10px] font-bold text-[#0E1116]">
+                    <span className="rounded bg-[#FEF9C3] px-2 py-0.5 text-[11px] font-semibold text-[#0E1116]">
                       Popular
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-2 min-h-[38px] text-xs leading-relaxed text-[#4B5563]">
+                <p className="mt-1.5 min-h-[38px] text-xs leading-relaxed text-[#4B5563]">
                   {plan.tagline}
                 </p>
 
-                <div className="mt-5 border-b border-[#E2E6ED] pb-4">
-                  <p className="font-display text-3xl font-semibold text-[#0E1116] tabular-nums">
+                <div className="mt-4 border-y border-[#E2E6ED] py-4">
+                  <p className="font-display text-3xl font-bold tracking-tight text-[#0E1116] tabular-nums">
                     <NumberTicker value={price} duration={0.4} format={formatInr} />
                     <span className="ml-1 text-xs font-normal text-[#4B5563]">/mo</span>
                   </p>
                   <p className="mt-1 text-[11px] text-[#64748B]">
-                    {plan.seats} seats · {plan.maxContacts.toLocaleString("en-IN")} contacts ·{" "}
+                    {plan.seats} team seats · {plan.maxContacts.toLocaleString("en-IN")} contacts ·{" "}
                     {plan.activeAutomations} automations
                   </p>
                 </div>
@@ -295,7 +365,7 @@ export function LandingPricingOverview() {
           <span>{BILLING_TRANSPARENCY.aiCharges}</span>
         </p>
         <Link href="/pricing" className="font-semibold text-[#0369A1] hover:underline">
-          Open full plan estimator &amp; billing details →
+          Open full plan calculator &amp; Meta billing details →
         </Link>
       </div>
     </section>
@@ -314,20 +384,20 @@ export function LandingFaqSection() {
       <div className="mx-auto grid max-w-[1240px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:px-8">
         <div className="space-y-4">
           <p className="text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-            Verified Details
+            Clear Answers
           </p>
           <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#0E1116]">
-            Questions teams ask before connecting WhatsApp.
+            Helpful details before you connect WhatsApp.
           </h2>
           <p className="text-sm leading-relaxed text-[#4B5563]">
-            Clear policies around WhatsApp Business Cloud API, per-message billing, consent
-            windows, optional AI, and workspace data control.
+            Straightforward answers about official WhatsApp billing, 24-hour reply rules, optional
+            AI accounts, and workspace setup.
           </p>
           <Link
             href="/help"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369A1] hover:underline"
           >
-            <span>Read setup documentation</span>
+            <span>Read setup guide</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
@@ -358,7 +428,7 @@ export function LandingFaqSection() {
                       initial={reducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
                       animate={reducedMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
                       exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                      transition={{ duration: 0.24, ease: EASING.emphasizedOut }}
+                      transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
                       className="overflow-hidden"
                     >
                       <p className="pb-4 pr-8 text-sm leading-relaxed text-[#4B5563]">
@@ -390,7 +460,6 @@ export function LandingClosingAndFooter() {
 
   return (
     <>
-      {/* Sophisticated Closing Statement (No cartoon hello/next stickers) */}
       <section className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div
           ref={ctaRef}
@@ -407,20 +476,23 @@ export function LandingClosingAndFooter() {
                 transition={{ duration: 0.48, ease: EASING.emphasizedOut }}
                 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#0E1116] sm:text-5xl"
               >
-                Your next customer starts with a conversation.
+                Make every conversation count.
               </motion.h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-[#0E1116]/85">
-                Start exploring with the interactive demo, or set up your shared WhatsApp CRM
-                workspace when you are ready to go live.
+                Walk through the example workspace in your browser or set up your shared WhatsApp
+                inbox when your team is ready.
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   href={cta.primaryHref}
-                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#0E1116] px-5 text-sm font-semibold text-white transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
+                  className="group inline-flex h-11 items-center gap-2 rounded-lg bg-[#0E1116] px-5 text-sm font-semibold text-white transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
                 >
                   <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
                 <Link
                   href="/demo"
@@ -431,7 +503,6 @@ export function LandingClosingAndFooter() {
               </div>
             </div>
 
-            {/* Clean Architectural Signal Cadence Panel */}
             <motion.div
               style={reducedMotion ? undefined : { x: graphicShiftX }}
               className="hidden rounded-xl border border-[#0E1116]/15 bg-white/90 p-5 backdrop-blur-sm lg:block"
@@ -439,9 +510,9 @@ export function LandingClosingAndFooter() {
             >
               <div className="space-y-3 text-xs">
                 {[
-                  { label: "Customer enquiry arrives", tag: "Inbox" },
-                  { label: "Assigned owner responds", tag: "CRM" },
-                  { label: "Follow-up & stage synced", tag: "Pipeline" },
+                  { label: "New customer message received", tag: "Inbox" },
+                  { label: "Teammate replies with context", tag: "Profile" },
+                  { label: "Deal updated & follow-up ready", tag: "Pipeline" },
                 ].map((step) => (
                   <div
                     key={step.label}
@@ -459,7 +530,6 @@ export function LandingClosingAndFooter() {
         </div>
       </section>
 
-      {/* Editorial Brand Footer with MIT Notice & Early Access Disclosure */}
       <footer className="border-t border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116]">
         <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-[1.2fr_1.8fr]">
@@ -468,7 +538,7 @@ export function LandingClosingAndFooter() {
                 Zest<span className="text-[#EAB308]">.</span>
               </p>
               <p className="text-sm leading-relaxed text-[#4B5563]">
-                WhatsApp shared inbox, customer records, visual sales pipelines, and consent-aware
+                Shared WhatsApp inbox, customer profiles, sales pipelines, and consent-aware
                 follow-ups connected through the official WhatsApp Business Cloud API.
               </p>
               <ZestLogo variant="horizontal" size="sm" />
@@ -487,12 +557,12 @@ export function LandingClosingAndFooter() {
                   </li>
                   <li>
                     <a href="#organize" className="hover:text-[#0369A1]">
-                      Customer CRM
+                      Customer Profiles
                     </a>
                   </li>
                   <li>
                     <a href="#convert" className="hover:text-[#0369A1]">
-                      Sales Pipelines
+                      Sales Pipeline
                     </a>
                   </li>
                   <li>
@@ -540,7 +610,7 @@ export function LandingClosingAndFooter() {
                   </li>
                   <li>
                     <Link href="/compare" className="hover:text-[#0369A1]">
-                      Compare Tools
+                      Compare Options
                     </Link>
                   </li>
                   <li>
@@ -553,7 +623,7 @@ export function LandingClosingAndFooter() {
 
               <div className="space-y-3 text-sm">
                 <p className="text-xs font-semibold tracking-wider text-[#0E1116] uppercase">
-                  Company
+                  Account
                 </p>
                 <ul className="space-y-2 text-[#4B5563]">
                   <li>
@@ -588,10 +658,10 @@ export function LandingClosingAndFooter() {
 
           <div className="mt-12 flex flex-col justify-between gap-3 border-t border-[#E2E6ED] pt-6 text-xs text-[#4B5563] sm:flex-row sm:items-center">
             <span>
-              © {new Date().getUTCFullYear()} Zest · Provisional commercial identity · MIT-licensed
-              WACRM core (Arnas Donauskas).
+              © {new Date().getUTCFullYear()} Zest · Independent commercial build · Built on the
+              MIT-licensed WACRM foundation (Arnas Donauskas).
             </span>
-            <span>Early-access validation pricing · Live payment capture disabled</span>
+            <span>Early-access validation pricing · Live subscription billing disabled</span>
           </div>
         </div>
       </footer>

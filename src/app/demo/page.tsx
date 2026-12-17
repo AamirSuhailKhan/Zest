@@ -5,7 +5,7 @@ import { MarketingShell } from "@/components/marketing/marketing-shell";
 export const metadata: Metadata = {
   title: "Interactive Demo",
   description:
-    "Explore Zest's shared inbox, Kanban pipeline, and rule automations live using synthetic sample data without signup or WhatsApp credentials.",
+    "Try Zest's shared inbox, sales pipeline, and follow-up automation right in your browser with example business data—no signup needed.",
   alternates: { canonical: "/demo" },
   robots: { index: true, follow: true },
 };
