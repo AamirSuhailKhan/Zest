@@ -9,14 +9,7 @@ import { AuthScreen, InlineAlert } from "@/components/auth/auth-card-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { MessageSquare, CheckCircle, UsersRound } from "lucide-react";
+import { ArrowRight, CheckCircle } from "lucide-react";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -107,24 +100,22 @@ function SignupPageInner() {
   if (success) {
     return (
       <AuthScreen>
-        <Card className="border-border bg-card shadow-soft-1">
-          <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-              <CheckCircle className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <CardTitle className="text-xl text-foreground">
-              {t("checkEmailTitle")}
-            </CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t.rich("checkEmailDesc", {
-                email,
-                strong: (chunks) => (
-                  <span className="font-medium text-foreground">{chunks}</span>
-                ),
-              })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div>
+          <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]">
+            <CheckCircle className="size-5" aria-hidden="true" />
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0E1116]">
+            {t("checkEmailTitle")}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+            {t.rich("checkEmailDesc", {
+              email,
+              strong: (chunks) => (
+                <span className="font-semibold text-[#0E1116]">{chunks}</span>
+              ),
+            })}
+          </p>
+          <div className="mt-6">
             <Link
               href={
                 inviteToken
@@ -132,122 +123,116 @@ function SignupPageInner() {
                   : "/login"
               }
             >
-              <Button variant="outline" className="h-11 sm:h-10 w-full">
+              <Button
+                variant="outline"
+                className="h-11 w-full rounded-xl border-[#E2E6ED] bg-white text-sm font-semibold text-[#0E1116] hover:bg-[#F8FAFC]"
+              >
                 {t("backToSignIn")}
               </Button>
             </Link>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </AuthScreen>
     );
   }
 
   return (
     <AuthScreen>
-      <Card className="border-border bg-card shadow-soft-1">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-            {inviteToken ? (
-              <UsersRound className="h-6 w-6" aria-hidden="true" />
-            ) : (
-              <MessageSquare className="h-6 w-6" aria-hidden="true" />
-            )}
+      <div>
+        <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[#0E1116] sm:text-[30px]">
+          {inviteToken ? t("titleJoin") : t("title")}
+        </h1>
+        <p className="mt-2 text-sm text-[#4B5563]">
+          {inviteToken ? t("descJoin") : t("desc")}
+        </p>
+
+        <form onSubmit={handleSignup} className="mt-6 flex flex-col gap-3.5">
+          <InlineAlert tone="error" message={error} />
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="fullName" className="text-xs font-semibold text-[#0E1116]">
+              {t("fullNameLabel")}
+            </Label>
+            <Input
+              id="fullName"
+              type="text"
+              placeholder={t("fullNamePlaceholder")}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+            />
           </div>
-          <CardTitle className="text-xl text-foreground">
-            {inviteToken ? t("titleJoin") : t("title")}
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {inviteToken ? t("descJoin") : t("desc")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSignup} className="flex flex-col gap-4">
-            <InlineAlert tone="error" message={error} />
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="fullName" className="text-foreground">
-                {t("fullNameLabel")}
-              </Label>
-              <Input
-                id="fullName"
-                type="text"
-                placeholder={t("fullNamePlaceholder")}
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-                className="min-h-11 sm:min-h-9"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="email" className="text-xs font-semibold text-[#0E1116]">
+              {t("emailLabel")}
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder={t("emailPlaceholder")}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+            />
+          </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-foreground">
-                {t("emailLabel")}
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder={t("emailPlaceholder")}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="min-h-11 sm:min-h-9"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="password" className="text-xs font-semibold text-[#0E1116]">
+              {t("passwordLabel")}
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              placeholder={t("passwordPlaceholder")}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+            />
+          </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="password" className="text-foreground">
-                {t("passwordLabel")}
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder={t("passwordPlaceholder")}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="min-h-11 sm:min-h-9"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="confirmPassword" className="text-xs font-semibold text-[#0E1116]">
+              {t("confirmPasswordLabel")}
+            </Label>
+            <Input
+              id="confirmPassword"
+              type="password"
+              placeholder={t("confirmPasswordPlaceholder")}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+            />
+          </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="confirmPassword" className="text-foreground">
-                {t("confirmPasswordLabel")}
-              </Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder={t("confirmPasswordPlaceholder")}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                className="min-h-11 sm:min-h-9"
-              />
-            </div>
+          <Button
+            type="submit"
+            loading={loading}
+            className="mt-2 h-11 w-full gap-2 rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#EAB308]"
+          >
+            <span>{t("submit")}</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        </form>
 
-            <Button
-              type="submit"
-              loading={loading}
-              className="mt-2 h-11 sm:h-10 w-full"
-            >
-              {t("submit")}
-            </Button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {t("haveAccount")}{" "}
-            <Link
-              href={
-                inviteToken
-                  ? `/login?invite=${encodeURIComponent(inviteToken)}`
-                  : "/login"
-              }
-              className="font-medium text-primary hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-sm"
-            >
-              {t("signIn")}
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+        <p className="mt-6 text-center text-xs text-[#4B5563]">
+          {t("haveAccount")}{" "}
+          <Link
+            href={
+              inviteToken
+                ? `/login?invite=${encodeURIComponent(inviteToken)}`
+                : "/login"
+            }
+            className="rounded-sm font-semibold text-[#0E1116] underline underline-offset-4 hover:text-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+          >
+            {t("signIn")}
+          </Link>
+        </p>
+      </div>
     </AuthScreen>
   );
 }

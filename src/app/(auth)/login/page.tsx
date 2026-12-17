@@ -4,24 +4,45 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
+
 import { createClient } from "@/lib/supabase/client";
 import { AuthScreen, InlineAlert } from "@/components/auth/auth-card-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { MessageSquare, UsersRound } from "lucide-react";
+
+function GoogleMark() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-[18px] shrink-0"
+    >
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
+}
 
 // `useSearchParams` opts the component out of static prerendering
 // unless it sits under a Suspense boundary. We split the form into
 // a child component so the outer page can prerender the chrome
-// (background, card frame) while the form hydrates with the query
+// (background, split frame) while the form hydrates with the query
 // string on the client.
 export default function LoginPage() {
   return (
@@ -50,8 +71,39 @@ function LoginPageInner() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      const supabase = createClient();
+      const next = inviteToken
+        ? `/join/${encodeURIComponent(inviteToken)}`
+        : "/dashboard";
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+        },
+      });
+      if (error) {
+        const msg = error.message.toLowerCase();
+        setError(
+          msg.includes("provider") && msg.includes("not enabled")
+            ? t("googleUnavailable")
+            : error.message,
+        );
+        setGoogleLoading(false);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("googleUnavailable"));
+      setGoogleLoading(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,93 +143,129 @@ function LoginPageInner() {
 
   return (
     <AuthScreen>
-      <Card className="border-border bg-card shadow-soft-1">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-            {inviteToken ? (
-              <UsersRound className="h-6 w-6" aria-hidden="true" />
-            ) : (
-              <MessageSquare className="h-6 w-6" aria-hidden="true" />
-            )}
-          </div>
-          <CardTitle className="text-xl text-foreground">
-            {inviteToken ? t('titleAccept') : t('titleWelcome')}
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {inviteToken
-              ? t('descAccept')
-              : t('descWelcome')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin} className="flex flex-col gap-4">
-            <InlineAlert
-              tone="warning"
-              message={!error ? linkErrorMessage : null}
-            />
-            <InlineAlert tone="error" message={error} />
+      <div>
+        <h1 className="text-[30px] leading-[1.12] font-extrabold tracking-[-0.03em] text-[#0E1116] sm:text-[32px]">
+          {inviteToken ? t("titleAccept") : t("titleWelcome")}
+        </h1>
+        <p className="mt-2 text-sm text-[#4B5563]">
+          {inviteToken ? t("descAccept") : t("descWelcome")}
+        </p>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-foreground">
-                {t('emailLabel')}
-              </Label>
+        <div className="mt-6 space-y-3">
+          <InlineAlert
+            tone="warning"
+            message={!error ? linkErrorMessage : null}
+          />
+          <InlineAlert tone="error" message={error} />
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          loading={googleLoading}
+          disabled={loading}
+          onClick={handleGoogleSignIn}
+          className="mt-5 h-11 w-full gap-2.5 rounded-xl border-[#E2E6ED] bg-white text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.04)] hover:bg-[#F8FAFC]"
+        >
+          <GoogleMark />
+          <span>{t("continueWithGoogle")}</span>
+        </Button>
+
+        <div className="my-5 flex items-center gap-3 text-xs text-[#64748B]">
+          <span className="h-px flex-1 bg-[#E5E7EB]" aria-hidden="true" />
+          <span>{t("orContinueWithEmail")}</span>
+          <span className="h-px flex-1 bg-[#E5E7EB]" aria-hidden="true" />
+        </div>
+
+        <form onSubmit={handleLogin} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="email" className="text-xs font-semibold text-[#0E1116]">
+              {t("emailLabel")}
+            </Label>
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#64748B]"
+                aria-hidden="true"
+              />
               <Input
                 id="email"
                 type="email"
-                placeholder={t('emailPlaceholder')}
+                placeholder={t("emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="min-h-11 sm:min-h-9"
+                autoComplete="email"
+                className="h-11 rounded-xl border-[#E2E6ED] bg-white pl-10 text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
               />
             </div>
+          </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="password" className="text-foreground">
-                {t('passwordLabel')}
-              </Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="password" className="text-xs font-semibold text-[#0E1116]">
+              {t("passwordLabel")}
+            </Label>
+            <div className="relative">
+              <Lock
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#64748B]"
+                aria-hidden="true"
+              />
               <Input
                 id="password"
-                type="password"
-                placeholder={t('passwordPlaceholder')}
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="min-h-11 sm:min-h-9"
+                autoComplete="current-password"
+                className="h-11 rounded-xl border-[#E2E6ED] bg-white pr-10 pl-10 text-sm text-[#0E1116] shadow-none placeholder:tracking-widest placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
               />
-              {/* Below the input so Tab goes email -> password -> link. */}
-              <Link
-                href="/forgot-password"
-                className="self-end text-sm text-primary hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-sm"
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-[#64748B] transition-colors hover:text-[#0E1116] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
               >
-                {t('forgotPassword')}
-              </Link>
+                {showPassword ? (
+                  <EyeOff className="size-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="size-4" aria-hidden="true" />
+                )}
+              </button>
             </div>
-
-            <Button
-              type="submit"
-              loading={loading}
-              className="mt-2 h-11 sm:h-10 w-full"
-            >
-              {t('signIn')}
-            </Button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {t('noAccount')}{" "}
+            {/* Below the input so Tab goes email -> password -> link. */}
             <Link
-              href={
-                inviteToken
-                  ? `/signup?invite=${encodeURIComponent(inviteToken)}`
-                  : "/signup"
-              }
-              className="font-medium text-primary hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-sm"
+              href="/forgot-password"
+              className="mt-0.5 self-end rounded-sm text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
             >
-              {t('createAccount')}
+              {t("forgotPassword")}
             </Link>
-          </p>
-        </CardContent>
-      </Card>
+          </div>
+
+          <Button
+            type="submit"
+            loading={loading}
+            disabled={googleLoading}
+            className="mt-1 h-11 w-full gap-2 rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#EAB308]"
+          >
+            <span>{t("signIn")}</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-xs text-[#4B5563]">
+          {t("noAccount")}{" "}
+          <Link
+            href={
+              inviteToken
+                ? `/signup?invite=${encodeURIComponent(inviteToken)}`
+                : "/signup"
+            }
+            className="rounded-sm font-semibold text-[#0E1116] underline underline-offset-4 hover:text-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+          >
+            {t("createAccount")}
+          </Link>
+        </p>
+      </div>
     </AuthScreen>
   );
 }

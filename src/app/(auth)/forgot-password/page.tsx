@@ -8,14 +8,7 @@ import { AuthScreen, InlineAlert } from "@/components/auth/auth-card-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { MessageSquare, CheckCircle, ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle, Mail } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const t = useTranslations("ForgotPasswordPage");
@@ -57,55 +50,56 @@ export default function ForgotPasswordPage() {
   if (success) {
     return (
       <AuthScreen>
-        <Card className="border-border bg-card shadow-soft-1">
-          <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-              <CheckCircle className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <CardTitle className="text-xl text-foreground">
-              {t("checkEmailTitle")}
-            </CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t.rich("checkEmailDesc", {
-                email,
-                strong: (chunks) => (
-                  <span className="font-medium text-foreground">{chunks}</span>
-                ),
-              })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div>
+          <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]">
+            <CheckCircle className="size-5" aria-hidden="true" />
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0E1116]">
+            {t("checkEmailTitle")}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+            {t.rich("checkEmailDesc", {
+              email,
+              strong: (chunks) => (
+                <span className="font-semibold text-[#0E1116]">{chunks}</span>
+              ),
+            })}
+          </p>
+          <div className="mt-6">
             <Link href="/login">
-              <Button variant="outline" className="h-11 sm:h-10 w-full">
+              <Button
+                variant="outline"
+                className="h-11 w-full rounded-xl border-[#E2E6ED] bg-white text-sm font-semibold text-[#0E1116] hover:bg-[#F8FAFC]"
+              >
                 {t("backToSignIn")}
               </Button>
             </Link>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </AuthScreen>
     );
   }
 
   return (
     <AuthScreen>
-      <Card className="border-border bg-card shadow-soft-1">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-            <MessageSquare className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <CardTitle className="text-xl text-foreground">{t("title")}</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {t("desc")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleReset} className="flex flex-col gap-4">
-            <InlineAlert tone="error" message={error} />
+      <div>
+        <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[#0E1116] sm:text-[30px]">
+          {t("title")}
+        </h1>
+        <p className="mt-2 text-sm text-[#4B5563]">{t("desc")}</p>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-foreground">
-                {t("emailLabel")}
-              </Label>
+        <form onSubmit={handleReset} className="mt-6 flex flex-col gap-4">
+          <InlineAlert tone="error" message={error} />
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="email" className="text-xs font-semibold text-[#0E1116]">
+              {t("emailLabel")}
+            </Label>
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#64748B]"
+                aria-hidden="true"
+              />
               <Input
                 id="email"
                 type="email"
@@ -113,28 +107,29 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="min-h-11 sm:min-h-9"
+                className="h-11 rounded-xl border-[#E2E6ED] bg-white pl-10 text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
               />
             </div>
+          </div>
 
-            <Button
-              type="submit"
-              loading={loading}
-              className="mt-2 h-11 sm:h-10 w-full"
-            >
-              {t("sendLink")}
-            </Button>
-          </form>
-
-          <Link
-            href="/login"
-            className="mt-6 flex min-h-11 sm:min-h-8 items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-md"
+          <Button
+            type="submit"
+            loading={loading}
+            className="mt-1 h-11 w-full gap-2 rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#EAB308]"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t("backToSignIn")}
-          </Link>
-        </CardContent>
-      </Card>
+            <span>{t("sendLink")}</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        </form>
+
+        <Link
+          href="/login"
+          className="mt-6 flex min-h-10 items-center justify-center gap-2 rounded-md text-xs font-medium text-[#4B5563] hover:text-[#0E1116] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          <span>{t("backToSignIn")}</span>
+        </Link>
+      </div>
     </AuthScreen>
   );
 }

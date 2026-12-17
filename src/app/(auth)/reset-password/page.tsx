@@ -24,14 +24,7 @@ import { Skeleton } from "@/components/dashboard/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { CheckCircle, KeyRound, MailX } from "lucide-react";
+import { ArrowRight, CheckCircle, MailX } from "lucide-react";
 
 type Status = "checking" | "ready" | "expired" | "done";
 
@@ -99,20 +92,18 @@ export default function ResetPasswordPage() {
   if (status === "checking") {
     return (
       <AuthScreen>
-        <Card className="border-border bg-card shadow-soft-1">
-          <CardHeader className="items-center text-center">
-            <Skeleton className="mb-2 size-12 rounded-xl" />
-            <Skeleton className="h-6 w-44" />
-            <Skeleton className="mt-1 h-4 w-56" />
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <p className="text-center text-xs text-muted-foreground">
+        <div>
+          <Skeleton className="h-8 w-44" />
+          <Skeleton className="mt-2 h-4 w-56" />
+          <div className="mt-6 space-y-3">
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <p className="text-center text-xs text-[#64748B]">
               {t("checking")}
             </p>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </AuthScreen>
     );
   }
@@ -120,31 +111,32 @@ export default function ResetPasswordPage() {
   if (status === "expired") {
     return (
       <AuthScreen>
-        <Card className="border-border bg-card shadow-soft-1">
-          <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-              <MailX className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <CardTitle className="text-xl text-foreground">
-              {t("expiredTitle")}
-            </CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t("expiredDesc")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <div>
+          <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700">
+            <MailX className="size-5" aria-hidden="true" />
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0E1116]">
+            {t("expiredTitle")}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+            {t("expiredDesc")}
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5">
             <Link href="/forgot-password">
-              <Button className="h-11 sm:h-10 w-full">
+              <Button className="h-11 w-full rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] hover:bg-[#EAB308]">
                 {t("requestNewLink")}
               </Button>
             </Link>
             <Link href="/login">
-              <Button variant="outline" className="h-11 sm:h-10 w-full">
+              <Button
+                variant="outline"
+                className="h-11 w-full rounded-xl border-[#E2E6ED] bg-white text-sm font-semibold text-[#0E1116] hover:bg-[#F8FAFC]"
+              >
                 {t("backToSignIn")}
               </Button>
             </Link>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </AuthScreen>
     );
   }
@@ -152,96 +144,87 @@ export default function ResetPasswordPage() {
   if (status === "done") {
     return (
       <AuthScreen>
-        <Card className="border-border bg-card shadow-soft-1">
-          <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-              <CheckCircle className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <CardTitle className="text-xl text-foreground">
-              {t("successTitle")}
-            </CardTitle>
-            <CardDescription className="text-muted-foreground">
-              {t("successDesc")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              className="h-11 sm:h-10 w-full"
-              onClick={() => {
-                // Full-page navigation, like /login: the middleware
-                // gating /dashboard must see the session cookies on a
-                // fresh top-level request, which a soft router.push
-                // can race (issue #365).
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so the auth cookies reach the middleware
-                window.location.href = "/dashboard";
-              }}
-            >
-              {t("continueToDashboard")}
-            </Button>
-          </CardContent>
-        </Card>
+        <div>
+          <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]">
+            <CheckCircle className="size-5" aria-hidden="true" />
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0E1116]">
+            {t("successTitle")}
+          </h1>
+          <p className="mt-2 text-sm text-[#4B5563]">
+            {t("successDesc")}
+          </p>
+          <Button
+            className="mt-6 h-11 w-full rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] hover:bg-[#EAB308]"
+            onClick={() => {
+              // Full-page navigation, like /login: the middleware
+              // gating /dashboard must see the session cookies on a
+              // fresh top-level request, which a soft router.push
+              // can race (issue #365).
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so the auth cookies reach the middleware
+              window.location.href = "/dashboard";
+            }}
+          >
+            {t("continueToDashboard")}
+          </Button>
+        </div>
       </AuthScreen>
     );
   }
 
   return (
     <AuthScreen>
-      <Card className="border-border bg-card shadow-soft-1">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-            <KeyRound className="h-6 w-6" aria-hidden="true" />
+      <div>
+        <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[#0E1116] sm:text-[30px]">
+          {t("title")}
+        </h1>
+        <p className="mt-2 text-sm text-[#4B5563]">{t("desc")}</p>
+
+        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+          <InlineAlert tone="error" message={error} />
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="password" className="text-xs font-semibold text-[#0E1116]">
+              {t("passwordLabel")}
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              placeholder={t("passwordPlaceholder")}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+            />
           </div>
-          <CardTitle className="text-xl text-foreground">{t("title")}</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            {t("desc")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <InlineAlert tone="error" message={error} />
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="password" className="text-foreground">
-                {t("passwordLabel")}
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder={t("passwordPlaceholder")}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="min-h-11 sm:min-h-9"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="confirmPassword" className="text-xs font-semibold text-[#0E1116]">
+              {t("confirmPasswordLabel")}
+            </Label>
+            <Input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder={t("confirmPasswordPlaceholder")}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+            />
+          </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="confirmPassword" className="text-foreground">
-                {t("confirmPasswordLabel")}
-              </Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                placeholder={t("confirmPasswordPlaceholder")}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                className="min-h-11 sm:min-h-9"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              loading={saving}
-              className="mt-2 h-11 sm:h-10 w-full"
-            >
-              {t("submit")}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+          <Button
+            type="submit"
+            loading={saving}
+            className="mt-1 h-11 w-full gap-2 rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#EAB308]"
+          >
+            <span>{t("submit")}</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        </form>
+      </div>
     </AuthScreen>
   );
 }
