@@ -164,7 +164,7 @@ export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
         <div className="flex items-center gap-7">
           <Link
             href="/"
-            aria-label="Zest home"
+            aria-label="Go to Zest homepage"
             className="inline-flex min-h-[44px] items-center rounded-md px-1 focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none md:min-h-0"
           >
             <ZestLogo size="md" />
@@ -445,7 +445,14 @@ export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
         >
           <SheetHeader className="border-b border-[#E2E6ED] pb-4 text-left">
             <SheetTitle>
-              <ZestLogo size="md" />
+              <Link
+                href="/"
+                aria-label="Go to Zest homepage"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+              >
+                <ZestLogo size="md" />
+              </Link>
             </SheetTitle>
           </SheetHeader>
 

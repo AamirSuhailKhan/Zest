@@ -45,7 +45,7 @@ export function LandingStory() {
   return (
     <section
       aria-label="Customer journey from first message to follow-up"
-      className="border-y border-[#E2E6ED] bg-white"
+      className="border-y border-[#E2E6ED]"
     >
       <div
         ref={containerRef}
@@ -96,8 +96,8 @@ export function LandingStory() {
                     className={cn(
                       "scroll-mt-24 cursor-pointer rounded-xl border p-5 transition-colors duration-200 sm:p-6",
                       isActive
-                        ? "border-[#BAE6FD] bg-[#E0F2FE]/35"
-                        : "border-transparent bg-transparent hover:border-[#E2E6ED] hover:bg-[#F5F6F8]/70",
+                        ? "border-[#BAE6FD] bg-white shadow-xs"
+                        : "border-[#E2E6ED]/60 bg-white/75 hover:border-[#CBD5E1] hover:bg-white",
                     )}
                   >
                     <div className="flex items-center gap-2.5 text-xs font-semibold text-[#0369A1]">
@@ -130,7 +130,7 @@ export function LandingStory() {
           <div className="lg:sticky lg:top-24">
             <motion.div
               style={reducedMotion ? undefined : { y: subtleParallaxY }}
-              className="overflow-hidden rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] shadow-[0_20px_50px_-24px_rgba(14,17,22,0.12)]"
+              className="overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white shadow-[0_20px_50px_-24px_rgba(14,17,22,0.12)]"
             >
               {/* Stage Top Header & Continuous Scroll-Drawn Connection Trace */}
               <div className="border-b border-[#E2E6ED] bg-white px-5 py-4 sm:px-6">
@@ -350,7 +350,7 @@ export function LandingStory() {
                       <div className="mt-4 space-y-2.5 text-xs">
                         {[
                           { label: "Customer enquiry matched", note: "Weekend visit keyword" },
-                          { label: "24h window & opt-in confirmed", note: "Permission check passed" },
+                          { label: "24h window & permission confirmed", note: "Customer consent checked" },
                           { label: "Prepared Saturday morning reminder", note: "Ready for team review" },
                         ].map((node, idx) => (
                           <motion.div

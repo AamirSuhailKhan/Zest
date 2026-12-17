@@ -26,7 +26,11 @@ export type NavLabelKey =
   | "aiAgents"
   | "settings";
 
-export type NavGroupKey = "groupCrm" | "groupMessaging" | "groupWorkspace";
+export type NavGroupKey =
+  | "groupOverview"
+  | "groupCrm"
+  | "groupMessaging"
+  | "groupWorkspace";
 
 export interface NavItem {
   href: string;
@@ -43,6 +47,12 @@ export interface NavGroup {
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = "wacrm.sidebar.collapsed";
 
 export const NAV_GROUPS: readonly NavGroup[] = [
+  {
+    key: "groupOverview",
+    items: [
+      { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
+    ],
+  },
   {
     key: "groupCrm",
     items: [
@@ -63,7 +73,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     key: "groupWorkspace",
     items: [
-      { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
       { href: "/onboarding", labelKey: "onboarding", icon: Compass },
       { href: "/notifications", labelKey: "notifications", icon: Bell },
     ],

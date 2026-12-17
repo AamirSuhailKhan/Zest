@@ -9,11 +9,17 @@ export function ZestFooter() {
   const year = new Date().getUTCFullYear();
 
   return (
-    <footer className="relative overflow-hidden bg-[#F5F6F8] text-[#0E1116]">
+    <footer className="relative overflow-hidden border-t border-[#E2E6ED] bg-[#F5F6F8]/85 text-[#0E1116]">
       <div className="mx-auto max-w-[1280px] px-4 pt-16 pb-8 sm:px-6 lg:px-8">
         <div className="grid gap-12 border-b border-[#E2E6ED] pb-14 lg:grid-cols-[1.35fr_2fr]">
           <div className="max-w-sm space-y-4">
-            <ZestLogo size="lg" />
+            <Link
+              href="/"
+              aria-label="Go to Zest homepage"
+              className="inline-flex w-fit items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none"
+            >
+              <ZestLogo size="lg" />
+            </Link>
             <p className="text-sm leading-relaxed text-[#4B5563]">
               Shared WhatsApp team inbox, organized buyer records, visual sales pipelines, and
               automated follow-ups connected via the official WhatsApp Cloud API.

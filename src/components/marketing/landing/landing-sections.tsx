@@ -1,17 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from "react";
 import {
   AnimatePresence,
   motion,
   useScroll,
   useTransform,
 } from "motion/react";
-import { ArrowRight, Check, CheckCircle2, Info, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  Pause,
+  Play,
+  Plus,
+} from "lucide-react";
 
 import { ZestLogo } from "@/components/brand/zest-logo";
-import { HeroHalftoneCanvas } from "@/components/brand/zest-graphics";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { useLandingSession } from "@/hooks/use-landing-session";
 import { SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
@@ -25,27 +34,120 @@ import { resolveLandingAuthCta } from "@/lib/landing/helpers";
 import { EASING, SPRING, VIEWPORT_REVEAL, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { INDUSTRY_SHOWCASES, VERIFIED_FAQS } from "./landing-data";
-import { HoverPatternLayer } from "./landing-patterns";
+
+interface IndustryState {
+  selectedIdx: number;
+  workflowStep: 0 | 1 | 2 | 3;
+  playing: boolean;
+}
+
+type IndustryAction =
+  | { type: "TICK" }
+  | { type: "SELECT"; index: number; finalStep?: boolean }
+  | { type: "STEP"; delta: -1 | 1; finalStep?: boolean }
+  | { type: "TOGGLE_PLAY" };
+
+function industryReducer(state: IndustryState, action: IndustryAction): IndustryState {
+  switch (action.type) {
+    case "TICK": {
+      if (state.workflowStep < 3) {
+        return { ...state, workflowStep: (state.workflowStep + 1) as 0 | 1 | 2 | 3 };
+      }
+      return {
+        ...state,
+        selectedIdx: (state.selectedIdx + 1) % INDUSTRY_SHOWCASES.length,
+        workflowStep: 0,
+      };
+    }
+    case "SELECT":
+      return {
+        ...state,
+        selectedIdx:
+          ((action.index % INDUSTRY_SHOWCASES.length) + INDUSTRY_SHOWCASES.length) %
+          INDUSTRY_SHOWCASES.length,
+        workflowStep: action.finalStep ? 3 : 0,
+      };
+    case "STEP":
+      return {
+        ...state,
+        selectedIdx:
+          (state.selectedIdx + action.delta + INDUSTRY_SHOWCASES.length) %
+          INDUSTRY_SHOWCASES.length,
+        workflowStep: action.finalStep ? 3 : 0,
+      };
+    case "TOGGLE_PLAY":
+      return { ...state, playing: !state.playing };
+  }
+}
 
 export function LandingIndustries() {
   const reducedMotion = useReducedMotion();
-  const [selectedIdx, setSelectedIdx] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
+  const [hoverPaused, setHoverPaused] = useState(false);
+
+  const [state, dispatch] = useReducer(industryReducer, {
+    selectedIdx: 0,
+    workflowStep: 0,
+    playing: true,
+  });
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = window.requestAnimationFrame(() => setInView(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setInView(entries[0].isIntersecting);
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  const canAutoRotate = !reducedMotion && state.playing && !hoverPaused && inView && tabVisible;
+
+  useEffect(() => {
+    if (!canAutoRotate) return;
+    // 1.55s per step; hold 2.2s on final completed step before rotating (~6.85s per industry)
+    const delayMs = state.workflowStep === 3 ? 2200 : 1550;
+    const timer = window.setTimeout(() => dispatch({ type: "TICK" }), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [canAutoRotate, state.selectedIdx, state.workflowStep]);
+
+  const { selectedIdx, workflowStep: rawWorkflowStep } = state;
+  const workflowStep = reducedMotion ? 3 : rawWorkflowStep;
   const current = INDUSTRY_SHOWCASES[selectedIdx];
+  const progressFraction = (workflowStep + 1) / 4;
 
   const handleTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowDown" || e.key === "ArrowRight") {
       e.preventDefault();
-      setSelectedIdx((i) => (i + 1) % INDUSTRY_SHOWCASES.length);
+      dispatch({ type: "STEP", delta: 1, finalStep: reducedMotion });
     } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
       e.preventDefault();
-      setSelectedIdx((i) => (i - 1 + INDUSTRY_SHOWCASES.length) % INDUSTRY_SHOWCASES.length);
+      dispatch({ type: "STEP", delta: -1, finalStep: reducedMotion });
     }
   };
 
   return (
     <section
+      ref={sectionRef}
       id="solutions"
-      className="bg-[#F5F6F8] py-16 sm:py-24"
+      aria-label="Industry workflows"
+      className="py-16 sm:py-24"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -63,20 +165,73 @@ export function LandingIndustries() {
               Your business. Your way of working.
             </motion.h2>
           </div>
-          <Link
-            href="/solutions"
-            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369A1] hover:underline"
-          >
-            <span>Explore all industries</span>
-            <ArrowRight
-              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-1 rounded-lg border border-[#E2E6ED] bg-white p-1">
+              <button
+                type="button"
+                data-testid="industry-prev-btn"
+                onClick={() => dispatch({ type: "STEP", delta: -1, finalStep: reducedMotion })}
+                aria-label="Previous industry"
+                className="inline-flex size-7 items-center justify-center rounded-md text-[#4B5563] transition-colors hover:bg-[#F5F6F8] hover:text-[#0E1116]"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                data-testid="industry-pause-btn"
+                onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
+                aria-label={!reducedMotion && state.playing ? "Pause industry showcase" : "Play industry showcase"}
+                className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-[#0E1116] transition-colors hover:bg-[#F5F6F8]"
+              >
+                {!reducedMotion && state.playing ? (
+                  <>
+                    <Pause className="size-3.5" aria-hidden="true" />
+                    <span>Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="size-3.5" aria-hidden="true" />
+                    <span>Play</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                data-testid="industry-next-btn"
+                onClick={() => dispatch({ type: "STEP", delta: 1, finalStep: reducedMotion })}
+                aria-label="Next industry"
+                className="inline-flex size-7 items-center justify-center rounded-md text-[#4B5563] transition-colors hover:bg-[#F5F6F8] hover:text-[#0E1116]"
+              >
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <Link
+              href="/solutions"
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369A1] hover:underline"
+            >
+              <span>Explore all industries</span>
+              <ArrowRight
+                className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
 
         {/* Left Industry Directory + Right Dynamic Scenario Visual */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-[0.65fr_1.35fr]">
+        <div
+          className="mt-10 grid gap-8 lg:grid-cols-[0.65fr_1.35fr]"
+          onMouseEnter={() => setHoverPaused(true)}
+          onMouseLeave={() => setHoverPaused(false)}
+          onFocus={() => setHoverPaused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+              setHoverPaused(false);
+            }
+          }}
+        >
           <div
             role="tablist"
             aria-label="Industries"
@@ -92,12 +247,12 @@ export function LandingIndustries() {
                   role="tab"
                   data-testid={`industry-tab-${item.slug}`}
                   aria-selected={active}
-                  onClick={() => setSelectedIdx(idx)}
+                  onClick={() => dispatch({ type: "SELECT", index: idx, finalStep: reducedMotion })}
                   className={cn(
-                    "group relative shrink-0 overflow-hidden rounded-xl border px-4 py-3 text-left transition-colors",
+                    "relative shrink-0 overflow-hidden rounded-xl border px-4 py-3 text-left transition-colors",
                     active
                       ? "border-[#EAB308] bg-[#FEF9C3] text-[#0E1116]"
-                      : "border-[#E2E6ED] bg-white text-[#4B5563] hover:border-[#38BDF8] hover:text-[#0E1116]",
+                      : "border-[#E2E6ED] bg-white text-[#4B5563] hover:border-[#CBD5E1] hover:text-[#0E1116]",
                   )}
                 >
                   {active ? (
@@ -107,10 +262,29 @@ export function LandingIndustries() {
                       className="hidden lg:block lg:absolute lg:top-2 lg:bottom-2 lg:left-0 lg:w-1 lg:rounded-r bg-[#0E1116]"
                     />
                   ) : null}
-                  <span className="relative z-10 block text-sm font-semibold">{item.label}</span>
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <span className="block text-sm font-semibold">{item.label}</span>
+                    {active ? (
+                      <span className="font-mono text-[10px] font-bold text-[#0E1116]">
+                        0{idx + 1}/05
+                      </span>
+                    ) : null}
+                  </div>
                   <span className="relative z-10 mt-0.5 hidden text-[11px] text-[#4B5563] lg:block">
                     {item.customerContext}
                   </span>
+                  {active ? (
+                    <span
+                      aria-hidden="true"
+                      className="relative z-10 mt-2 hidden h-1 w-full overflow-hidden rounded-full bg-[#0E1116]/10 lg:block"
+                    >
+                      <motion.span
+                        className="block h-full origin-left rounded-full bg-[#0E1116]"
+                        animate={{ scaleX: progressFraction }}
+                        transition={{ duration: 0.3, ease: EASING.emphasizedOut }}
+                      />
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -119,23 +293,23 @@ export function LandingIndustries() {
           <div
             data-testid="industry-panel"
             data-industry={current.slug}
-            className="group relative overflow-hidden rounded-2xl border border-[#BAE6FD] bg-white p-6 shadow-[0_20px_48px_-24px_rgba(14,17,22,0.1)] sm:p-8"
+            data-step={workflowStep}
+            data-playing={canAutoRotate ? "true" : "false"}
+            className="rounded-2xl border border-[#E2E6ED] bg-white p-6 shadow-[0_20px_48px_-24px_rgba(14,17,22,0.09)] sm:p-8"
           >
-            <HoverPatternLayer variant={current.pattern} active className="opacity-[0.35]" />
-
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.slug}
                 initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
-                className="relative z-10 space-y-6"
+                transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
+                className="space-y-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="max-w-xl">
                     <span className="inline-flex rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-xs font-semibold text-[#0369A1]">
-                      {current.label}
+                      {current.label} · Example workflow
                     </span>
                     <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[#0E1116]">
                       {current.headline}
@@ -160,12 +334,25 @@ export function LandingIndustries() {
                     </div>
 
                     <div className="mt-3 space-y-2">
-                      <div className="rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-[#0E1116]">
+                      <motion.div
+                        initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.24 }}
+                        className="rounded-lg border border-[#E2E6ED] bg-white px-3 py-2 text-[#0E1116]"
+                      >
                         &ldquo;{current.sampleQuestion}&rdquo;
-                      </div>
-                      <div className="ml-6 rounded-lg border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-2 text-[#0E1116]">
+                      </motion.div>
+                      <motion.div
+                        initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                        animate={{
+                          opacity: workflowStep >= 1 ? 1 : 0.35,
+                          y: 0,
+                        }}
+                        transition={{ duration: 0.26 }}
+                        className="ml-6 rounded-lg border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-2 text-[#0E1116]"
+                      >
                         {current.sampleReply}
-                      </div>
+                      </motion.div>
                     </div>
                   </div>
 
@@ -179,7 +366,10 @@ export function LandingIndustries() {
                         <motion.div
                           key={row.title}
                           initial={reducedMotion ? false : { opacity: 0, x: 8 }}
-                          animate={{ opacity: 1, x: 0 }}
+                          animate={{
+                            opacity: workflowStep >= idx + 1 ? 1 : 0.45,
+                            x: 0,
+                          }}
                           transition={{ delay: idx * 0.08, duration: 0.25 }}
                           className="flex items-center justify-between gap-2 rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] px-3 py-2.5"
                         >
@@ -194,7 +384,14 @@ export function LandingIndustries() {
                       ))}
                     </div>
 
-                    <div className="mt-3 flex items-center gap-2 rounded-lg bg-[#FEF9C3]/75 px-3 py-2 text-[11.5px] font-semibold text-[#0E1116]">
+                    <div
+                      className={cn(
+                        "mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-[11.5px] font-semibold transition-colors",
+                        workflowStep >= 3
+                          ? "bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]"
+                          : "bg-[#F5F6F8] text-[#4B5563]",
+                      )}
+                    >
                       <CheckCircle2 className="size-3.5 shrink-0 text-[#0E1116]" aria-hidden="true" />
                       <span>{current.outcomeLabel}</span>
                     </div>
@@ -203,21 +400,41 @@ export function LandingIndustries() {
 
                 {/* Animated Sequential 4-Step Flow Strip */}
                 <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-                  {current.steps.map((step, i) => (
-                    <motion.div
-                      key={step.title}
-                      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.035, duration: 0.2 }}
-                      className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8]/80 p-3.5"
-                    >
-                      <span className="font-mono text-[11px] font-semibold text-[#0369A1]">
-                        Step 0{i + 1}
-                      </span>
-                      <p className="mt-1 text-xs font-semibold text-[#0E1116]">{step.title}</p>
-                      <p className="mt-1 text-[11px] leading-snug text-[#4B5563]">{step.note}</p>
-                    </motion.div>
-                  ))}
+                  {current.steps.map((step, i) => {
+                    const stepActive = workflowStep >= i;
+                    const stepCurrent = workflowStep === i;
+                    return (
+                      <motion.div
+                        key={step.title}
+                        initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{
+                          opacity: stepActive ? 1 : 0.55,
+                          y: 0,
+                          scale: !reducedMotion && stepCurrent ? 1.015 : 1,
+                        }}
+                        transition={{ delay: i * 0.035, duration: 0.2 }}
+                        className={cn(
+                          "rounded-xl border p-3.5 transition-colors",
+                          stepCurrent
+                            ? "border-[#EAB308] bg-white ring-2 ring-[#FEF9C3]"
+                            : stepActive
+                              ? "border-[#BAE6FD] bg-[#F5F6F8]"
+                              : "border-[#E2E6ED] bg-[#F5F6F8]/70",
+                        )}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] font-semibold text-[#0369A1]">
+                            Step 0{i + 1}
+                          </span>
+                          {stepActive ? (
+                            <Check className="size-3 text-[#15803D]" aria-hidden="true" />
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-xs font-semibold text-[#0E1116]">{step.title}</p>
+                        <p className="mt-1 text-[11px] leading-snug text-[#4B5563]">{step.note}</p>
+                      </motion.div>
+                    );
+                  })}
                 </div>
 
                 <Link
@@ -261,7 +478,7 @@ export function LandingPricingOverview() {
             transition={{ duration: 0.48, ease: EASING.emphasizedOut }}
             className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#0E1116] sm:text-4xl"
           >
-            Simple plans. No confusing costs.
+            Simple plans. Clear costs.
           </motion.h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
             {BILLING_TRANSPARENCY.summary} {BILLING_TRANSPARENCY.metaCharges}
@@ -277,13 +494,20 @@ export function LandingPricingOverview() {
                 type="button"
                 onClick={() => setInterval(mode)}
                 className={cn(
-                  "rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                  active
-                    ? "bg-[#FACC15] text-[#0E1116]"
-                    : "text-[#4B5563] hover:text-[#0E1116]",
+                  "relative rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                  active ? "text-[#0E1116]" : "text-[#4B5563] hover:text-[#0E1116]",
                 )}
               >
-                {mode === "monthly" ? "Monthly" : "Annual (Save ~17%)"}
+                {active ? (
+                  <motion.span
+                    layoutId={reducedMotion ? undefined : "landing-pricing-interval"}
+                    transition={SPRING.snappy}
+                    className="absolute inset-0 rounded-lg bg-[#FACC15]"
+                  />
+                ) : null}
+                <span className="relative z-10">
+                  {mode === "monthly" ? "Monthly" : "Annual (Save ~17%)"}
+                </span>
               </button>
             );
           })}
@@ -379,7 +603,7 @@ export function LandingFaqSection() {
   return (
     <section
       id="faq"
-      className="border-t border-[#E2E6ED] bg-white py-16 sm:py-24"
+      className="border-t border-[#E2E6ED] py-16 sm:py-24"
     >
       <div className="mx-auto grid max-w-[1240px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:px-8">
         <div className="space-y-4">
@@ -402,7 +626,7 @@ export function LandingFaqSection() {
           </Link>
         </div>
 
-        <div className="divide-y divide-[#E2E6ED] border-y border-[#E2E6ED]">
+        <div className="divide-y divide-[#E2E6ED] rounded-2xl border border-[#E2E6ED] bg-white px-6 py-2">
           {VERIFIED_FAQS.map((item) => {
             const isOpen = openId === item.id;
             return (
@@ -465,7 +689,14 @@ export function LandingClosingAndFooter() {
           ref={ctaRef}
           className="relative overflow-hidden rounded-2xl border border-[#EAB308] bg-[#FACC15] p-8 sm:p-14"
         >
-          <HeroHalftoneCanvas variant="closing" className="opacity-35" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-35"
+            style={{
+              backgroundImage: "radial-gradient(circle, rgba(14, 17, 22, 0.22) 1.2px, transparent 1.2px)",
+              backgroundSize: "20px 20px",
+            }}
+          />
 
           <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
             <div>
@@ -530,18 +761,24 @@ export function LandingClosingAndFooter() {
         </div>
       </section>
 
-      <footer className="border-t border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116]">
+      <footer className="border-t border-[#E2E6ED] bg-[#F5F6F8]/90 text-[#0E1116]">
         <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-[1.2fr_1.8fr]">
             <div className="max-w-sm space-y-4">
-              <p className="font-display text-4xl font-bold tracking-[-0.04em] text-[#0E1116]">
-                Zest<span className="text-[#EAB308]">.</span>
-              </p>
+              <Link
+                href="/"
+                aria-label="Go to Zest homepage"
+                className="inline-flex w-fit flex-col gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none"
+              >
+                <span className="font-display text-4xl font-bold tracking-[-0.04em] text-[#0E1116]">
+                  Zest<span className="text-[#EAB308]">.</span>
+                </span>
+                <ZestLogo variant="horizontal" size="sm" />
+              </Link>
               <p className="text-sm leading-relaxed text-[#4B5563]">
                 Shared WhatsApp inbox, customer profiles, sales pipelines, and consent-aware
                 follow-ups connected through the official WhatsApp Business Cloud API.
               </p>
-              <ZestLogo variant="horizontal" size="sm" />
             </div>
 
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">

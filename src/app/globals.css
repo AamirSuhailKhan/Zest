@@ -498,3 +498,69 @@ html[data-mode="dark"] .zest-marketing {
     animation: none;
   }
 }
+
+/* ============================================================
+ * GLOBAL PUBLIC WEBSITE BACKGROUND (#F5F6F8 + #FACC15 dot matrix)
+ * One restrained, consistent architectural layer shared across all
+ * public pages — never applied inside individual cards or tables.
+ * ============================================================ */
+.zl-global-bg {
+  --zest-gx: 50vw;
+  --zest-gy: 32vh;
+  --zest-bg-active: 0;
+}
+
+.zl-global-bg-base {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(234, 179, 8, 0.28) 1.25px, transparent 1.25px),
+    radial-gradient(circle, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px, 44px 44px;
+  background-position: 0 0, 11px 11px;
+  opacity: 0.52;
+}
+
+.zl-global-bg--subtle .zl-global-bg-base {
+  opacity: 0.34;
+}
+
+.zl-global-bg-yellow {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(250, 204, 21, 0.92) 1.45px,
+    rgba(234, 179, 8, 0.36) 2px,
+    transparent 2.2px
+  );
+  background-size: 22px 22px;
+  opacity: calc(var(--zest-bg-active, 0) * 0.95);
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+  -webkit-mask-image: radial-gradient(
+    290px circle at var(--zest-gx, 50vw) var(--zest-gy, 32vh),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.45) 48%,
+    transparent 80%
+  );
+  mask-image: radial-gradient(
+    290px circle at var(--zest-gx, 50vw) var(--zest-gy, 32vh),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.45) 48%,
+    transparent 80%
+  );
+}
+
+.zl-global-bg--subtle .zl-global-bg-yellow {
+  opacity: calc(var(--zest-bg-active, 0) * 0.55);
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .zl-global-bg-base {
+    opacity: 0.42;
+  }
+  .zl-global-bg-yellow {
+    display: none;
+  }
+}

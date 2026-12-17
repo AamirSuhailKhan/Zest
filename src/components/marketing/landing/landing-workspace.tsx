@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  GitBranch,
   Inbox,
   Kanban,
   Lock,
   Megaphone,
+  Pause,
+  Play,
   RotateCcw,
   Send,
   ShieldAlert,
@@ -21,9 +26,8 @@ import {
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { EASING, SPRING, VIEWPORT_REVEAL, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { HoverPatternLayer } from "./landing-patterns";
 
-type WorkspaceTab = "inbox" | "customers" | "pipeline" | "campaigns" | "ai";
+type WorkspaceTab = "inbox" | "customers" | "pipeline" | "automation" | "campaigns" | "ai";
 
 interface DemoMessage {
   id: string;
@@ -50,12 +54,71 @@ interface DemoDeal {
   stage: "New enquiry" | "Qualified" | "Visit scheduled" | "Closed deal";
 }
 
-const TABS = [
-  { id: "inbox", label: "Shared inbox", icon: Inbox },
-  { id: "customers", label: "Customer profiles", icon: Users },
-  { id: "pipeline", label: "Sales pipeline", icon: Kanban },
-  { id: "campaigns", label: "Campaigns", icon: Megaphone },
-  { id: "ai", label: "AI assistance", icon: Sparkles },
+interface WorkspaceTabMeta {
+  id: WorkspaceTab;
+  stepNumber: string;
+  shortLabel: string;
+  title: string;
+  blurb: string;
+  durationMs: number;
+  icon: typeof Inbox;
+}
+
+const WORKSPACE_TABS: readonly WorkspaceTabMeta[] = [
+  {
+    id: "inbox",
+    stepNumber: "01",
+    shortLabel: "Inbox",
+    title: "Shared inbox",
+    blurb: "Manage all customer messages",
+    durationMs: 5000,
+    icon: Inbox,
+  },
+  {
+    id: "customers",
+    stepNumber: "02",
+    shortLabel: "Customers",
+    title: "Customer profiles",
+    blurb: "Keep customer information organized",
+    durationMs: 5000,
+    icon: Users,
+  },
+  {
+    id: "pipeline",
+    stepNumber: "03",
+    shortLabel: "Sales",
+    title: "Sales pipeline",
+    blurb: "See where every deal stands",
+    durationMs: 5000,
+    icon: Kanban,
+  },
+  {
+    id: "automation",
+    stepNumber: "04",
+    shortLabel: "Automation",
+    title: "Automation",
+    blurb: "Make routine work easier",
+    durationMs: 7000,
+    icon: GitBranch,
+  },
+  {
+    id: "campaigns",
+    stepNumber: "05",
+    shortLabel: "Campaigns",
+    title: "Campaigns",
+    blurb: "Keep customers informed",
+    durationMs: 5000,
+    icon: Megaphone,
+  },
+  {
+    id: "ai",
+    stepNumber: "06",
+    shortLabel: "AI",
+    title: "AI assistance",
+    blurb: "Get help writing replies",
+    durationMs: 5000,
+    icon: Sparkles,
+  },
 ] as const;
 
 const INITIAL_THREADS: DemoThread[] = [
@@ -64,20 +127,14 @@ const INITIAL_THREADS: DemoThread[] = [
     name: "Rohan Kulkarni",
     company: "Crestline Homes (Example data)",
     unread: true,
-    assignee: "Ananya Sharma",
-    windowText: "22h left in 24h reply window",
+    assignee: "Needs an owner",
+    windowText: "23h left in 24h reply window",
     messages: [
       {
         id: "m1",
         sender: "customer",
-        text: "Hi, is Saturday 11 AM available for a walkthrough at Block B?",
+        text: "Hi, is Saturday 11 AM open for a walkthrough at Block B?",
         time: "10:14 AM",
-      },
-      {
-        id: "m2",
-        sender: "note",
-        text: "Private team note: Prefers covered parking access near East Gate.",
-        time: "10:15 AM",
       },
     ],
   },
@@ -98,7 +155,7 @@ const INITIAL_THREADS: DemoThread[] = [
       {
         id: "m4",
         sender: "agent",
-        text: "Yes Meera! Our evening batch begins Monday at 6 PM.",
+        text: "Yes Meera! Our evening batch starts Monday at 6 PM.",
         time: "9:34 AM",
       },
     ],
@@ -118,7 +175,7 @@ const INITIAL_DEALS: DemoDeal[] = [
     title: "Block B Property Viewing",
     contact: "Rohan Kulkarni",
     valueInr: 120000,
-    stage: "Qualified",
+    stage: "New enquiry",
   },
   {
     id: "d3",
@@ -139,38 +196,258 @@ const PIPELINE_STAGES: DemoDeal["stage"][] = [
 const SUGGESTED_AI_REPLY =
   "Hi Rohan, yes—Saturday 11 AM at Crestline Block B is open. East Gate visitor parking is included. Shall I confirm your walkthrough?";
 
+interface PlaybackState {
+  tabIdx: number;
+  subStep: 0 | 1 | 2 | 3;
+  playing: boolean;
+  interacted: boolean;
+  cycleKey: number;
+}
+
+type PlaybackAction =
+  | { type: "NEXT_SUBSTEP" }
+  | { type: "SELECT_TAB"; index: number; keepPlaying?: boolean; finalStep?: boolean }
+  | { type: "STEP_TAB"; delta: -1 | 1; finalStep?: boolean }
+  | { type: "TOGGLE_PLAY" }
+  | { type: "USER_INTERACT" }
+  | { type: "REPLAY" };
+
+function playbackReducer(state: PlaybackState, action: PlaybackAction): PlaybackState {
+  switch (action.type) {
+    case "NEXT_SUBSTEP": {
+      if (state.subStep < 3) {
+        return { ...state, subStep: (state.subStep + 1) as 0 | 1 | 2 | 3 };
+      }
+      return {
+        ...state,
+        tabIdx: (state.tabIdx + 1) % WORKSPACE_TABS.length,
+        subStep: 0,
+      };
+    }
+    case "SELECT_TAB": {
+      const clamped = Math.max(0, Math.min(WORKSPACE_TABS.length - 1, action.index));
+      return {
+        ...state,
+        tabIdx: clamped,
+        subStep: action.finalStep ? 3 : 0,
+        playing: action.keepPlaying ?? state.playing,
+        interacted: false,
+        cycleKey: state.cycleKey + 1,
+      };
+    }
+    case "STEP_TAB": {
+      const next = (state.tabIdx + action.delta + WORKSPACE_TABS.length) % WORKSPACE_TABS.length;
+      return {
+        ...state,
+        tabIdx: next,
+        subStep: action.finalStep ? 3 : 0,
+        interacted: false,
+        cycleKey: state.cycleKey + 1,
+      };
+    }
+    case "TOGGLE_PLAY":
+      return {
+        ...state,
+        playing: !state.playing,
+        interacted: false,
+      };
+    case "USER_INTERACT":
+      return {
+        ...state,
+        playing: false,
+        interacted: true,
+      };
+    case "REPLAY":
+      return {
+        tabIdx: 0,
+        subStep: 0,
+        playing: true,
+        interacted: false,
+        cycleKey: state.cycleKey + 1,
+      };
+  }
+}
+
 export function LandingWorkspace() {
   const reducedMotion = useReducedMotion();
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("inbox");
+  const sectionRef = useRef<HTMLElement>(null);
 
+  const [isVisible, setIsVisible] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(true);
+
+  const [playback, dispatch] = useReducer(playbackReducer, {
+    tabIdx: 0,
+    subStep: reducedMotion ? 3 : 0,
+    playing: !reducedMotion,
+    interacted: false,
+    cycleKey: 0,
+  });
+
+  const activeMeta = WORKSPACE_TABS[playback.tabIdx];
+  const activeTab = activeMeta.id;
+
+  // Interactive editable state (stays isolated in browser memory; pauses autoplay when edited)
   const [threads, setThreads] = useState<DemoThread[]>(INITIAL_THREADS);
   const [selectedThreadId, setSelectedThreadId] = useState("rohan");
   const [composerMode, setComposerMode] = useState<"agent" | "note">("agent");
   const [composerText, setComposerText] = useState("");
-
   const [customerTags, setCustomerTags] = useState<string[]>([
     "Site Visit",
     "Bengaluru",
-    "Saturday 11 AM",
   ]);
-  const [timelineEvents, setTimelineEvents] = useState<string[]>([
-    "10:14 AM · Incoming message received from Rohan Kulkarni",
-    "10:15 AM · Conversation assigned to Ananya Sharma",
-    "10:18 AM · Opportunity tracked under Qualified stage",
-  ]);
-
-  const [deals, setDeals] = useState<DemoDeal[]>(INITIAL_DEALS);
-
+  const [customTimelineNote, setCustomTimelineNote] = useState<string | null>(null);
+  const [manualDeals, setManualDeals] = useState<DemoDeal[] | null>(null);
+  const [autoScenario, setAutoScenario] = useState<"open" | "closed">("open");
   const [sampleLead, setSampleLead] = useState<"Rohan" | "Meera">("Rohan");
-  const [campaignChecked, setCampaignChecked] = useState(false);
+  const [campaignChecked, setCampaignChecked] = useState<boolean | null>(null);
+  const [manualAiDraft, setManualAiDraft] = useState<string | null>(null);
+  const [aiApproved, setAiApproved] = useState<boolean | null>(null);
+  const [aiStreamState, setAiStreamState] = useState<{ cycleKey: number; chars: number }>({
+    cycleKey: -1,
+    chars: 0,
+  });
 
-  const [aiDrafted, setAiDrafted] = useState("");
-  const [aiStreaming, setAiStreaming] = useState(false);
-  const [aiApproved, setAiApproved] = useState(false);
+  // Observe section visibility cleanly
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = window.requestAnimationFrame(() => setIsVisible(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setIsVisible(entries[0].isIntersecting);
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-  const selectedThread = threads.find((t) => t.id === selectedThreadId) ?? threads[0];
+  // Pause automatically when browser tab is hidden
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVis = () => setIsPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  const canRunAutoplay =
+    !reducedMotion &&
+    playback.playing &&
+    !playback.interacted &&
+    isVisible &&
+    isPageVisible;
+
+  // Single coordinated stage timer advancing subStep 0 -> 1 -> 2 -> 3 -> next tab
+  useEffect(() => {
+    if (!canRunAutoplay) return;
+    const stepDuration = Math.round(activeMeta.durationMs / 4);
+    const id = window.setTimeout(() => {
+      dispatch({ type: "NEXT_SUBSTEP" });
+    }, stepDuration);
+    return () => window.clearTimeout(id);
+  }, [canRunAutoplay, playback.tabIdx, playback.subStep, playback.cycleKey, activeMeta.durationMs]);
+
+  // Smooth local typewriter stream inside AI tab (zero real API requests)
+  useEffect(() => {
+    if (activeTab !== "ai" || manualAiDraft !== null || reducedMotion || playback.subStep !== 1) {
+      return;
+    }
+    let idx = 8;
+    const key = playback.cycleKey;
+    const interval = window.setInterval(() => {
+      idx += 8;
+      if (idx >= SUGGESTED_AI_REPLY.length) {
+        setAiStreamState({ cycleKey: key, chars: SUGGESTED_AI_REPLY.length });
+        window.clearInterval(interval);
+      } else {
+        setAiStreamState({ cycleKey: key, chars: idx });
+      }
+    }, 28);
+    return () => window.clearInterval(interval);
+  }, [activeTab, playback.subStep, playback.cycleKey, reducedMotion, manualAiDraft]);
+
+  // Derived stage states driven seamlessly by subStep when autoplay runs
+  const s = playback.subStep;
+
+  // Stage 1 derived messages/assignment for Rohan
+  const selectedThreadBase = threads.find((t) => t.id === selectedThreadId) ?? threads[0];
+  const derivedThread: DemoThread =
+    selectedThreadBase.id !== "rohan" || selectedThreadBase.messages.length > 1
+      ? selectedThreadBase
+      : {
+          ...selectedThreadBase,
+          unread: s === 0,
+          assignee: s >= 2 ? "Ananya Sharma" : "Needs an owner",
+          messages: [
+            ...selectedThreadBase.messages,
+            ...(s >= 2
+              ? [
+                  {
+                    id: "auto-note",
+                    sender: "note" as const,
+                    text: "Private team note: East Gate visitor parking approved for Saturday.",
+                    time: "10:15 AM",
+                  },
+                ]
+              : []),
+            ...(s >= 3
+              ? [
+                  {
+                    id: "auto-reply",
+                    sender: "agent" as const,
+                    text: "Hi Rohan! Yes, Saturday 11 AM is open. Assigned Ananya to meet you at Block B.",
+                    time: "10:16 AM",
+                  },
+                ]
+              : []),
+          ],
+        };
+
+  // Stage 2 derived tags & activity history
+  const visibleTags = playback.interacted
+    ? customerTags
+    : s >= 1
+      ? ["Site Visit", "Bengaluru", "Saturday 11 AM"]
+      : ["Site Visit"];
+  const visibleTimeline = [
+    ...(customTimelineNote ? [customTimelineNote] : []),
+    ...(s >= 3 ? ["Next action · Share East Gate pass on Saturday morning"] : []),
+    ...(s >= 2 ? ["10:15 AM · Conversation assigned to Ananya Sharma"] : []),
+    "10:14 AM · Incoming message received from Rohan Kulkarni",
+  ];
+
+  // Stage 3 derived pipeline board
+  const activeDeals: DemoDeal[] =
+    manualDeals ??
+    INITIAL_DEALS.map((deal) => {
+      if (deal.id !== "d2") return deal;
+      if (s === 0) return { ...deal, stage: "New enquiry" };
+      if (s === 1) return { ...deal, stage: "Qualified" };
+      return { ...deal, stage: "Visit scheduled" };
+    });
+
+  // Stage 5 derived campaign state
+  const isCampaignVerified = campaignChecked ?? s >= 2;
+  const isCampaignSentSummary = campaignChecked ?? s >= 3;
+
+  // Stage 6 derived AI draft
+  const aiChars =
+    reducedMotion || s >= 2
+      ? SUGGESTED_AI_REPLY.length
+      : s === 0
+        ? 0
+        : aiStreamState.cycleKey === playback.cycleKey
+          ? aiStreamState.chars
+          : 0;
+  const displayedAiDraft =
+    manualAiDraft !== null ? manualAiDraft : SUGGESTED_AI_REPLY.slice(0, aiChars);
+  const isAiApproved = aiApproved ?? s >= 3;
 
   const handleSelectThread = (id: string) => {
+    dispatch({ type: "USER_INTERACT" });
     setSelectedThreadId(id);
     setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, unread: false } : t)));
   };
@@ -178,9 +455,10 @@ export function LandingWorkspace() {
   const handleSendSampleMessage = () => {
     const clean = composerText.trim();
     if (!clean) return;
+    dispatch({ type: "USER_INTERACT" });
     setThreads((prev) =>
       prev.map((t) =>
-        t.id === selectedThread.id
+        t.id === selectedThreadBase.id
           ? {
               ...t,
               unread: false,
@@ -200,59 +478,50 @@ export function LandingWorkspace() {
     setComposerText("");
   };
 
-  const handleAddSampleEnquiry = () => {
-    setTimelineEvents((prev) => [
-      "Just now · Follow-up note logged (East Gate brochure shared)",
-      ...prev.slice(0, 4),
-    ]);
-  };
-
   const moveDeal = (dealId: string, dir: -1 | 1) => {
-    setDeals((prev) =>
-      prev.map((d) => {
+    dispatch({ type: "USER_INTERACT" });
+    setManualDeals((prev) => {
+      const source = prev ?? activeDeals;
+      return source.map((d) => {
         if (d.id !== dealId) return d;
         const idx = PIPELINE_STAGES.indexOf(d.stage);
         const nextIdx = Math.max(0, Math.min(PIPELINE_STAGES.length - 1, idx + dir));
         return { ...d, stage: PIPELINE_STAGES[nextIdx] };
-      }),
-    );
+      });
+    });
   };
-
-  useEffect(() => {
-    if (!aiStreaming || reducedMotion) return;
-    let idx = 0;
-    const interval = window.setInterval(() => {
-      idx += 5;
-      setAiDrafted(SUGGESTED_AI_REPLY.slice(0, idx));
-      if (idx >= SUGGESTED_AI_REPLY.length) {
-        window.clearInterval(interval);
-        setAiStreaming(false);
-      }
-    }, 22);
-    return () => window.clearInterval(interval);
-  }, [aiStreaming, reducedMotion]);
 
   const resetAll = () => {
     setThreads(INITIAL_THREADS);
     setSelectedThreadId("rohan");
     setComposerText("");
-    setCustomerTags(["Site Visit", "Bengaluru", "Saturday 11 AM"]);
-    setDeals(INITIAL_DEALS);
-    setCampaignChecked(false);
-    setAiDrafted("");
-    setAiApproved(false);
-    setAiStreaming(false);
+    setCustomerTags(["Site Visit", "Bengaluru"]);
+    setCustomTimelineNote(null);
+    setManualDeals(null);
+    setAutoScenario("open");
+    setCampaignChecked(null);
+    setManualAiDraft(null);
+    setAiApproved(null);
+    dispatch({ type: "REPLAY" });
   };
+
+  const progressFraction = (playback.subStep + 1) / 4;
 
   return (
     <section
+      ref={sectionRef}
       id="workbench"
+      data-testid="workspace-section"
+      data-tab={activeTab}
+      data-substep={playback.subStep}
+      data-playing={canRunAutoplay ? "true" : "false"}
+      aria-label="Daily workspace interactive demonstration"
       className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
     >
-      <div className="flex flex-col justify-between gap-4 border-b border-[#E2E6ED] pb-6 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#E2E6ED] pb-6 lg:flex-row lg:items-end">
         <div>
           <p className="text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-            Try It Yourself
+            Interactive demo — example data
           </p>
           <motion.h2
             initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -261,60 +530,138 @@ export function LandingWorkspace() {
             transition={{ duration: 0.48, ease: EASING.emphasizedOut }}
             className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#0E1116] sm:text-4xl"
           >
-            Click through your daily Zest workspace.
+            See what your day looks like with Zest.
           </motion.h2>
           <p className="mt-2 max-w-2xl text-sm text-[#4B5563]">
-            Interactive demo with example data. Changes stay right inside your browser—nothing is
-            sent to real phone numbers.
+            From the first customer message to the next follow-up, see how everything works together.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={resetAll}
-          className="inline-flex h-9 w-fit items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-3.5 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
-        >
-          <RotateCcw className="size-3.5" aria-hidden="true" />
-          <span>Reset example data</span>
-        </button>
+        {/* Coordinated Playback Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1 rounded-lg border border-[#E2E6ED] bg-white p-1">
+            <button
+              type="button"
+              data-testid="workspace-prev-btn"
+              onClick={() => dispatch({ type: "STEP_TAB", delta: -1, finalStep: reducedMotion })}
+              aria-label="Previous workspace stage"
+              className="inline-flex size-7 items-center justify-center rounded-md text-[#4B5563] transition-colors hover:bg-[#F5F6F8] hover:text-[#0E1116]"
+            >
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="workspace-pause-btn"
+              onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
+              aria-label={!reducedMotion && playback.playing && !playback.interacted ? "Pause walkthrough" : "Resume walkthrough"}
+              className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-[#0E1116] transition-colors hover:bg-[#F5F6F8]"
+            >
+              {!reducedMotion && playback.playing && !playback.interacted ? (
+                <>
+                  <Pause className="size-3.5" aria-hidden="true" />
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="size-3.5" aria-hidden="true" />
+                  <span>Play</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              data-testid="workspace-next-btn"
+              onClick={() => dispatch({ type: "STEP_TAB", delta: 1, finalStep: reducedMotion })}
+              aria-label="Next workspace stage"
+              className="inline-flex size-7 items-center justify-center rounded-md text-[#4B5563] transition-colors hover:bg-[#F5F6F8] hover:text-[#0E1116]"
+            >
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            data-testid="workspace-replay-btn"
+            onClick={resetAll}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-3 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
+          >
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            <span>Replay</span>
+          </button>
+        </div>
       </div>
 
-      {/* 5-Tab Switcher */}
+      {/* 6-Stage Switcher with active progress bar */}
       <div
         role="tablist"
-        aria-label="Workspace features"
-        className="mt-6 flex flex-wrap gap-1.5 border-b border-[#E2E6ED] pb-3"
+        aria-label="Workspace modules"
+        className="mt-6 grid grid-cols-2 gap-2 border-b border-[#E2E6ED] pb-4 sm:grid-cols-3 lg:grid-cols-6"
       >
-        {TABS.map((tab) => {
+        {WORKSPACE_TABS.map((tab, idx) => {
           const Icon = tab.icon;
-          const active = activeTab === tab.id;
+          const active = idx === playback.tabIdx;
           return (
             <button
               key={tab.id}
               type="button"
               role="tab"
+              data-testid={`workspace-tab-${tab.id}`}
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => dispatch({ type: "SELECT_TAB", index: idx, finalStep: reducedMotion })}
               className={cn(
-                "relative inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors",
-                active ? "text-[#0E1116]" : "text-[#4B5563] hover:bg-white hover:text-[#0E1116]",
+                "relative flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-colors",
+                active
+                  ? "border-[#BAE6FD] bg-white text-[#0E1116] shadow-xs"
+                  : "border-[#E2E6ED] bg-white/75 text-[#4B5563] hover:bg-white hover:text-[#0E1116]",
               )}
             >
+              <div className="flex w-full items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E1116]">
+                  <Icon
+                    className={cn("size-3.5", active ? "text-[#0369A1]" : "text-[#64748B]")}
+                    aria-hidden="true"
+                  />
+                  <span>{tab.shortLabel}</span>
+                </span>
+                <span className="font-mono text-[10px] font-semibold text-[#64748B]">
+                  {tab.stepNumber}
+                </span>
+              </div>
+              <span className="mt-1 line-clamp-1 text-[11px] text-[#4B5563]">{tab.blurb}</span>
+
               {active ? (
-                <motion.span
-                  layoutId={reducedMotion ? undefined : "workspace-tab-bg"}
-                  transition={SPRING.snappy}
-                  className="absolute inset-0 rounded-lg border border-[#EAB308] bg-[#FACC15]"
-                />
+                <span
+                  aria-hidden="true"
+                  className="mt-2 block h-1 w-full overflow-hidden rounded-full bg-[#E2E6ED]"
+                >
+                  <motion.span
+                    className="block h-full origin-left rounded-full bg-[#FACC15]"
+                    animate={{ scaleX: progressFraction }}
+                    transition={{ duration: 0.28, ease: EASING.emphasizedOut }}
+                  />
+                </span>
               ) : null}
-              <Icon className="relative z-10 size-3.5" aria-hidden="true" />
-              <span className="relative z-10">{tab.label}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white shadow-[0_18px_46px_-24px_rgba(14,17,22,0.1)]">
+      {/* Interactive Workspace Window — calm solid white canvas */}
+      <div className="mt-5 overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white shadow-[0_20px_50px_-24px_rgba(14,17,22,0.1)]">
+        {/* Stage Status Sub-bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6ED] bg-[#F5F6F8] px-5 py-2.5 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex rounded bg-[#FEF9C3] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#0E1116] ring-1 ring-[#FDE047]">
+              {activeMeta.stepNumber} / 06
+            </span>
+            <span className="font-semibold text-[#0E1116]">{activeMeta.title}</span>
+            <span className="hidden text-[#4B5563] sm:inline">· {activeMeta.blurb}</span>
+          </div>
+          <span className="text-[11px] font-medium text-[#4B5563]">
+            Interactive demo — example data
+          </span>
+        </div>
+
         <AnimatePresence mode="wait">
           {/* 1. SHARED INBOX */}
           {activeTab === "inbox" ? (
@@ -332,68 +679,81 @@ export function LandingWorkspace() {
                     All your messages. One place.
                   </h3>
                   <p className="mt-1 text-xs text-[#4B5563]">
-                    Select a customer chat to read messages and assign a teammate.
+                    Watch messages arrive, assign an owner, and keep private team notes.
                   </p>
                 </div>
-                {threads.map((thread) => (
-                  <button
-                    key={thread.id}
-                    type="button"
-                    onClick={() => handleSelectThread(thread.id)}
-                    className={cn(
-                      "w-full p-4 text-left transition-colors",
-                      selectedThread.id === thread.id
-                        ? "bg-white ring-1 ring-inset ring-[#BAE6FD]"
-                        : "hover:bg-white/70",
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#0E1116]">{thread.name}</span>
-                      {thread.unread ? (
-                        <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[10px] font-bold text-[#0E1116]">
-                          New
+                {threads.map((thread) => {
+                  const isSelected = selectedThreadBase.id === thread.id;
+                  const threadShown = isSelected ? derivedThread : thread;
+                  return (
+                    <button
+                      key={thread.id}
+                      type="button"
+                      onClick={() => handleSelectThread(thread.id)}
+                      className={cn(
+                        "w-full p-4 text-left transition-colors",
+                        isSelected
+                          ? "bg-white ring-1 ring-inset ring-[#BAE6FD]"
+                          : "hover:bg-white/70",
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-[#0E1116]">
+                          {threadShown.name}
                         </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-1 truncate text-xs text-[#4B5563]">
-                      {thread.messages[thread.messages.length - 1]?.text}
-                    </p>
-                    <span className="mt-1.5 block text-[11px] font-medium text-[#0369A1]">
-                      Owner: {thread.assignee}
-                    </span>
-                  </button>
-                ))}
+                        {threadShown.unread ? (
+                          <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[10px] font-bold text-[#0E1116]">
+                            New
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 truncate text-xs text-[#4B5563]">
+                        {threadShown.messages[threadShown.messages.length - 1]?.text}
+                      </p>
+                      <span className="mt-1.5 block text-[11px] font-medium text-[#0369A1]">
+                        Owner: {threadShown.assignee}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="group relative flex min-h-[380px] min-w-0 flex-col justify-between p-5">
-                <HoverPatternLayer variant="inbox" className="opacity-[0.22]" />
-
-                <div className="relative z-10">
+              <div className="flex min-h-[380px] min-w-0 flex-col justify-between bg-white p-5">
+                <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6ED] pb-3">
                     <div>
-                      <p className="text-sm font-semibold text-[#0E1116]">{selectedThread.name}</p>
-                      <p className="text-xs text-[#4B5563]">{selectedThread.company}</p>
+                      <p className="text-sm font-semibold text-[#0E1116]">{derivedThread.name}</p>
+                      <p className="text-xs text-[#4B5563]">{derivedThread.company}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <select
                         aria-label="Assign teammate"
-                        value={selectedThread.assignee}
+                        value={derivedThread.assignee}
                         onChange={(e) => {
+                          dispatch({ type: "USER_INTERACT" });
                           const next = e.target.value;
                           setThreads((prev) =>
                             prev.map((t) =>
-                              t.id === selectedThread.id ? { ...t, assignee: next } : t,
+                              t.id === selectedThreadBase.id ? { ...t, assignee: next } : t,
                             ),
                           );
                         }}
                         className="h-8 rounded-md border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 text-xs font-medium text-[#0E1116]"
                       >
+                        <option value="Needs an owner">Needs an owner</option>
                         <option value="Ananya Sharma">Ananya Sharma</option>
                         <option value="Vikram Rao">Vikram Rao</option>
                         <option value="Priya Nair">Priya Nair</option>
                       </select>
-                      <span className="rounded-md bg-[#E0F2FE] px-2.5 py-1 text-[11px] font-semibold text-[#0369A1]">
-                        {selectedThread.windowText}
+                      <span
+                        className={cn(
+                          "rounded-md px-2.5 py-1 text-[11px] font-semibold",
+                          s >= 3
+                            ? "bg-[#DCFCE7] text-[#15803D]"
+                            : "bg-[#E0F2FE] text-[#0369A1]",
+                        )}
+                      >
+                        {s >= 3 ? "Team replied ✓" : derivedThread.windowText}
                       </span>
                     </div>
                   </div>
@@ -402,82 +762,91 @@ export function LandingWorkspace() {
                     className="mt-4 max-h-[210px] space-y-2.5 overflow-y-auto pr-1"
                     data-lenis-prevent
                   >
-                    {selectedThread.messages.map((msg) => (
-                      <motion.div
-                        key={msg.id}
-                        initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className={cn(
-                          "max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed",
-                          msg.sender === "customer"
-                            ? "border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116]"
-                            : msg.sender === "note"
-                              ? "border border-[#FDE047] bg-[#FEF9C3]/80 text-[#0E1116]"
-                              : "ml-auto border border-[#BAE6FD] bg-[#E0F2FE] text-[#0E1116]",
-                        )}
-                      >
-                        {msg.sender === "note" ? (
-                          <span className="mb-1 inline-flex items-center gap-1 font-semibold text-[#0E1116]">
-                            <Lock className="size-3" aria-hidden="true" /> Private team note
-                          </span>
-                        ) : null}
-                        <p>{msg.text}</p>
-                        <span className="mt-1 block text-[10px] text-[#4B5563]">{msg.time}</span>
-                      </motion.div>
-                    ))}
+                    <AnimatePresence initial={false}>
+                      {derivedThread.messages.map((msg) => (
+                        <motion.div
+                          key={msg.id}
+                          initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.22 }}
+                          className={cn(
+                            "max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed",
+                            msg.sender === "customer"
+                              ? "border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116]"
+                              : msg.sender === "note"
+                                ? "border border-[#FDE047] bg-[#FEF9C3]/80 text-[#0E1116]"
+                                : "ml-auto border border-[#BAE6FD] bg-[#E0F2FE] text-[#0E1116]",
+                          )}
+                        >
+                          {msg.sender === "note" ? (
+                            <span className="mb-1 inline-flex items-center gap-1 font-semibold text-[#0E1116]">
+                              <Lock className="size-3" aria-hidden="true" />
+                              Private team note
+                            </span>
+                          ) : null}
+                          <p>{msg.text}</p>
+                          <span className="mt-1 block text-[10px] text-[#4B5563]">{msg.time}</span>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
                   </div>
                 </div>
 
-                <div className="relative z-10 mt-4 border-t border-[#E2E6ED] pt-3">
-                  <div className="mb-2 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setComposerMode("agent")}
-                      className={cn(
-                        "rounded-md px-2.5 py-1 text-xs font-semibold",
-                        composerMode === "agent"
-                          ? "bg-[#0E1116] text-white"
-                          : "bg-[#F5F6F8] text-[#4B5563]",
-                      )}
-                    >
-                      Reply to customer
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setComposerMode("note")}
-                      className={cn(
-                        "rounded-md px-2.5 py-1 text-xs font-semibold",
-                        composerMode === "note"
-                          ? "bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]"
-                          : "bg-[#F5F6F8] text-[#4B5563]",
-                      )}
-                    >
-                      Private team note
-                    </button>
+                <div className="mt-4 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-2.5">
+                  <div className="mb-2 flex gap-1.5">
+                    {(
+                      [
+                        { id: "agent", label: "Customer Reply" },
+                        { id: "note", label: "Private Note" },
+                      ] as const
+                    ).map((mode) => (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => {
+                          dispatch({ type: "USER_INTERACT" });
+                          setComposerMode(mode.id);
+                        }}
+                        className={cn(
+                          "rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                          composerMode === mode.id
+                            ? mode.id === "note"
+                              ? "bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]"
+                              : "bg-white text-[#0E1116] shadow-2xs"
+                            : "text-[#4B5563] hover:text-[#0E1116]",
+                        )}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
                   </div>
-
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={composerText}
-                      onChange={(e) => setComposerText(e.target.value)}
+                      onFocus={() => dispatch({ type: "USER_INTERACT" })}
+                      onChange={(e) => {
+                        dispatch({ type: "USER_INTERACT" });
+                        setComposerText(e.target.value);
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") handleSendSampleMessage();
                       }}
                       placeholder={
                         composerMode === "note"
-                          ? "Write a note only your team sees..."
-                          : "Write a reply to test this preview..."
+                          ? "Write a private note for your team..."
+                          : "Type an example reply..."
                       }
-                      className="h-10 flex-1 rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] px-3 text-sm text-[#0E1116]"
+                      aria-label="Example message composer"
+                      className="h-9 flex-1 rounded-lg border border-[#E2E6ED] bg-white px-3 text-xs text-[#0E1116] outline-none focus:border-[#0369A1]"
                     />
                     <button
                       type="button"
                       onClick={handleSendSampleMessage}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#EAB308] bg-[#FACC15] px-4 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#EAB308] bg-[#FACC15] px-3.5 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
                     >
                       <Send className="size-3.5" aria-hidden="true" />
-                      <span>Preview send</span>
+                      <span>Add</span>
                     </button>
                   </div>
                 </div>
@@ -493,33 +862,47 @@ export function LandingWorkspace() {
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
-              className="group relative grid divide-y divide-[#E2E6ED] p-5 sm:p-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 lg:divide-x lg:divide-y-0"
+              className="grid divide-y divide-[#E2E6ED] p-5 sm:p-6 lg:grid-cols-2 lg:divide-x lg:divide-y-0"
             >
-              <HoverPatternLayer variant="crm" className="opacity-[0.22]" />
-
-              <div className="relative z-10 space-y-4 pb-6 lg:pr-8 lg:pb-0">
-                <h3 className="font-display text-xl font-semibold text-[#0E1116]">
-                  Know every customer.
-                </h3>
-                <div className="flex items-center gap-3 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4">
-                  <span className="inline-flex size-11 items-center justify-center rounded-lg bg-[#E0F2FE] text-sm font-bold text-[#0369A1]">
-                    RK
-                  </span>
+              <div className="space-y-4 pb-6 lg:pr-8 lg:pb-0">
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold text-[#0E1116]">Rohan Kulkarni</p>
-                    <p className="text-xs text-[#4B5563]">
-                      +91 98XXX XX214 · Bengaluru (Example data)
+                    <h3 className="font-display text-xl font-semibold text-[#0E1116]">
+                      Know every customer.
+                    </h3>
+                    <p className="mt-1 text-xs text-[#4B5563]">
+                      Customer details, tags, owner, and past enquiries update cleanly beside chats.
                     </p>
                   </div>
+                  <span
+                    className={cn(
+                      "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors",
+                      s >= 1
+                        ? "border-[#BAE6FD] bg-[#E0F2FE] text-[#0369A1]"
+                        : "border-[#E2E6ED] bg-[#F5F6F8] text-[#4B5563]",
+                    )}
+                  >
+                    {s >= 1 ? "Profile synced" : "Loading record"}
+                  </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 text-xs">
                   <div className="rounded-lg border border-[#E2E6ED] bg-white p-3">
-                    <span className="text-[#4B5563]">What they want</span>
-                    <p className="mt-1 font-semibold text-[#0E1116]">Block B Walkthrough</p>
+                    <span className="text-[#4B5563]">Customer</span>
+                    <p className="mt-1 font-semibold text-[#0E1116]">Rohan Kulkarni</p>
                   </div>
                   <div className="rounded-lg border border-[#E2E6ED] bg-white p-3">
-                    <span className="text-[#4B5563]">Estimated deal</span>
+                    <span className="text-[#4B5563]">Team Owner</span>
+                    <p className="mt-1 font-semibold text-[#0369A1]">
+                      {s >= 2 ? "Ananya Sharma" : "Assigning..."}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-[#E2E6ED] bg-white p-3">
+                    <span className="text-[#4B5563]">City</span>
+                    <p className="mt-1 font-semibold text-[#0E1116]">Bengaluru (East)</p>
+                  </div>
+                  <div className="rounded-lg border border-[#E2E6ED] bg-white p-3">
+                    <span className="text-[#4B5563]">Opportunity</span>
                     <p className="mt-1 font-mono font-semibold text-[#0369A1]">
                       ₹1,20,000 (Example)
                     </p>
@@ -530,16 +913,17 @@ export function LandingWorkspace() {
                   <p className="text-xs font-semibold text-[#0E1116]">Customer tags</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {["Site Visit", "Bengaluru", "Saturday 11 AM", "Brochure Sent"].map((tag) => {
-                      const selected = customerTags.includes(tag);
+                      const selected = visibleTags.includes(tag);
                       return (
                         <button
                           key={tag}
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            dispatch({ type: "USER_INTERACT" });
                             setCustomerTags((prev) =>
                               prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag],
-                            )
-                          }
+                            );
+                          }}
                           className={cn(
                             "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
                             selected
@@ -555,12 +939,19 @@ export function LandingWorkspace() {
                 </div>
               </div>
 
-              <div className="relative z-10 pt-6 lg:pt-0 lg:pl-8">
+              <div className="pt-6 lg:pt-0 lg:pl-8">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-[#0E1116]">Activity history</p>
+                  <p className="text-sm font-semibold text-[#0E1116]">
+                    Conversation &amp; next step
+                  </p>
                   <button
                     type="button"
-                    onClick={handleAddSampleEnquiry}
+                    onClick={() => {
+                      dispatch({ type: "USER_INTERACT" });
+                      setCustomTimelineNote(
+                        "Just now · Note added: Customer confirmed East Gate arrival",
+                      );
+                    }}
                     className="rounded-lg border border-[#EAB308] bg-[#FACC15] px-3 py-1.5 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
                   >
                     + Add example note
@@ -569,13 +960,13 @@ export function LandingWorkspace() {
 
                 <div className="mt-4 space-y-2.5">
                   <AnimatePresence initial={false}>
-                    {timelineEvents.map((ev) => (
+                    {visibleTimeline.map((ev) => (
                       <motion.div
                         key={ev}
-                        initial={reducedMotion ? false : { opacity: 0, y: -8 }}
+                        initial={reducedMotion ? false : { opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.22 }}
                         className="flex items-start gap-2.5 rounded-lg border border-[#E2E6ED] bg-[#F5F6F8] px-3.5 py-2.5 text-xs text-[#0E1116]"
                       >
                         <CheckCircle2
@@ -599,33 +990,37 @@ export function LandingWorkspace() {
               animate={{ opacity: 1, y: 0 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
-              className="group relative p-5 sm:p-6"
+              className="p-5 sm:p-6"
             >
-              <HoverPatternLayer variant="pipeline" className="opacity-[0.22]" />
-
-              <div className="relative z-10 flex flex-wrap items-baseline justify-between gap-2 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
                 <div>
                   <h3 className="font-display text-xl font-semibold text-[#0E1116]">
-                    Never lose track of a deal.
+                    Keep track of every opportunity.
                   </h3>
                   <p className="mt-1 text-xs text-[#4B5563]">
-                    Move deals across stages to see how totals update automatically (example
-                    numbers).
+                    Watch Rohan&apos;s walkthrough move through stages while stage totals update
+                    automatically.
                   </p>
                 </div>
+                {s >= 3 && !manualDeals ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] px-3 py-1 text-xs font-semibold text-[#0E1116] ring-1 ring-[#FDE047]">
+                    <Check className="size-3.5" aria-hidden="true" />
+                    <span>Next action: Confirm visit slot</span>
+                  </span>
+                ) : null}
               </div>
 
-              <div className="relative z-10 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
                 {PIPELINE_STAGES.map((stage) => {
-                  const stageDeals = deals.filter((d) => d.stage === stage);
+                  const stageDeals = activeDeals.filter((d) => d.stage === stage);
                   const total = stageDeals.reduce((sum, d) => sum + d.valueInr, 0);
                   return (
                     <div
                       key={stage}
                       className={cn(
-                        "flex min-h-[210px] flex-col rounded-xl border p-3.5",
+                        "flex min-h-[215px] flex-col rounded-xl border p-3.5",
                         stage === "Closed deal"
-                          ? "border-[#EAB308] bg-[#FEF9C3]/55"
+                          ? "border-[#FDE047] bg-[#FEF9C3]/45"
                           : "border-[#E2E6ED] bg-[#F5F6F8]",
                       )}
                     >
@@ -670,7 +1065,7 @@ export function LandingWorkspace() {
                                 type="button"
                                 disabled={deal.stage === PIPELINE_STAGES[PIPELINE_STAGES.length - 1]}
                                 onClick={() => moveDeal(deal.id, 1)}
-                                aria-label={`Advance ${deal.title}`}
+                                aria-label={`Move ${deal.title} forward`}
                                 className="rounded border border-[#E2E6ED] p-1 text-[#0E1116] disabled:opacity-35"
                               >
                                 <ArrowRight className="size-3" aria-hidden="true" />
@@ -686,7 +1081,121 @@ export function LandingWorkspace() {
             </motion.div>
           ) : null}
 
-          {/* 4. CAMPAIGNS */}
+          {/* 4. AUTOMATION */}
+          {activeTab === "automation" ? (
+            <motion.div
+              key="tab-automation"
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
+              className="space-y-5 p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-xl font-semibold text-[#0E1116]">
+                    Make routine work easier.
+                  </h3>
+                  <p className="mt-1 text-xs text-[#4B5563]">
+                    When a customer sends a message, Zest checks what happens next and prepares your
+                    follow-up.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {(["open", "closed"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => {
+                        dispatch({ type: "USER_INTERACT" });
+                        setAutoScenario(mode);
+                      }}
+                      className={cn(
+                        "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
+                        autoScenario === mode
+                          ? "border-[#0369A1] bg-[#E0F2FE] text-[#0369A1]"
+                          : "border-[#E2E6ED] bg-[#F5F6F8] text-[#4B5563]",
+                      )}
+                    >
+                      {mode === "open" ? "Customer replied recently" : "Window closed"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid items-stretch gap-3 md:grid-cols-4">
+                {[
+                  {
+                    step: "01",
+                    title: "New customer message",
+                    detail: "Rohan asks about Saturday 11 AM visit",
+                    active: s >= 0,
+                  },
+                  {
+                    step: "02",
+                    title: "Choose what happens next",
+                    detail: "Checks customer request and 24-hour reply rule",
+                    active: s >= 1,
+                  },
+                  {
+                    step: "03",
+                    title:
+                      autoScenario === "open"
+                        ? "Assign Ananya Sharma"
+                        : "Hold reply safely",
+                    detail:
+                      autoScenario === "open"
+                        ? "Inside 24h window — routed to East Bengaluru advisor"
+                        : "Window closed — switch to approved message template",
+                    active: s >= 2,
+                  },
+                  {
+                    step: "04",
+                    title:
+                      autoScenario === "open"
+                        ? "Follow-up prepared"
+                        : "Review required",
+                    detail:
+                      autoScenario === "open"
+                        ? "Confirmation ready inside Shared Inbox"
+                        : "Team picks approved template before sending",
+                    active: s >= 3,
+                  },
+                ].map((node, idx) => (
+                  <motion.div
+                    key={node.step}
+                    animate={
+                      reducedMotion
+                        ? undefined
+                        : {
+                            scale: s === idx ? 1.015 : 1,
+                          }
+                    }
+                    transition={SPRING.snappy}
+                    className={cn(
+                      "rounded-xl border p-4 text-xs transition-colors",
+                      node.active
+                        ? s === idx
+                          ? "border-[#EAB308] bg-white ring-2 ring-[#FEF9C3]"
+                          : "border-[#BAE6FD] bg-white"
+                        : "border-[#E2E6ED] bg-[#F5F6F8] opacity-60",
+                    )}
+                  >
+                    <div className="flex items-center justify-between font-mono text-[11px] font-semibold">
+                      <span className="text-[#0369A1]">Step {node.step}</span>
+                      {node.active ? (
+                        <CheckCircle2 className="size-3.5 text-[#15803D]" aria-hidden="true" />
+                      ) : null}
+                    </div>
+                    <p className="mt-2 text-sm font-semibold text-[#0E1116]">{node.title}</p>
+                    <p className="mt-1 leading-relaxed text-[#4B5563]">{node.detail}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          ) : null}
+
+          {/* 5. CAMPAIGNS */}
           {activeTab === "campaigns" ? (
             <motion.div
               key="tab-campaigns"
@@ -701,24 +1210,27 @@ export function LandingWorkspace() {
                   Keep your customers informed.
                 </h3>
                 <p className="text-xs leading-relaxed text-[#4B5563]">
-                  Send important announcements using approved WhatsApp message templates only to
-                  customers who chose to receive updates from you.
+                  Select opted-in contacts, preview your approved template message, and review
+                  before anything is queued.
                 </p>
 
                 <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#0E1116]">Audience with permission</span>
+                    <span className="font-semibold text-[#0E1116]">Sample audience selected</span>
                     <span className="rounded bg-[#E0F2FE] px-2 py-0.5 font-semibold text-[#0369A1]">
-                      Opt-in verified (Example)
+                      Permission verified (Example)
                     </span>
                   </div>
                   <p className="mt-2 text-[#4B5563]">
-                    Preview personalized name:{" "}
+                    Preview customer name:{" "}
                     {(["Rohan", "Meera"] as const).map((name) => (
                       <button
                         key={name}
                         type="button"
-                        onClick={() => setSampleLead(name)}
+                        onClick={() => {
+                          dispatch({ type: "USER_INTERACT" });
+                          setSampleLead(name);
+                        }}
                         className={cn(
                           "ml-1.5 rounded border px-2 py-0.5 font-semibold",
                           sampleLead === name
@@ -734,10 +1246,13 @@ export function LandingWorkspace() {
 
                 <button
                   type="button"
-                  onClick={() => setCampaignChecked(true)}
+                  onClick={() => {
+                    dispatch({ type: "USER_INTERACT" });
+                    setCampaignChecked(true);
+                  }}
                   className="rounded-lg border border-[#EAB308] bg-[#FACC15] px-4 py-2 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
                 >
-                  Check if messages can be sent
+                  Check audience &amp; preview status
                 </button>
               </div>
 
@@ -745,22 +1260,34 @@ export function LandingWorkspace() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-[#0E1116]">Approved Template Preview</span>
                   <span className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[#4B5563]">
-                    Example only · Nothing sent
+                    Simulated status · Nothing sent
                   </span>
                 </div>
 
                 <div className="rounded-xl border border-[#E2E6ED] bg-white p-4 text-sm leading-relaxed text-[#0E1116]">
                   Hi <strong>{sampleLead}</strong>, your Saturday walkthrough at Crestline Block B
-                  is confirmed for 11:00 AM. Reply here anytime if you want to change the slot.
+                  is confirmed for 11:00 AM. Reply here anytime if you need to adjust the slot.
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
                   {[
-                    { label: "Audience check", val: campaignChecked ? "Verified ✓" : "Waiting" },
-                    { label: "Template status", val: campaignChecked ? "Approved ✓" : "Ready" },
-                    { label: "Ready to queue", val: campaignChecked ? "Yes" : "Pending check" },
+                    {
+                      label: "Audience check",
+                      val: s >= 1 || isCampaignVerified ? "Verified ✓" : "Selecting...",
+                    },
+                    {
+                      label: "Template review",
+                      val: isCampaignVerified ? "Approved ✓" : "Checking...",
+                    },
+                    {
+                      label: "Delivery preview",
+                      val: isCampaignSentSummary ? "Simulated ✓" : "Ready",
+                    },
                   ].map((stat) => (
-                    <div key={stat.label} className="rounded-lg border border-[#E2E6ED] bg-white p-2.5">
+                    <div
+                      key={stat.label}
+                      className="rounded-lg border border-[#E2E6ED] bg-white p-2.5"
+                    >
                       <span className="block text-[11px] text-[#4B5563]">{stat.label}</span>
                       <span className="mt-1 block font-mono text-xs font-semibold text-[#0E1116]">
                         {stat.val}
@@ -772,7 +1299,7 @@ export function LandingWorkspace() {
             </motion.div>
           ) : null}
 
-          {/* 5. OPTIONAL AI ASSISTANCE */}
+          {/* 6. OPTIONAL AI ASSISTANCE */}
           {activeTab === "ai" ? (
             <motion.div
               key="tab-ai"
@@ -787,12 +1314,16 @@ export function LandingWorkspace() {
                   Find the right words, faster.
                 </h3>
                 <p className="text-xs leading-relaxed text-[#4B5563]">
-                  Want help writing faster replies? Connect your own AI account (like OpenAI or
-                  Anthropic) in Settings. Your team always reviews and approves every message before
-                  it is sent—or turn AI off completely.
+                  Want help writing faster replies? Connect your own AI account in Settings. Your
+                  team always reviews and edits every draft before anything is sent.
                 </p>
 
-                <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 text-xs">
+                <div
+                  className={cn(
+                    "rounded-xl border bg-[#F5F6F8] p-4 text-xs transition-colors",
+                    s === 0 ? "border-[#BAE6FD]" : "border-[#E2E6ED]",
+                  )}
+                >
                   <span className="font-semibold text-[#0369A1]">Incoming customer question</span>
                   <p className="mt-1.5 text-sm text-[#0E1116]">
                     &ldquo;Hi, can we confirm East Gate visitor parking for Saturday at 11
@@ -803,14 +1334,9 @@ export function LandingWorkspace() {
                 <button
                   type="button"
                   onClick={() => {
+                    dispatch({ type: "USER_INTERACT" });
                     setAiApproved(false);
-                    if (reducedMotion) {
-                      setAiDrafted(SUGGESTED_AI_REPLY);
-                      setAiStreaming(false);
-                    } else {
-                      setAiDrafted("");
-                      setAiStreaming(true);
-                    }
+                    setManualAiDraft(SUGGESTED_AI_REPLY);
                   }}
                   className="inline-flex items-center gap-2 rounded-lg border border-[#EAB308] bg-[#FACC15] px-4 py-2 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
                 >
@@ -821,31 +1347,50 @@ export function LandingWorkspace() {
 
               <div className="space-y-3 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#0E1116]">Draft for team review</span>
+                  <span className="font-semibold text-[#0E1116]">
+                    {s === 2 && !isAiApproved
+                      ? "Your team stays in control — review draft"
+                      : isAiApproved
+                        ? "Draft reviewed & ready"
+                        : "Drafting example reply..."}
+                  </span>
                   <span className="text-[#4B5563]">Example preview · Nothing sent</span>
                 </div>
 
                 <textarea
                   rows={4}
-                  value={aiDrafted}
-                  onChange={(e) => setAiDrafted(e.target.value)}
-                  placeholder="Click 'Write suggested reply' to see a draft your team can edit before sending..."
-                  className="w-full rounded-xl border border-[#E2E6ED] bg-white p-3.5 text-xs leading-relaxed text-[#0E1116]"
+                  aria-label="Editable AI reply draft"
+                  value={displayedAiDraft}
+                  onFocus={() => dispatch({ type: "USER_INTERACT" })}
+                  onChange={(e) => {
+                    dispatch({ type: "USER_INTERACT" });
+                    setManualAiDraft(e.target.value);
+                  }}
+                  placeholder="Example reply draft appears here for your team to review or edit..."
+                  className="w-full rounded-xl border border-[#E2E6ED] bg-white p-3.5 text-xs leading-relaxed text-[#0E1116] outline-none focus:border-[#0369A1]"
                 />
 
                 <div className="flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-1 text-[11px] text-[#4B5563]">
                     <ShieldAlert className="size-3.5 text-[#0369A1]" aria-hidden="true" />
-                    Optional feature · Connect your own AI account
+                    Optional · Connect your own AI account
                   </span>
                   <button
                     type="button"
-                    disabled={!aiDrafted}
-                    onClick={() => setAiApproved(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E1116] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40"
+                    disabled={!displayedAiDraft}
+                    onClick={() => {
+                      dispatch({ type: "USER_INTERACT" });
+                      setAiApproved(true);
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-40",
+                      isAiApproved
+                        ? "bg-[#15803D] text-white"
+                        : "bg-[#0E1116] text-white",
+                    )}
                   >
                     <Check className="size-3.5" aria-hidden="true" />
-                    <span>{aiApproved ? "Ready to send" : "Approve reply"}</span>
+                    <span>{isAiApproved ? "Ready to send" : "Approve reply"}</span>
                   </button>
                 </div>
               </div>

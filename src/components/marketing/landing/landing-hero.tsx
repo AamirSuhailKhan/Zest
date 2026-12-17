@@ -186,7 +186,7 @@ export function LandingHero() {
               animate={{ y: "0%" }}
               transition={{ duration: 0.52, ease: EASING.emphasizedOut }}
             >
-              Every conversation.
+              Good conversations.
             </motion.span>
           </span>
           <span className="mt-1 block overflow-hidden">
@@ -196,7 +196,7 @@ export function LandingHero() {
               animate={{ y: "0%" }}
               transition={{ duration: 0.56, delay: 0.08, ease: EASING.emphasizedOut }}
             >
-              A new opportunity.
+              Better business.
             </motion.span>
           </span>
         </h1>
@@ -207,8 +207,8 @@ export function LandingHero() {
           transition={{ duration: 0.42, delay: 0.16, ease: EASING.emphasizedOut }}
           className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563] sm:text-[17.5px]"
         >
-          Manage customer messages, organize your sales and follow up with the right people — all
-          from one simple workspace.
+          Manage customer messages, keep your sales organized and follow up at the right time —
+          all in one place.
         </motion.p>
 
         <motion.div

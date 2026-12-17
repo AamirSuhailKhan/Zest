@@ -3,6 +3,7 @@
 import { MotionConfig, motion, useScroll, useSpring } from "motion/react";
 
 import { LenisProvider } from "@/components/marketing/lenis-provider";
+import { ZestGlobalBackground } from "@/components/marketing/zest-global-background";
 import { LandingAutomationSection } from "@/components/marketing/landing/landing-automation";
 import { LandingFeaturesGrid } from "@/components/marketing/landing/landing-features";
 import { LandingHero } from "@/components/marketing/landing/landing-hero";
@@ -30,7 +31,9 @@ export function ZestLanding() {
   return (
     <MotionConfig reducedMotion="user">
       <LenisProvider>
-        <div className="zl zest-marketing min-h-screen bg-[#F5F6F8] text-[#0E1116] selection:bg-[#FEF9C3] selection:text-[#0E1116]">
+        <div className="zl zest-marketing relative isolate min-h-screen bg-[#F5F6F8] text-[#0E1116] selection:bg-[#FEF9C3] selection:text-[#0E1116]">
+          <ZestGlobalBackground />
+
           <motion.div
             aria-hidden="true"
             style={reducedMotion ? { scaleX: 0, opacity: 0 } : { scaleX }}
@@ -46,7 +49,7 @@ export function ZestLanding() {
 
           <LandingNav />
 
-          <main id="main-content">
+          <main id="main-content" className="relative z-10">
             <LandingHero />
             <LandingFeaturesGrid />
             <LandingStory />

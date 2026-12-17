@@ -75,7 +75,7 @@ export function LandingNav() {
           <div className="flex items-center gap-8">
             <Link
               href="/"
-              aria-label="Zest home"
+              aria-label="Go to Zest homepage"
               className="inline-flex min-h-[44px] items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none md:min-h-0"
             >
               <ZestLogo size="md" />
@@ -142,7 +142,7 @@ export function LandingNav() {
                           onClick={() => setOpenMenu(null)}
                           className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[#0369A1] hover:bg-[#E0F2FE]/55"
                         >
-                          <span>Explore the 5-tab interactive demo</span>
+                          <span>Explore the 6-stage interactive demo</span>
                           <ArrowRight className="size-3.5" aria-hidden="true" />
                         </a>
                       </div>
@@ -285,7 +285,14 @@ export function LandingNav() {
         >
           <SheetHeader className="border-b border-[#E2E6ED] px-5 py-4 text-left">
             <SheetTitle>
-              <ZestLogo size="md" />
+              <Link
+                href="/"
+                aria-label="Go to Zest homepage"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none"
+              >
+                <ZestLogo size="md" />
+              </Link>
             </SheetTitle>
           </SheetHeader>
           <nav aria-label="Mobile navigation" className="mt-3 grid gap-1.5 px-5 pb-6">

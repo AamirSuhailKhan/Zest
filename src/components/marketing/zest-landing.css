@@ -247,7 +247,4 @@
   .zl *::after {
     scroll-behavior: auto !important;
   }
-  .zl-pattern-layer {
-    transition: none !important;
-  }
 }

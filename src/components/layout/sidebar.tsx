@@ -245,9 +245,11 @@ export function Sidebar({
           )}
         >
           <Link
-            href="/dashboard"
+            href="/"
+            aria-label={t("goHomeAria")}
+            title={t("goHomeAria")}
             onClick={isMobile ? onClose : undefined}
-            className="flex min-w-0 items-center rounded-sm focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
+            className="flex min-w-0 items-center rounded-sm transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
           >
             <ZestLogo
               variant={isRail && !isMobile ? "mark" : "compact"}

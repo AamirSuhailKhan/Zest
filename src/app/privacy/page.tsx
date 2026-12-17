@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         <section className="space-y-2 rounded-2xl border border-border bg-surface p-6 text-sm text-text-secondary">
           <h2 className="text-base font-semibold text-foreground">Interactive Public Demo</h2>
           <p>
-            The public sandbox at /demo executes solely on synthetic fictional examples inside your
+            The public demo at /demo runs solely on example data inside your
             browser memory and never stores personal messages or connects to external tenant
             databases.
           </p>

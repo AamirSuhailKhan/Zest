@@ -5,7 +5,6 @@ import { ArrowRight, Check, GitBranch, Inbox, Kanban, UserCheck } from "lucide-r
 import { motion } from "motion/react";
 
 import { EASING, VIEWPORT_REVEAL, useReducedMotion } from "@/lib/motion";
-import { HoverPatternLayer } from "./landing-patterns";
 
 export function LandingFeaturesGrid() {
   const reducedMotion = useReducedMotion();
@@ -42,7 +41,7 @@ export function LandingFeaturesGrid() {
         </Link>
       </div>
 
-      {/* Asymmetric 2x2 Interactive Editorial Grid with Pattern Textures on Hover/Focus */}
+      {/* Clean 2x2 Architectural Grid — calm white cards, zero per-card background textures */}
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {/* Card 1: Shared Inbox */}
         <motion.article
@@ -52,18 +51,16 @@ export function LandingFeaturesGrid() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT_REVEAL}
           transition={{ duration: 0.48, ease: EASING.emphasizedOut }}
-          className="group relative overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white p-6 transition-colors duration-200 hover:border-[#38BDF8] hover:bg-[#F8FCFF] focus-visible:border-[#38BDF8] focus-visible:bg-[#F8FCFF] focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none sm:p-7"
+          className="group relative rounded-2xl border border-[#E2E6ED] bg-white p-6 transition-colors duration-200 hover:border-[#CBD5E1] focus-visible:border-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none sm:p-7"
         >
-          <HoverPatternLayer variant="inbox" />
-
-          <div className="relative z-10 flex h-full flex-col justify-between gap-6">
+          <div className="flex h-full flex-col justify-between gap-6">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1]">
                   <Inbox className="size-4" aria-hidden="true" />
                 </span>
-                <span className="rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563] transition-colors group-hover:border-[#BAE6FD] group-hover:bg-[#E0F2FE] group-hover:text-[#0369A1]">
-                  Team Inbox
+                <span className="rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563]">
+                  Shared Inbox
                 </span>
               </div>
               <h3 className="mt-4 font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1116]">
@@ -75,15 +72,15 @@ export function LandingFeaturesGrid() {
               </p>
             </div>
 
-            {/* Internal Mini Visual reacting to hover/focus */}
-            <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3.5 text-xs transition-colors group-hover:border-[#BAE6FD] group-hover:bg-white">
+            {/* Calm internal mini visual */}
+            <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-[#0E1116]">Rohan Kulkarni</span>
-                <span className="rounded bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-semibold text-[#0E1116] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:bg-[#FACC15]">
+                <span className="rounded bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-semibold text-[#0E1116] ring-1 ring-[#FDE047] transition-transform duration-200 group-hover:translate-x-0.5">
                   Assigned · Ananya
                 </span>
               </div>
-              <p className="mt-1.5 text-[#4B5563] transition-transform duration-200 group-hover:translate-x-1">
+              <p className="mt-1.5 text-[#4B5563] transition-transform duration-200 group-hover:translate-x-0.5">
                 &ldquo;Can we schedule a Saturday walkthrough?&rdquo;
               </p>
             </div>
@@ -109,17 +106,15 @@ export function LandingFeaturesGrid() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT_REVEAL}
           transition={{ duration: 0.48, delay: 0.06, ease: EASING.emphasizedOut }}
-          className="group relative overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white p-6 transition-colors duration-200 hover:border-[#38BDF8] hover:bg-[#F8FCFF] focus-visible:border-[#38BDF8] focus-visible:bg-[#F8FCFF] focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none sm:p-7"
+          className="group relative rounded-2xl border border-[#E2E6ED] bg-white p-6 transition-colors duration-200 hover:border-[#CBD5E1] focus-visible:border-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none sm:p-7"
         >
-          <HoverPatternLayer variant="crm" />
-
-          <div className="relative z-10 flex h-full flex-col justify-between gap-6">
+          <div className="flex h-full flex-col justify-between gap-6">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#0E1116]">
                   <UserCheck className="size-4" aria-hidden="true" />
                 </span>
-                <span className="rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563] transition-colors group-hover:border-[#FDE047] group-hover:bg-[#FEF9C3] group-hover:text-[#0E1116]">
+                <span className="rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563]">
                   Customer Profiles
                 </span>
               </div>
@@ -132,14 +127,14 @@ export function LandingFeaturesGrid() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3.5 text-xs transition-colors group-hover:border-[#BAE6FD] group-hover:bg-white">
+            <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3.5 text-xs">
               <div className="flex flex-wrap items-center gap-1.5">
-                {["Site Visit", "Bengaluru", "Opt-in verified"].map((tag, i) => (
+                {["Site Visit", "Bengaluru", "Permission verified"].map((tag, i) => (
                   <span
                     key={tag}
                     className={
                       i === 2
-                        ? "inline-flex items-center gap-1 rounded bg-[#E0F2FE] px-2 py-0.5 text-[10px] font-semibold text-[#0369A1] transition-transform duration-200 group-hover:translate-x-1"
+                        ? "inline-flex items-center gap-1 rounded bg-[#E0F2FE] px-2 py-0.5 text-[10px] font-semibold text-[#0369A1] transition-transform duration-200 group-hover:translate-x-0.5"
                         : "rounded bg-white px-2 py-0.5 text-[10px] font-medium text-[#0E1116] ring-1 ring-[#E2E6ED]"
                     }
                   >
@@ -172,37 +167,35 @@ export function LandingFeaturesGrid() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT_REVEAL}
           transition={{ duration: 0.48, delay: 0.1, ease: EASING.emphasizedOut }}
-          className="group relative overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white p-6 transition-colors duration-200 hover:border-[#EAB308] hover:bg-[#FFFDF2] focus-visible:border-[#EAB308] focus-visible:bg-[#FFFDF2] focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none sm:p-7"
+          className="group relative rounded-2xl border border-[#E2E6ED] bg-white p-6 transition-colors duration-200 hover:border-[#CBD5E1] focus-visible:border-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none sm:p-7"
         >
-          <HoverPatternLayer variant="pipeline" />
-
-          <div className="relative z-10 flex h-full flex-col justify-between gap-6">
+          <div className="flex h-full flex-col justify-between gap-6">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#0E1116]">
                   <Kanban className="size-4" aria-hidden="true" />
                 </span>
-                <span className="rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563] transition-colors group-hover:border-[#FDE047] group-hover:bg-[#FEF9C3] group-hover:text-[#0E1116]">
-                  Pipeline Board
+                <span className="rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563]">
+                  Sales Pipeline
                 </span>
               </div>
               <h3 className="mt-4 font-display text-xl font-semibold tracking-[-0.02em] text-[#0E1116]">
-                Never lose track of a deal.
+                Keep track of every opportunity.
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
-                Track every opportunity across visual stages and spot stalled follow-ups early.
+                Track every opportunity across clear stages and spot stalled follow-ups early.
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3 text-[11px] transition-colors group-hover:border-[#FDE047] group-hover:bg-white">
+            <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3 text-[11px]">
               <div className="rounded-lg border border-[#E2E6ED] bg-white p-2 text-[#64748B]">
                 New enquiry
               </div>
-              <div className="rounded-lg border border-[#BAE6FD] bg-[#E0F2FE]/60 p-2 font-semibold text-[#0369A1] transition-transform duration-200 group-hover:translate-x-1.5">
+              <div className="rounded-lg border border-[#BAE6FD] bg-[#E0F2FE]/60 p-2 font-semibold text-[#0369A1] transition-transform duration-200 group-hover:translate-x-0.5">
                 Qualified · ₹1.2L
               </div>
               <div className="rounded-lg border border-[#FDE047] bg-[#FEF9C3]/75 p-2 font-semibold text-[#0E1116]">
-                Closed won
+                Closed deal
               </div>
             </div>
 
@@ -227,17 +220,15 @@ export function LandingFeaturesGrid() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT_REVEAL}
           transition={{ duration: 0.48, delay: 0.14, ease: EASING.emphasizedOut }}
-          className="group relative overflow-hidden rounded-2xl border border-[#E2E6ED] bg-white p-6 transition-colors duration-200 hover:border-[#38BDF8] hover:bg-[#F8FCFF] focus-visible:border-[#38BDF8] focus-visible:bg-[#F8FCFF] focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none sm:p-7"
+          className="group relative rounded-2xl border border-[#E2E6ED] bg-white p-6 transition-colors duration-200 hover:border-[#CBD5E1] focus-visible:border-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none sm:p-7"
         >
-          <HoverPatternLayer variant="automation" />
-
-          <div className="relative z-10 flex h-full flex-col justify-between gap-6">
+          <div className="flex h-full flex-col justify-between gap-6">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1]">
                   <GitBranch className="size-4" aria-hidden="true" />
                 </span>
-                <span className="rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563] transition-colors group-hover:border-[#BAE6FD] group-hover:bg-[#E0F2FE] group-hover:text-[#0369A1]">
+                <span className="rounded-full border border-[#E2E6ED] bg-[#F5F6F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563]">
                   Follow-ups &amp; Flows
                 </span>
               </div>
@@ -250,10 +241,10 @@ export function LandingFeaturesGrid() {
               </p>
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] px-3.5 py-3 text-xs transition-colors group-hover:border-[#BAE6FD] group-hover:bg-white">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] px-3.5 py-3 text-xs">
               <span className="font-medium text-[#0E1116]">Reply window check</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 font-semibold text-[#15803D] ring-1 ring-[#E2E6ED] transition-colors group-hover:bg-[#FACC15] group-hover:text-[#0E1116]">
-                <span className="size-1.5 rounded-full bg-[#15803D] transition-transform duration-200 group-hover:scale-125" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 font-semibold text-[#15803D] ring-1 ring-[#E2E6ED] transition-transform duration-200 group-hover:translate-x-0.5">
+                <span className="size-1.5 rounded-full bg-[#15803D]" />
                 <span>Ready</span>
               </span>
             </div>

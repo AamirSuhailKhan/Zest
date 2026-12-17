@@ -1,61 +1,129 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   AlertTriangle,
   ArrowDown,
   CheckCircle2,
   GitBranch,
+  Pause,
   Play,
   RotateCcw,
+  UserCheck,
 } from "lucide-react";
 
 import { EASING, SPRING, VIEWPORT_REVEAL, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { HoverPatternLayer } from "./landing-patterns";
 
 type WindowMode = "open" | "closed";
 
+interface AutoDemoState {
+  windowMode: WindowMode;
+  flowStep: 0 | 1 | 2 | 3;
+  playing: boolean;
+  cycleCount: number;
+}
+
+type AutoDemoAction =
+  | { type: "TICK" }
+  | { type: "SELECT_SCENARIO"; mode: WindowMode; immediateFinal?: boolean }
+  | { type: "REPLAY"; immediateFinal?: boolean }
+  | { type: "TOGGLE_PLAY" };
+
+function autoDemoReducer(state: AutoDemoState, action: AutoDemoAction): AutoDemoState {
+  switch (action.type) {
+    case "TICK": {
+      if (state.flowStep < 3) {
+        return { ...state, flowStep: (state.flowStep + 1) as 0 | 1 | 2 | 3 };
+      }
+      // After reading pause at step 3, switch seamlessly to alternate scenario
+      return {
+        ...state,
+        windowMode: state.windowMode === "open" ? "closed" : "open",
+        flowStep: 0,
+        cycleCount: state.cycleCount + 1,
+      };
+    }
+    case "SELECT_SCENARIO":
+      return {
+        ...state,
+        windowMode: action.mode,
+        flowStep: action.immediateFinal ? 3 : 0,
+        playing: !action.immediateFinal,
+      };
+    case "REPLAY":
+      return {
+        ...state,
+        flowStep: action.immediateFinal ? 3 : 0,
+        playing: !action.immediateFinal,
+        cycleCount: state.cycleCount + 1,
+      };
+    case "TOGGLE_PLAY":
+      return {
+        ...state,
+        playing: !state.playing,
+      };
+  }
+}
+
 export function LandingAutomationSection() {
   const reducedMotion = useReducedMotion();
-  const [windowMode, setWindowMode] = useState<WindowMode>("open");
-  const [flowStep, setFlowStep] = useState<number>(3);
-  const [hasRanOnce, setHasRanOnce] = useState(false);
-  const timeoutsRef = useRef<number[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [inView, setInView] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
 
-  const clearTimers = useCallback(() => {
-    timeoutsRef.current.forEach((id) => window.clearTimeout(id));
-    timeoutsRef.current = [];
+  const [state, dispatch] = useReducer(autoDemoReducer, {
+    windowMode: "open",
+    flowStep: 0,
+    playing: true,
+    cycleCount: 0,
+  });
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = window.requestAnimationFrame(() => setInView(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setInView(entries[0].isIntersecting);
+      },
+      { threshold: 0.22 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
-  useEffect(() => clearTimers, [clearTimers]);
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
-  const runDemo = useCallback(
-    (nextMode?: WindowMode) => {
-      clearTimers();
-      if (nextMode) {
-        setWindowMode(nextMode);
-      }
-      setHasRanOnce(true);
+  const canAutoRun = !reducedMotion && state.playing && inView && tabVisible;
 
-      if (reducedMotion) {
-        setFlowStep(3);
-        return;
-      }
+  useEffect(() => {
+    if (!canAutoRun) return;
+    // Step timings: 0->1 (700ms), 1->2 (950ms), 2->3 (900ms), hold on 3 before rotating scenario (2600ms)
+    const delayMs =
+      state.flowStep === 0
+        ? 700
+        : state.flowStep === 1
+          ? 950
+          : state.flowStep === 2
+            ? 900
+            : 2600;
+    const timer = window.setTimeout(() => dispatch({ type: "TICK" }), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [canAutoRun, state.flowStep, state.windowMode, state.cycleCount]);
 
-      setFlowStep(0);
-      timeoutsRef.current.push(
-        window.setTimeout(() => setFlowStep(1), 260),
-        window.setTimeout(() => setFlowStep(2), 680),
-        window.setTimeout(() => setFlowStep(3), 1080),
-      );
-    },
-    [clearTimers, reducedMotion],
-  );
+  const { windowMode, flowStep: rawStep } = state;
+  const flowStep = reducedMotion && state.cycleCount === 0 && !canAutoRun ? 3 : rawStep;
 
-  // Packet positions aligned with the 5-track desktop workflow container:
-  // Track 1: Wire 1 gutter (cx: 8 -> 64) or Track 2: Branch splitter gutter (cx: 8 -> 84, cy: 110 -> 50 / 170)
   const packetOnWire1 = flowStep <= 1;
   const wire1PacketX = flowStep === 0 ? 10 : 62;
   const branchPacket =
@@ -67,15 +135,16 @@ export function LandingAutomationSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="automate"
-      aria-label="Interactive follow-up automation demonstration"
-      className="border-y border-[#E2E6ED] bg-white py-16 sm:py-24"
+      aria-label="Automatic follow-up workflow demonstration"
+      className="border-y border-[#E2E6ED] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-              Smart Rules &amp; Consent Protection
+              Automatic Routing &amp; Permission Safety
             </p>
             <motion.h2
               initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -87,23 +156,22 @@ export function LandingAutomationSection() {
               Less manual work. More time for customers.
             </motion.h2>
             <p className="mt-3 text-base text-[#4B5563]">
-              See how Zest routes incoming messages, checks customer permission and timing rules, and
-              stops non-compliant messages automatically.
+              Let Zest handle routine steps while your team focuses on customers.
             </p>
           </div>
 
-          {/* Interactive Scenario Controls */}
+          {/* Scenario & Playback Controls */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               data-testid="automation-mode-open"
-              onClick={() => runDemo("open")}
+              onClick={() => dispatch({ type: "SELECT_SCENARIO", mode: "open", immediateFinal: reducedMotion })}
               aria-pressed={windowMode === "open"}
               className={cn(
                 "rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors",
                 windowMode === "open"
                   ? "border-[#0369A1] bg-[#E0F2FE] text-[#0369A1]"
-                  : "border-[#E2E6ED] bg-[#F5F6F8] text-[#4B5563] hover:text-[#0E1116]",
+                  : "border-[#E2E6ED] bg-white text-[#4B5563] hover:text-[#0E1116]",
               )}
             >
               Inside 24h reply window
@@ -111,71 +179,80 @@ export function LandingAutomationSection() {
             <button
               type="button"
               data-testid="automation-mode-closed"
-              onClick={() => runDemo("closed")}
+              onClick={() => dispatch({ type: "SELECT_SCENARIO", mode: "closed", immediateFinal: reducedMotion })}
               aria-pressed={windowMode === "closed"}
               className={cn(
                 "rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors",
                 windowMode === "closed"
-                  ? "border-[#B45309] bg-[#FEF9C3] text-[#0E1116]"
-                  : "border-[#E2E6ED] bg-[#F5F6F8] text-[#4B5563] hover:text-[#0E1116]",
+                  ? "border-[#EAB308] bg-[#FEF9C3] text-[#0E1116]"
+                  : "border-[#E2E6ED] bg-white text-[#4B5563] hover:text-[#0E1116]",
               )}
             >
               Window closed
             </button>
             <button
               type="button"
-              data-testid="automation-run-btn"
-              onClick={() => runDemo()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAB308] bg-[#FACC15] px-4 py-2 text-xs font-semibold text-[#0E1116] transition-colors hover:bg-[#EAB308]"
+              data-testid="automation-pause-btn"
+              onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
+              aria-label={!reducedMotion && state.playing ? "Pause workflow demo" : "Play workflow demo"}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E6ED] bg-white px-3 py-2 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#CBD5E1]"
             >
-              {hasRanOnce ? (
+              {!reducedMotion && state.playing ? (
                 <>
-                  <RotateCcw className="size-3.5" aria-hidden="true" />
-                  <span>Replay demo</span>
+                  <Pause className="size-3.5" aria-hidden="true" />
+                  <span>Pause</span>
                 </>
               ) : (
                 <>
                   <Play className="size-3.5" aria-hidden="true" />
-                  <span>Run demo</span>
+                  <span>Play</span>
                 </>
               )}
+            </button>
+            <button
+              type="button"
+              data-testid="automation-run-btn"
+              onClick={() => dispatch({ type: "REPLAY", immediateFinal: reducedMotion })}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAB308] bg-[#FACC15] px-4 py-2 text-xs font-semibold text-[#0E1116] transition-colors hover:bg-[#EAB308]"
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" />
+              <span>Replay demo</span>
             </button>
           </div>
         </div>
 
-        {/* Connected Branching Flow Canvas */}
+        {/* Crisp white workflow card container over global #F5F6F8 background */}
         <div
           data-testid="automation-stage"
           data-mode={windowMode}
           data-step={flowStep}
-          className="group relative mt-8 overflow-hidden rounded-2xl border border-[#E2E6ED] bg-[#F5F6F8] p-5 sm:p-8"
+          data-playing={canAutoRun ? "true" : "false"}
+          className="mt-8 rounded-2xl border border-[#E2E6ED] bg-white p-5 shadow-[0_20px_50px_-24px_rgba(14,17,22,0.08)] sm:p-8"
         >
-          <HoverPatternLayer variant="automation" />
-
           {/* Dedicated 5-track desktop grid so SVG connector wires NEVER overlap cards */}
-          <div className="relative z-10 grid items-center gap-4 lg:grid-cols-[1fr_72px_1fr_92px_1.2fr] lg:gap-0">
-            {/* NODE 1: Incoming Message */}
+          <div className="grid items-center gap-4 lg:grid-cols-[1fr_72px_1fr_92px_1.2fr] lg:gap-0">
+            {/* NODE 1: Incoming Customer Message */}
             <motion.div
               animate={reducedMotion ? undefined : { scale: flowStep === 0 ? 1.015 : 1 }}
               transition={SPRING.snappy}
               className={cn(
-                "rounded-xl border bg-white p-4 transition-colors",
+                "rounded-xl border bg-[#F5F6F8] p-4 transition-colors",
                 flowStep >= 0
-                  ? "border-[#0369A1] shadow-[0_6px_18px_-10px_rgba(3,105,161,0.3)]"
+                  ? "border-[#0369A1] bg-white shadow-[0_6px_18px_-10px_rgba(3,105,161,0.22)]"
                   : "border-[#E2E6ED]",
               )}
             >
               <div className="flex items-center justify-between text-[11px] font-semibold">
-                <span className="text-[#0369A1]">01 · Incoming message</span>
+                <span className="text-[#0369A1]">01 · New customer message</span>
                 <span className="rounded bg-[#E0F2FE] px-1.5 py-0.5 text-[10px] text-[#0369A1]">
-                  Received
+                  {flowStep === 0 ? "Arriving" : "Started"}
                 </span>
               </div>
               <p className="mt-1.5 text-sm font-semibold text-[#0E1116]">
-                Customer asks about a visit
+                &ldquo;Can I visit Block B this weekend?&rdquo;
               </p>
               <p className="mt-1 text-xs text-[#4B5563]">
-                New customer message received from Rohan Kulkarni
+                Sent by Rohan Kulkarni · Checking what the customer needs
               </p>
             </motion.div>
 
@@ -192,7 +269,7 @@ export function LandingAutomationSection() {
                   strokeWidth="2.75"
                   initial={false}
                   animate={{ pathLength: flowStep >= 1 ? 1 : 0 }}
-                  transition={{ duration: 0.34, ease: EASING.emphasizedOut }}
+                  transition={{ duration: 0.38, ease: EASING.emphasizedOut }}
                 />
                 {packetOnWire1 ? (
                   <motion.circle
@@ -205,7 +282,7 @@ export function LandingAutomationSection() {
                     strokeWidth="2"
                     initial={false}
                     animate={{ cx: wire1PacketX }}
-                    transition={{ duration: 0.32, ease: EASING.emphasizedOut }}
+                    transition={{ duration: 0.36, ease: EASING.emphasizedOut }}
                   />
                 ) : null}
               </svg>
@@ -215,30 +292,37 @@ export function LandingAutomationSection() {
               <ArrowDown className="size-4" />
             </div>
 
-            {/* NODE 2: Check Reply Window & Permission */}
+            {/* NODE 2: Check Reply Window & Needs */}
             <motion.div
               animate={reducedMotion ? undefined : { scale: flowStep === 1 ? 1.02 : 1 }}
               transition={SPRING.snappy}
               className={cn(
                 "rounded-xl border bg-white p-4 transition-colors",
                 flowStep >= 1
-                  ? "border-[#EAB308] bg-[#FFFDF2] ring-1 ring-[#FDE047]"
-                  : "border-[#E2E6ED] opacity-80",
+                  ? "border-[#EAB308] ring-2 ring-[#FEF9C3]"
+                  : "border-[#E2E6ED] opacity-70",
               )}
             >
               <div className="flex items-center justify-between text-[11px] font-semibold">
                 <span className="inline-flex items-center gap-1 text-[#0369A1]">
                   <GitBranch className="size-3.5" aria-hidden="true" />
-                  <span>02 · Check if message can be sent</span>
+                  <span>02 · Choose what happens next</span>
                 </span>
+                {flowStep === 1 ? (
+                  <span className="rounded bg-[#FEF9C3] px-1.5 py-0.5 text-[10px] font-bold text-[#0E1116]">
+                    Checking...
+                  </span>
+                ) : null}
               </div>
               <p className="mt-1.5 text-sm font-semibold text-[#0E1116]">
-                Choose what happens next
+                Check message permission &amp; owner
               </p>
               <p className="mt-1 text-xs text-[#4B5563]">
-                {windowMode === "open"
-                  ? "Customer replied inside 24 hours — normal follow-up allowed"
-                  : "24-hour reply window closed — free-form reply stopped"}
+                {flowStep === 1
+                  ? "Checking whether a direct reply can be sent right now..."
+                  : windowMode === "open"
+                    ? "Inside 24-hour window — normal team reply allowed"
+                    : "24-hour window closed — approved template required"}
               </p>
             </motion.div>
 
@@ -256,7 +340,7 @@ export function LandingAutomationSection() {
                     pathLength: windowMode === "open" && flowStep >= 2 ? 1 : 0,
                     opacity: windowMode === "open" ? 1 : 0.2,
                   }}
-                  transition={{ duration: 0.36, ease: EASING.emphasizedOut }}
+                  transition={{ duration: 0.4, ease: EASING.emphasizedOut }}
                 />
 
                 {/* Lower Branch */}
@@ -270,7 +354,7 @@ export function LandingAutomationSection() {
                     pathLength: windowMode === "closed" && flowStep >= 2 ? 1 : 0,
                     opacity: windowMode === "closed" ? 1 : 0.2,
                   }}
-                  transition={{ duration: 0.36, ease: EASING.emphasizedOut }}
+                  transition={{ duration: 0.4, ease: EASING.emphasizedOut }}
                 />
 
                 {!packetOnWire1 ? (
@@ -284,7 +368,7 @@ export function LandingAutomationSection() {
                     strokeWidth="2"
                     initial={false}
                     animate={{ cx: branchPacket.x, cy: branchPacket.y }}
-                    transition={{ duration: 0.34, ease: EASING.emphasizedOut }}
+                    transition={{ duration: 0.36, ease: EASING.emphasizedOut }}
                   />
                 ) : null}
               </svg>
@@ -296,23 +380,23 @@ export function LandingAutomationSection() {
 
             {/* NODE 3: Exclusive Branch Outcomes */}
             <div className="space-y-3">
-              {/* Branch A: Inside 24h -> Follow-up Prepared */}
+              {/* Branch A: Open Window -> Assign Team + Prepare Follow-Up */}
               <motion.div
                 data-testid="automation-branch-open"
                 animate={
                   reducedMotion
                     ? undefined
                     : {
-                        opacity: windowMode === "open" && flowStep >= 2 ? 1 : 0.42,
+                        opacity: windowMode === "open" && flowStep >= 2 ? 1 : 0.45,
                         scale: windowMode === "open" && flowStep === 3 ? 1.015 : 1,
                       }
                 }
                 transition={SPRING.snappy}
                 className={cn(
-                  "rounded-xl border p-3.5 text-xs transition-colors",
+                  "rounded-xl border bg-white p-3.5 text-xs transition-colors",
                   windowMode === "open" && flowStep >= 2
-                    ? "border-[#15803D] bg-white shadow-xs"
-                    : "border-[#E2E6ED] bg-white",
+                    ? "border-[#15803D] shadow-xs"
+                    : "border-[#E2E6ED]",
                 )}
               >
                 <div className="flex items-center justify-between gap-2 font-semibold text-[#0E1116]">
@@ -322,16 +406,20 @@ export function LandingAutomationSection() {
                   </span>
                   <span className="rounded bg-[#DCFCE7] px-2 py-0.5 text-[10.5px] font-bold text-[#15803D]">
                     {windowMode === "open" && flowStep >= 3
-                      ? "Automatic action completed"
+                      ? "Follow-up ready"
                       : "When window open"}
                   </span>
                 </div>
-                <p className="mt-1 text-[#4B5563]">
-                  Assigns Ananya Sharma and prepares confirmation inside Inbox.
-                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#4B5563]">
+                  <span className="inline-flex items-center gap-1 rounded bg-[#E0F2FE] px-2 py-0.5 font-semibold text-[#0369A1]">
+                    <UserCheck className="size-3" aria-hidden="true" />
+                    Ananya Sharma
+                  </span>
+                  <span>Confirm Saturday 11 AM visit prepared in Inbox</span>
+                </div>
               </motion.div>
 
-              {/* Branch B: Window Closed -> Message Needs Review */}
+              {/* Branch B: Closed Window -> Message Needs Review */}
               <motion.div
                 data-testid="automation-branch-closed"
                 animate={
@@ -344,16 +432,16 @@ export function LandingAutomationSection() {
                 }
                 transition={SPRING.snappy}
                 className={cn(
-                  "rounded-xl border p-3.5 text-xs transition-colors",
+                  "rounded-xl border bg-white p-3.5 text-xs transition-colors",
                   windowMode === "closed" && flowStep >= 2
-                    ? "border-[#B45309] bg-[#FFFBEB] shadow-xs"
-                    : "border-[#E2E6ED] bg-white",
+                    ? "border-[#EAB308] ring-1 ring-[#FEF9C3] shadow-xs"
+                    : "border-[#E2E6ED]",
                 )}
               >
                 <div className="flex items-center justify-between gap-2 font-semibold text-[#0E1116]">
                   <span className="inline-flex items-center gap-1.5">
                     <AlertTriangle className="size-3.5 text-[#B45309]" aria-hidden="true" />
-                    <span>Message needs review</span>
+                    <span>Review required</span>
                   </span>
                   <span className="rounded bg-[#FEF3C7] px-2 py-0.5 text-[10.5px] font-bold text-[#B45309]">
                     {windowMode === "closed" && flowStep >= 3
@@ -361,8 +449,8 @@ export function LandingAutomationSection() {
                       : "When window closed"}
                   </span>
                 </div>
-                <p className="mt-1 text-[#4B5563]">
-                  Free-form reply held safely. Pick a pre-approved WhatsApp template and confirm
+                <p className="mt-1.5 text-[11px] text-[#4B5563]">
+                  Free-form reply held safely. Pick an approved WhatsApp template and confirm
                   customer permission first.
                 </p>
               </motion.div>
@@ -371,17 +459,23 @@ export function LandingAutomationSection() {
 
           <div
             aria-live="polite"
-            className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E6ED] pt-4 text-xs text-[#4B5563]"
+            className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E6ED] pt-4 text-xs text-[#4B5563]"
           >
-            <span>
-              {flowStep < 3
-                ? "Running example workflow step by step..."
-                : windowMode === "open"
-                  ? "Status: Inside 24h window — team assigned and follow-up ready."
-                  : "Status: Window closed — Message needs review before any template is sent."}
+            <span className="font-medium text-[#0E1116]">
+              {flowStep === 0
+                ? "Step 1: New customer enquiry enters workflow..."
+                : flowStep === 1
+                  ? "Step 2: Checking message rules and what happens next..."
+                  : flowStep === 2
+                    ? windowMode === "open"
+                      ? "Step 3: Inside 24h window — assigning Ananya Sharma..."
+                      : "Step 3: 24h window closed — switching to template review path..."
+                    : windowMode === "open"
+                      ? "Your team's next step is ready."
+                      : "Review required: choose an approved template before sending."}
             </span>
             <span className="font-semibold text-[#0369A1]">
-              Example workflow · No real messages sent
+              Interactive demo — example data · No real messages sent
             </span>
           </div>
         </div>

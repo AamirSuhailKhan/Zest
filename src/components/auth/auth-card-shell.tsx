@@ -11,9 +11,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 
-import {
-  HeroHalftoneCanvas,
-} from "@/components/brand/zest-graphics";
+import { ZestGlobalBackground } from "@/components/marketing/zest-global-background";
 import { ZestLogo, ZestMark } from "@/components/brand/zest-logo";
 import { createFadeUpVariants, TRANSITION, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -28,12 +26,15 @@ export function AuthScreen({ children }: { children: ReactNode }) {
   const variants = createFadeUpVariants(reducedMotion, 8);
 
   return (
-    <div className="zest-marketing grid min-h-screen bg-[#F5F6F8] text-[#0E1116] lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="zest-marketing relative isolate grid min-h-screen bg-[#F5F6F8] text-[#0E1116] lg:grid-cols-[1.05fr_0.95fr]">
+      <ZestGlobalBackground subtle />
+
       {/* Left column: Pure form workspace (no distracting halftone patterns) */}
-      <div className="flex flex-col justify-between px-4 py-8 sm:px-8 lg:px-12">
+      <div className="relative z-10 flex flex-col justify-between px-4 py-8 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between">
           <Link
             href="/"
+            aria-label="Go to Zest homepage"
             className="inline-flex min-h-[44px] items-center rounded-md px-1 focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
           >
             <ZestLogo size="md" />
@@ -64,12 +65,11 @@ export function AuthScreen({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      {/* Right column: Yellow Halftone & Light Blue geometric brand canvas */}
+      {/* Right column: Calm white architectural brand panel (global yellow texture stays behind left gutter) */}
       <aside
         aria-hidden="true"
-        className="relative hidden flex-col justify-between overflow-hidden border-l border-[#E2E6ED] bg-white p-12 text-[#0E1116] lg:flex"
+        className="relative z-10 hidden flex-col justify-between overflow-hidden border-l border-[#E2E6ED] bg-white p-12 text-[#0E1116] lg:flex"
       >
-        <HeroHalftoneCanvas variant="auth" />
 
         <div className="relative z-10 flex items-center justify-between">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-1 font-mono text-[11px] font-bold text-[#0369A1]">
