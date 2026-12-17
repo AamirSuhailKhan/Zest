@@ -16,8 +16,16 @@ export const DURATION = {
   instant: 0.08,
   fast: 0.15,
   base: 0.24,
+  standard: 0.3,
+  reveal: 0.55,
+  story: 0.75,
   slow: 0.4,
   page: 0.6,
+} as const;
+
+export const VIEWPORT_REVEAL = {
+  once: true,
+  amount: 0.05,
 } as const;
 
 export const EASING = {

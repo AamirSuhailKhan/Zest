@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,6 +20,8 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { EASING, SPRING, getStaggerDelay, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type SandboxTab = "inbox" | "pipeline" | "automations" | "overview";
@@ -265,6 +268,7 @@ export function InteractiveDemoClient() {
     );
   };
 
+  const reducedMotion = useReducedMotion();
   const pipelineTotal = deals.reduce((sum, d) => sum + d.valueInr, 0);
   const convertedTotal = deals
     .filter((d) => d.stage === "Converted")
@@ -328,14 +332,21 @@ export function InteractiveDemoClient() {
               aria-selected={active}
               onClick={() => setTab(item.id)}
               className={cn(
-                "inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-4 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
+                "relative inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-4 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none",
                 active
-                  ? "border-primary bg-primary text-primary-foreground"
+                  ? "border-primary text-primary-foreground"
                   : "border-border bg-surface text-text-secondary hover:text-foreground",
               )}
             >
-              <Icon className="size-3.5" aria-hidden="true" />
-              <span>{item.label}</span>
+              {active ? (
+                <motion.span
+                  layoutId={reducedMotion ? undefined : "demo-tab-pill"}
+                  transition={SPRING.snappy}
+                  className="absolute inset-0 rounded-[7px] bg-primary"
+                />
+              ) : null}
+              <Icon className="relative z-10 size-3.5" aria-hidden="true" />
+              <span className="relative z-10">{item.label}</span>
             </button>
           );
         })}
@@ -343,8 +354,16 @@ export function InteractiveDemoClient() {
 
       {/* Active Sandbox View */}
       <div className="mt-6">
-        {tab === "inbox" ? (
-          <div className="grid overflow-hidden rounded-2xl border border-border bg-surface shadow-soft-1 lg:grid-cols-[260px_1fr_250px]">
+        <AnimatePresence mode="wait">
+          {tab === "inbox" ? (
+            <motion.div
+              key="demo-inbox"
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
+              className="grid overflow-hidden rounded-2xl border border-border bg-surface shadow-soft-1 lg:grid-cols-[260px_1fr_250px]"
+            >
             {/* Thread List */}
             <div className="divide-y divide-border border-b border-border lg:border-r lg:border-b-0">
               {threads.map((t) => {
@@ -391,8 +410,11 @@ export function InteractiveDemoClient() {
 
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
                 {activeThread.messages.map((msg) => (
-                  <div
+                  <motion.div
                     key={msg.id}
+                    initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, ease: EASING.emphasizedOut }}
                     className={cn(
                       "max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm",
                       msg.sender === "customer"
@@ -415,7 +437,7 @@ export function InteractiveDemoClient() {
                         <CheckCheck className="size-3 text-status-good" aria-hidden="true" />
                       ) : null}
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
 
@@ -512,11 +534,18 @@ export function InteractiveDemoClient() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         ) : null}
 
         {tab === "pipeline" ? (
-          <div className="grid gap-3 overflow-x-auto pb-2 md:grid-cols-5">
+          <motion.div
+            key="demo-pipeline"
+            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
+            className="grid gap-3 overflow-x-auto pb-2 md:grid-cols-5"
+          >
             {PIPELINE_STAGES.map((stage) => {
               const stageDeals = deals.filter((d) => d.stage === stage);
               const stageValue = stageDeals.reduce((sum, d) => sum + d.valueInr, 0);
@@ -537,14 +566,20 @@ export function InteractiveDemoClient() {
                       <span className="tabular-nums">{stageDeals.length}</span>
                     </div>
                     <p className="mt-1 font-mono text-xs font-semibold text-primary tabular-nums">
-                      ₹{stageValue.toLocaleString("en-IN")}
+                      <NumberTicker
+                        value={stageValue}
+                        duration={0.45}
+                        format={(n) => `₹${Math.round(n).toLocaleString("en-IN")}`}
+                      />
                     </p>
                   </div>
 
                   <div className="mt-3 space-y-2.5">
                     {stageDeals.map((deal) => (
-                      <div
+                      <motion.div
                         key={deal.id}
+                        layoutId={reducedMotion ? undefined : `demo-deal-${deal.id}`}
+                        transition={SPRING.snappy}
                         className="rounded-lg border border-border bg-background p-3 shadow-soft-1"
                       >
                         <p className="text-xs font-semibold text-foreground">{deal.title}</p>
@@ -575,20 +610,30 @@ export function InteractiveDemoClient() {
                             <ArrowRight className="size-3.5" aria-hidden="true" />
                           </Button>
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
               );
             })}
-          </div>
+          </motion.div>
         ) : null}
 
         {tab === "automations" ? (
-          <div className="grid gap-4 md:grid-cols-3">
-            {rules.map((rule) => (
-              <div
+          <motion.div
+            key="demo-automations"
+            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
+            className="grid gap-4 md:grid-cols-3"
+          >
+            {rules.map((rule, ruleIdx) => (
+              <motion.div
                 key={rule.id}
+                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: getStaggerDelay(ruleIdx, reducedMotion) }}
                 className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5"
               >
                 <div>
@@ -597,7 +642,7 @@ export function InteractiveDemoClient() {
                       {rule.active ? "Active" : "Paused"}
                     </Badge>
                     <span className="font-mono text-xs text-text-secondary tabular-nums">
-                      {rule.runs} simulated runs
+                      <NumberTicker value={rule.runs} duration={0.35} /> simulated runs
                     </span>
                   </div>
                   <h2 className="mt-3 text-sm font-semibold text-foreground">{rule.name}</h2>
@@ -629,45 +674,78 @@ export function InteractiveDemoClient() {
                     Test trigger
                   </Button>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         ) : null}
 
         {tab === "overview" ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <motion.div
+            key="demo-overview"
+            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: EASING.emphasizedOut }}
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {[
               {
                 label: "Sample Contacts",
-                value: String(threads.length),
+                value: <NumberTicker value={threads.length} fromZero duration={0.5} />,
                 note: "Fictional workspace records",
               },
               {
                 label: "Active Pipeline Value",
-                value: `₹${pipelineTotal.toLocaleString("en-IN")}`,
+                value: (
+                  <NumberTicker
+                    value={pipelineTotal}
+                    fromZero
+                    duration={0.6}
+                    format={(n) => `₹${Math.round(n).toLocaleString("en-IN")}`}
+                  />
+                ),
                 note: "Updates live as you move cards",
               },
               {
                 label: "Converted Customer Value",
-                value: `₹${convertedTotal.toLocaleString("en-IN")}`,
+                value: (
+                  <NumberTicker
+                    value={convertedTotal}
+                    fromZero
+                    duration={0.6}
+                    format={(n) => `₹${Math.round(n).toLocaleString("en-IN")}`}
+                  />
+                ),
                 note: "Deals moved to Converted",
               },
               {
                 label: "Active Automations",
-                value: `${rules.filter((r) => r.active).length} / ${rules.length}`,
+                value: (
+                  <>
+                    <NumberTicker value={rules.filter((r) => r.active).length} duration={0.4} />
+                    {` / ${rules.length}`}
+                  </>
+                ),
                 note: "Toggleable inside Automations tab",
               },
-            ].map((kpi) => (
-              <div key={kpi.label} className="rounded-2xl border border-border bg-surface p-5">
+            ].map((kpi, idx) => (
+              <motion.div
+                key={kpi.label}
+                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: getStaggerDelay(idx, reducedMotion) }}
+                className="rounded-2xl border border-border bg-surface p-5"
+              >
                 <p className="text-xs font-medium text-text-secondary">{kpi.label}</p>
                 <p className="mt-2 font-display text-2xl font-semibold text-foreground tabular-nums">
                   {kpi.value}
                 </p>
                 <p className="mt-1 text-[11px] text-text-tertiary">{kpi.note}</p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         ) : null}
+        </AnimatePresence>
       </div>
     </div>
   );

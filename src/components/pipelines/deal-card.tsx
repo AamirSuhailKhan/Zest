@@ -1,10 +1,12 @@
 "use client";
 
 import { memo } from "react";
+import { motion } from "motion/react";
 import type { Deal, PipelineStage } from "@/types";
 import { AlertCircle, Calendar, Check, Clock, X } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 import { getDealDueState } from "@/lib/pipelines/board-helpers";
+import { SPRING, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -41,6 +43,7 @@ function DealCardInner({
 }: DealCardProps) {
   const t = useTranslations("Pipelines.card");
   const locale = useLocale();
+  const reducedMotion = useReducedMotion();
   const contactLabel = deal.contact?.name || deal.contact?.phone || t("noContact");
   const assigneeLabel = deal.assignee?.full_name || null;
   const due = getDealDueState(deal.expected_close_date, deal.status, nowMs);
@@ -77,16 +80,26 @@ function DealCardInner({
           {deal.title}
         </h4>
         {deal.status === "won" && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
+          <motion.span
+            initial={reducedMotion ? false : { scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={SPRING.snappy}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary"
+          >
             <Check className="size-3" strokeWidth={1.5} />
             {t("won")}
-          </span>
+          </motion.span>
         )}
         {deal.status === "lost" && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 text-[10px] font-semibold text-danger">
+          <motion.span
+            initial={reducedMotion ? false : { scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={SPRING.snappy}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 text-[10px] font-semibold text-danger"
+          >
             <X className="size-3" strokeWidth={1.5} />
             {t("lost")}
-          </span>
+          </motion.span>
         )}
       </div>
 

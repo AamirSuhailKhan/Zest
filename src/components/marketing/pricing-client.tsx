@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { motion } from "motion/react";
 import {
   AlertCircle,
   ArrowRight,
@@ -13,6 +14,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { NumberTicker } from "@/components/ui/number-ticker";
 import {
   BILLING_TRANSPARENCY,
   formatInr,
@@ -20,9 +22,11 @@ import {
   PRICING_PLANS,
   recommendPlan,
 } from "@/lib/commercial/plans";
+import { EASING, SPRING, getStaggerDelay, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export function PricingClient() {
+  const reducedMotion = useReducedMotion();
   const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
   const [seats, setSeats] = useState(4);
   const [contacts, setContacts] = useState(2500);
@@ -51,30 +55,34 @@ export function PricingClient() {
           aria-label="Billing interval"
           className="mt-8 inline-flex rounded-xl border border-border bg-surface p-1 shadow-soft-1"
         >
-          <button
-            type="button"
-            onClick={() => setInterval("monthly")}
-            className={cn(
-              "min-h-[40px] rounded-lg px-4 text-xs font-semibold transition-colors",
-              interval === "monthly"
-                ? "bg-primary text-primary-foreground"
-                : "text-text-secondary hover:text-foreground",
-            )}
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            onClick={() => setInterval("annual")}
-            className={cn(
-              "min-h-[40px] rounded-lg px-4 text-xs font-semibold transition-colors",
-              interval === "annual"
-                ? "bg-primary text-primary-foreground"
-                : "text-text-secondary hover:text-foreground",
-            )}
-          >
-            Annual (Save ~17%)
-          </button>
+          {(
+            [
+              { id: "monthly", label: "Monthly" },
+              { id: "annual", label: "Annual (Save ~17%)" },
+            ] as const
+          ).map((option) => {
+            const active = interval === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setInterval(option.id)}
+                className={cn(
+                  "relative min-h-[40px] rounded-lg px-4 text-xs font-semibold transition-colors",
+                  active ? "text-primary-foreground" : "text-text-secondary hover:text-foreground",
+                )}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId={reducedMotion ? undefined : "pricing-interval-pill"}
+                    transition={SPRING.snappy}
+                    className="absolute inset-0 rounded-lg bg-primary"
+                  />
+                ) : null}
+                <span className="relative z-10">{option.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -89,13 +97,21 @@ export function PricingClient() {
 
       {/* Pricing cards grid */}
       <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        {PRICING_PLANS.map((plan) => {
+        {PRICING_PLANS.map((plan, planIdx) => {
           const price = getPlanPriceInr(plan, interval);
           const isRec = plan.id === recommended.id;
 
           return (
-            <div
+            <motion.div
               key={plan.id}
+              initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={reducedMotion ? undefined : { y: -3 }}
+              transition={{
+                duration: 0.3,
+                delay: getStaggerDelay(planIdx, reducedMotion),
+                ease: EASING.emphasizedOut,
+              }}
               className={cn(
                 "flex flex-col justify-between rounded-2xl border bg-surface p-6 transition-colors",
                 plan.highlighted
@@ -123,7 +139,7 @@ export function PricingClient() {
                 <div className="mt-5 border-b border-border pb-5">
                   <div className="flex items-baseline gap-1">
                     <span className="font-display text-3xl font-semibold text-foreground tabular-nums">
-                      {formatInr(price)}
+                      <NumberTicker value={price} duration={0.4} format={formatInr} />
                     </span>
                     <span className="text-xs text-text-secondary">/ month</span>
                   </div>
@@ -193,7 +209,7 @@ export function PricingClient() {
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
@@ -263,7 +279,7 @@ export function PricingClient() {
                 {recommended.name}
               </h3>
               <p className="font-mono text-2xl font-semibold text-foreground tabular-nums">
-                {formatInr(recommendedPrice)}
+                <NumberTicker value={recommendedPrice} duration={0.35} format={formatInr} />
                 <span className="text-xs font-normal text-text-secondary">/mo</span>
               </p>
             </div>

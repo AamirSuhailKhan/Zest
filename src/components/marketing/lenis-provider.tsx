@@ -8,8 +8,8 @@ import { useReducedMotion } from "@/lib/motion";
 
 /**
  * Smooth scrolling wrapper for public Zest marketing routes.
- * Respects `prefers-reduced-motion`, skips hijack inside dialogs/drawers,
- * and resets scroll cleanly when navigating between public routes.
+ * Preserves native scroll containers inside interactive widgets (`data-lenis-prevent`),
+ * honors `prefers-reduced-motion`, and resets scroll smoothly across route changes.
  */
 export function LenisProvider({ children }: { children: ReactNode }) {
   const reducedMotion = useReducedMotion();
@@ -27,11 +27,11 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     const lenis = new Lenis({
       autoRaf: true,
       smoothWheel: true,
-      lerp: 0.085,
+      lerp: 0.09,
       prevent: (node) =>
         Boolean(
           node.closest(
-            '[data-lenis-prevent], [role="dialog"], [data-slot="dialog-popup"], [data-slot="sheet-content"], [data-radix-popper-content-wrapper]',
+            '[data-lenis-prevent], [role="dialog"], [data-slot="dialog-popup"], [data-slot="sheet-content"], [data-radix-popper-content-wrapper], textarea',
           ),
         ),
     });

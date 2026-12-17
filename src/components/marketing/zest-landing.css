@@ -1,0 +1,16 @@
+/* Scoped base layout safeguards for ZestLanding without overriding Motion/Tailwind utilities */
+.zl {
+  overflow-x: clip;
+}
+
+.zl main [id] {
+  scroll-margin-top: 88px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zl *,
+  .zl *::before,
+  .zl *::after {
+    scroll-behavior: auto !important;
+  }
+}
