@@ -26,7 +26,7 @@ export function ZestFooter() {
             </p>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-1 font-mono text-[11px] font-semibold text-[#0369A1]">
               <span className="size-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />
-              <span>Early-Access Validation Pricing · Billing Off</span>
+              <span>Direct Meta Cloud API · No Message Markup</span>
             </div>
           </div>
 
@@ -61,7 +61,7 @@ export function ZestFooter() {
                     href="/demo"
                     className="inline-flex items-center gap-1 font-semibold text-[#0369A1] hover:underline"
                   >
-                    <span>Interactive Demo</span>
+                    <span>Product Tour</span>
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </Link>
                 </li>
@@ -148,7 +148,7 @@ export function ZestFooter() {
 
         <div className="flex flex-col items-start justify-between gap-3 pt-6 font-mono text-xs text-[#64748B] sm:flex-row sm:items-center">
           <p>© {year} Zest · Open MIT core notice preserved (Arnas Donauskas).</p>
-          <p>Official WhatsApp Cloud API · Provisional Brand</p>
+          <p>Official WhatsApp Cloud API</p>
         </div>
 
         {/* Original pixelated/halftone closing graphic horizon */}

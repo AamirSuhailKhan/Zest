@@ -123,18 +123,18 @@ npm.cmd run db:check`}
         <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
           <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-primary uppercase">
             <KeyRound className="size-4" aria-hidden="true" />
-            <span>4. Optional AI Account &amp; Interactive Demo</span>
+            <span>4. Optional AI Account &amp; Product Tour</span>
           </div>
           <h2 className="mt-2 font-display text-2xl font-semibold text-foreground">
             Explore Zest before connecting WhatsApp or AI accounts
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-text-secondary">
             You do not need WhatsApp tokens or an AI account to preview how Zest works. Open our
-            interactive browser demo anytime.
+            product tour anytime.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/demo" className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}>
-              <span>Open interactive demo</span>
+              <span>Explore product tour</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
             <Link href="/pricing" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>

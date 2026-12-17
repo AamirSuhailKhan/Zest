@@ -53,4 +53,26 @@ describe("resolveSiteUrl", () => {
     expect(resolveSiteUrl("javascript:alert(1)")).toBe("http://localhost:3000");
     expect(resolveSiteUrl("not a url")).toBe("http://localhost:3000");
   });
+
+  it("uses Vercel deployment URL env vars when NEXT_PUBLIC_SITE_URL is unset", () => {
+    const prevSite = process.env.NEXT_PUBLIC_SITE_URL;
+    const prevProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    const prevUrl = process.env.VERCEL_URL;
+    try {
+      delete process.env.NEXT_PUBLIC_SITE_URL;
+      process.env.VERCEL_PROJECT_PRODUCTION_URL = "zest-crm.vercel.app";
+      process.env.VERCEL_URL = "zest-crm-preview.vercel.app";
+      expect(resolveSiteUrl()).toBe("https://zest-crm.vercel.app");
+
+      delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      expect(resolveSiteUrl()).toBe("https://zest-crm-preview.vercel.app");
+    } finally {
+      if (prevSite === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+      else process.env.NEXT_PUBLIC_SITE_URL = prevSite;
+      if (prevProd === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      else process.env.VERCEL_PROJECT_PRODUCTION_URL = prevProd;
+      if (prevUrl === undefined) delete process.env.VERCEL_URL;
+      else process.env.VERCEL_URL = prevUrl;
+    }
+  });
 });

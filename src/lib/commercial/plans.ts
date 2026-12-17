@@ -114,7 +114,7 @@ export const BILLING_TRANSPARENCY = {
   summary:
     "Pay one transparent workspace fee for your team software—with zero markups on WhatsApp messages.",
   billingStatus:
-    "Early-access validation mode — live card and UPI payments are turned off while onboarding early teams.",
+    "Live card and UPI checkout is not enabled here yet — create your workspace free during setup.",
   metaCharges:
     "Effective July 1, 2025, Meta bills WhatsApp Business messages per delivered template (Marketing, Utility, or Authentication) based on your customer's country. Zest adds zero markup — you pay Meta directly.",
   aiCharges:

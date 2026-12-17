@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Contact & Walkthroughs",
   description:
-    "Try the Zest interactive workspace demo, read setup guides, or create your team account.",
+    "Explore the Zest product tour, read setup guides, or create your team account.",
   alternates: { canonical: "/contact" },
   robots: { index: true, follow: true },
 };
@@ -22,7 +22,7 @@ export default function ContactPage() {
           Try Zest yourself before booking a call.
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary">
-          Instead of locking features behind sales calls, our interactive product demo and step-by-step
+          Instead of locking features behind sales calls, our product tour and step-by-step
           setup guides are open immediately.
         </p>
 
@@ -30,14 +30,14 @@ export default function ContactPage() {
           <div className="rounded-2xl border border-border bg-surface p-6">
             <PlayCircle className="size-6 text-primary" aria-hidden="true" />
             <h2 className="mt-4 font-display text-xl font-semibold text-foreground">
-              Interactive Browser Demo
+              Interactive Product Tour
             </h2>
             <p className="mt-2 text-sm text-text-secondary">
-              Test team inbox filtering, deal movement, and automation flows with example business
-              records right inside your browser.
+              Test team inbox filtering, deal movement, and automation flows directly inside your
+              browser.
             </p>
             <Link href="/demo" className={cn(buttonVariants({ size: "sm" }), "mt-5 gap-1.5")}>
-              <span>Launch interactive demo</span>
+              <span>Explore product tour</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>

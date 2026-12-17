@@ -142,7 +142,7 @@ export function LandingNav() {
                           onClick={() => setOpenMenu(null)}
                           className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[#0369A1] hover:bg-[#E0F2FE]/55"
                         >
-                          <span>Explore the 6-stage interactive demo</span>
+                          <span>Explore product tour</span>
                           <ArrowRight className="size-3.5" aria-hidden="true" />
                         </a>
                       </div>
@@ -298,7 +298,7 @@ export function LandingNav() {
           <nav aria-label="Mobile navigation" className="mt-3 grid gap-1.5 px-5 pb-6">
             {[
               { href: "#connect", label: "Product" },
-              { href: "#workbench", label: "Interactive Demo" },
+              { href: "#workbench", label: "Workspace" },
               { href: "#solutions", label: "Solutions" },
               { href: "/pricing", label: "Pricing" },
               { href: "/help", label: "Resources & Help" },

@@ -39,7 +39,7 @@ export function PricingClient() {
       {/* Header */}
       <div className="mx-auto max-w-3xl text-center">
         <Badge className="mb-4 border-[#FDE047] bg-[#FEF9C3] font-mono text-[#0E1116]">
-          Provisional Pricing · Validation Mode
+          Simple INR Plans
         </Badge>
         <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
           Simple workspace pricing. Zero Meta message markups.
@@ -90,8 +90,8 @@ export function PricingClient() {
       <div className="mt-8 flex items-start gap-3 rounded-xl border border-[#FDE047] bg-[#FEF9C3] px-4 py-3 text-xs leading-relaxed text-[#0E1116]">
         <Info className="mt-0.5 size-4 shrink-0 text-[#0E1116]" aria-hidden="true" />
         <p>
-          <span className="font-semibold">Billing status:</span> {BILLING_TRANSPARENCY.billingStatus}{" "}
-          Explore our <Link href="/demo" className="font-semibold text-[#0369A1] underline">Interactive Demo</Link> or create a local workspace free during setup.
+          {BILLING_TRANSPARENCY.billingStatus}{" "}
+          Explore our <Link href="/demo" className="font-semibold text-[#0369A1] underline">Product Tour</Link> or create a local workspace free during setup.
         </p>
       </div>
 
@@ -293,7 +293,7 @@ export function PricingClient() {
                 href="/demo"
                 className={cn(buttonVariants({ size: "sm" }), "min-h-[40px] gap-1.5")}
               >
-                <span>Try interactive demo</span>
+                <span>Explore workspace</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
               <Link

@@ -181,19 +181,13 @@ export function LandingIndustries() {
                 type="button"
                 data-testid="industry-pause-btn"
                 onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
-                aria-label={!reducedMotion && state.playing ? "Pause industry showcase" : "Play industry showcase"}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-[#0E1116] transition-colors hover:bg-[#F5F6F8]"
+                aria-label={!reducedMotion && state.playing ? "Pause industry rotation" : "Resume industry rotation"}
+                className="inline-flex size-7 items-center justify-center rounded-md text-[#4B5563] transition-colors hover:bg-[#F5F6F8] hover:text-[#0E1116]"
               >
                 {!reducedMotion && state.playing ? (
-                  <>
-                    <Pause className="size-3.5" aria-hidden="true" />
-                    <span>Pause</span>
-                  </>
+                  <Pause className="size-3.5" aria-hidden="true" />
                 ) : (
-                  <>
-                    <Play className="size-3.5" aria-hidden="true" />
-                    <span>Play</span>
-                  </>
+                  <Play className="size-3.5" aria-hidden="true" />
                 )}
               </button>
               <button
@@ -309,7 +303,7 @@ export function LandingIndustries() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="max-w-xl">
                     <span className="inline-flex rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-xs font-semibold text-[#0369A1]">
-                      {current.label} · Example workflow
+                      {current.label}
                     </span>
                     <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[#0E1116]">
                       {current.headline}
@@ -574,7 +568,7 @@ export function LandingPricingOverview() {
                       : "border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116] hover:bg-[#E0F2FE]/55",
                   )}
                 >
-                  <span>Start early access</span>
+                  <span>Get started</span>
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -729,7 +723,7 @@ export function LandingClosingAndFooter() {
                   href="/demo"
                   className="inline-flex h-11 items-center rounded-lg border border-[#0E1116]/25 bg-white/90 px-5 text-sm font-semibold text-[#0E1116] hover:bg-white"
                 >
-                  Try interactive demo
+                  Explore workspace
                 </Link>
               </div>
             </div>
@@ -809,7 +803,7 @@ export function LandingClosingAndFooter() {
                   </li>
                   <li>
                     <Link href="/demo" className="font-semibold text-[#0369A1] hover:underline">
-                      Interactive Demo
+                      Product Tour
                     </Link>
                   </li>
                 </ul>
@@ -895,10 +889,9 @@ export function LandingClosingAndFooter() {
 
           <div className="mt-12 flex flex-col justify-between gap-3 border-t border-[#E2E6ED] pt-6 text-xs text-[#4B5563] sm:flex-row sm:items-center">
             <span>
-              © {new Date().getUTCFullYear()} Zest · Independent commercial build · Built on the
-              MIT-licensed WACRM foundation (Arnas Donauskas).
+              © {new Date().getUTCFullYear()} Zest · Built on the MIT-licensed WACRM core.
             </span>
-            <span>Early-access validation pricing · Live subscription billing disabled</span>
+            <span>Official WhatsApp Cloud API · Clear workspace plans</span>
           </div>
         </div>
       </footer>

@@ -231,7 +231,7 @@ export function LandingHero() {
             href="/demo"
             className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E2E6ED] bg-white px-6 text-sm font-semibold text-[#0E1116] transition-colors duration-150 hover:border-[#BAE6FD] hover:bg-[#E0F2FE]/45 hover:text-[#0369A1]"
           >
-            <span>Try interactive demo</span>
+            <span>Explore workspace</span>
           </Link>
         </motion.div>
       </div>
@@ -248,6 +248,7 @@ export function LandingHero() {
         className="mt-10 overflow-hidden rounded-[26px] border border-[#D5E2EC] bg-white shadow-[0_24px_56px_-26px_rgba(14,17,22,0.14)] sm:mt-12"
       >
         {/* Top Journey Control Bar */}
+        {/* Top Workspace Preview Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6ED] bg-[#F5F6F8] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-semibold text-[#0E1116] ring-1 ring-[#E2E6ED]">
@@ -257,43 +258,36 @@ export function LandingHero() {
                   state.playing && !reducedMotion ? "bg-[#FACC15]" : "bg-[#94A3B8]",
                 )}
               />
-              <span>Live customer journey</span>
+              <span>Shared Workspace</span>
             </span>
             <span className="text-[#4B5563]">
-              Example: <strong className="text-[#0E1116]">{HERO_CUSTOMER.name}</strong> ·{" "}
+              <strong className="text-[#0E1116]">{HERO_CUSTOMER.name}</strong> ·{" "}
               <span aria-live="polite">{active.headline}</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               data-testid="hero-pause-btn"
               onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
-              aria-label={state.playing ? "Pause sequence" : "Resume sequence"}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-3 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
+              aria-label={state.playing ? "Pause preview" : "Resume preview"}
+              className="inline-flex size-7 items-center justify-center rounded-lg border border-[#E2E6ED] bg-white text-[#4B5563] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
             >
               {state.playing ? (
-                <>
-                  <Pause className="size-3.5" aria-hidden="true" />
-                  <span>Pause</span>
-                </>
+                <Pause className="size-3.5" aria-hidden="true" />
               ) : (
-                <>
-                  <Play className="size-3.5" aria-hidden="true" />
-                  <span>Resume</span>
-                </>
+                <Play className="size-3.5" aria-hidden="true" />
               )}
             </button>
             <button
               type="button"
               data-testid="hero-replay-btn"
               onClick={() => dispatch({ type: "REPLAY" })}
-              aria-label="Replay journey from step 1"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-3 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
+              aria-label="Restart preview"
+              className="inline-flex size-7 items-center justify-center rounded-lg border border-[#E2E6ED] bg-white text-[#4B5563] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
-              <span>Replay</span>
             </button>
           </div>
         </div>
@@ -326,7 +320,7 @@ export function LandingHero() {
               >
                 <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
                   <span className={isSelected || isDone ? "text-[#0369A1]" : "text-[#64748B]"}>
-                    Stage {stage.stepNumber}
+                    {stage.stepNumber}
                   </span>
                   {isDone ? (
                     <Check className="size-3 text-[#15803D]" aria-hidden="true" />
@@ -484,7 +478,7 @@ export function LandingHero() {
                 className="zl-ai-pill"
               >
                 <Sparkles className="size-3 text-[#FACC15]" aria-hidden="true" />
-                <span>Suggested reply ready</span>
+                <span>AI Reply Draft</span>
               </button>
 
               <AnimatePresence initial={false}>
@@ -568,7 +562,7 @@ export function LandingHero() {
               <div className="zl-stage-card-head">
                 <Columns3 className="size-4 text-[#0369A1]" aria-hidden="true" />
                 <span>Sales Pipeline</span>
-                <span className="ml-auto text-[11px] font-medium text-[#64748B]">Example data</span>
+                <span className="ml-auto text-[11px] font-medium text-[#64748B]">Active deals</span>
               </div>
 
               <div className="zl-pipeline-pair">
@@ -637,9 +631,9 @@ export function LandingHero() {
 
           {/* Subtle Stage Footer Strip */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#D5E2EC] pt-3 text-xs text-[#4B5563]">
-            <span>Official WhatsApp Business Cloud API · Optional AI · Pause or replay anytime</span>
+            <span>Official WhatsApp Business Cloud API · Shared team workspace</span>
             <Link href="/demo" className="font-semibold text-[#0369A1] hover:underline">
-              Open interactive workspace →
+              Explore product tour →
             </Link>
           </div>
         </div>

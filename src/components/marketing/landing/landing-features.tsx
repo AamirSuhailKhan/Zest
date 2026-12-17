@@ -26,14 +26,14 @@ export function LandingFeaturesGrid() {
             transition={{ duration: 0.48, ease: EASING.emphasizedOut }}
             className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-[#0E1116] sm:text-4xl"
           >
-            Built so nothing falls between chats.
+            Every conversation stays connected.
           </motion.h2>
         </div>
         <Link
           href="/demo"
           className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0369A1] hover:underline"
         >
-          <span>Open interactive demo</span>
+          <span>Explore workspace</span>
           <ArrowRight
             className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
             aria-hidden="true"

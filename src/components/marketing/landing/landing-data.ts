@@ -25,7 +25,7 @@ export interface JourneyStage {
 
 export const HERO_CUSTOMER = {
   name: "Rohan Kulkarni",
-  company: "Crestline Homes (Example)",
+  company: "Crestline Homes",
   phone: "+91 98XXX XX214",
   city: "Bengaluru",
   interest: "Saturday 11 AM walkthrough",
@@ -264,7 +264,7 @@ export const INDUSTRY_SHOWCASES: readonly IndustryShowcase[] = [
     customerTag: "Site Visit",
     sampleQuestion: "Can I visit the property this weekend?",
     sampleReply: "Yes! Saturday 11 AM is open. I have assigned Ananya to share the gate location.",
-    outcomeLabel: "Example outcome: Weekend visit discussed & follow-up prepared",
+    outcomeLabel: "Weekend visit discussed & follow-up prepared",
     ctaLabel: "See real estate workflow",
     visualType: "property",
     visualRows: [
@@ -289,7 +289,7 @@ export const INDUSTRY_SHOWCASES: readonly IndustryShowcase[] = [
     customerTag: "Admissions",
     sampleQuestion: "Can you share the course fees and batch timings?",
     sampleReply: "Our evening batch starts Monday at 6 PM. Vikram has shared the fee details here.",
-    outcomeLabel: "Example outcome: Course details shared & admission follow-up prepared",
+    outcomeLabel: "Course details shared & admission follow-up prepared",
     ctaLabel: "See coaching institute setup",
     visualType: "admissions",
     visualRows: [
@@ -314,7 +314,7 @@ export const INDUSTRY_SHOWCASES: readonly IndustryShowcase[] = [
     customerTag: "New Opportunity",
     sampleQuestion: "Can we discuss a marketing campaign for our business?",
     sampleReply: "Glad to help! Kabir has noted your launch goals and shared Friday call options.",
-    outcomeLabel: "Example outcome: Opportunity organized & next action prepared",
+    outcomeLabel: "Opportunity organized & next action prepared",
     ctaLabel: "See agency workflow",
     visualType: "agency",
     visualRows: [
@@ -339,7 +339,7 @@ export const INDUSTRY_SHOWCASES: readonly IndustryShowcase[] = [
     customerTag: "Product Question",
     sampleQuestion: "Is this product available in my size?",
     sampleReply: "Hi Neha! Medium and Large are ready to ship today. Updated your preference note.",
-    outcomeLabel: "Example outcome: Product question answered & customer profile updated",
+    outcomeLabel: "Product question answered & customer profile updated",
     ctaLabel: "See online store setup",
     visualType: "orders",
     visualRows: [
@@ -364,7 +364,7 @@ export const INDUSTRY_SHOWCASES: readonly IndustryShowcase[] = [
     customerTag: "Appointment Enquiry",
     sampleQuestion: "Do you have an appointment available tomorrow?",
     sampleReply: "Yes Priya, tomorrow at 5:30 PM is open. Asha has updated your request.",
-    outcomeLabel: "Example outcome: Appointment request discussed & follow-up ready",
+    outcomeLabel: "Appointment request discussed & follow-up ready",
     ctaLabel: "See local business setup",
     visualType: "appointments",
     visualRows: [
@@ -385,7 +385,7 @@ export const VERIFIED_FAQS = [
     id: "waba-account",
     question: "Do I need a WhatsApp Business account before I start exploring?",
     answer:
-      "Yes, live customer messaging requires connecting an official WhatsApp Business account through Meta. Before connecting your number, you can explore the interactive demo, organize contacts, and test workflows freely.",
+      "Yes, live customer messaging requires connecting an official WhatsApp Business account through Meta. Before connecting your number, you can explore the workspace tour, organize contacts, and test workflows freely.",
   },
   {
     id: "meta-pricing",

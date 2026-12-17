@@ -138,7 +138,7 @@ export function LandingStory() {
                   <span className="font-semibold text-[#0E1116]">
                     {current.stepNumber} · {current.eyebrow}
                   </span>
-                  <span className="text-[#4B5563]">Scroll or click stages</span>
+                  <span className="text-[#4B5563]">Connected customer flow</span>
                 </div>
 
                 {/* Scroll-linked SVG trace spanning all 4 stages */}

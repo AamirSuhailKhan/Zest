@@ -229,7 +229,7 @@ export function InteractiveDemoClient() {
                   id: `sim-${Date.now()}`,
                   sender: replyMode,
                   text: trimmed,
-                  time: "Just now (simulated)",
+                  time: "Just now",
                 },
               ],
             }
@@ -285,13 +285,13 @@ export function InteractiveDemoClient() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-lg font-semibold text-foreground sm:text-xl">
-                Zest Interactive Product Demo
+                Zest Product Tour
               </h1>
-              <Badge variant="outline">Example Business Data</Badge>
+              <Badge variant="outline">Workspace Preview</Badge>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-              Everything here runs locally in your browser using fictional sample businesses—zero
-              live WhatsApp messages sent, zero customer data exposed, zero API charges.
+              Explore inbox routing, pipeline updates, and follow-up rules directly in your
+              browser without connecting a phone number first.
             </p>
           </div>
         </div>
@@ -299,10 +299,10 @@ export function InteractiveDemoClient() {
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Button type="button" variant="outline" size="sm" onClick={resetDemo} className="gap-1.5">
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            <span>Reset demo</span>
+            <span>Reset</span>
           </Button>
           <Link href="/signup" className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}>
-            <span>Start real workspace</span>
+            <span>Get started</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -480,7 +480,7 @@ export function InteractiveDemoClient() {
                     placeholder={
                       replyMode === "note"
                         ? "Add private note visible only to team..."
-                        : "Type a simulated reply..."
+                        : "Write a reply..."
                     }
                     className="h-10 flex-1 rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:outline-none"
                   />
@@ -529,8 +529,7 @@ export function InteractiveDemoClient() {
 
                 <div className="rounded-xl border border-border bg-background p-3 text-[11px] text-text-secondary">
                   <ShieldAlert className="mb-1 size-3.5 text-primary" aria-hidden="true" />
-                  Interactive demo records messages strictly inside your browser and never writes to any
-                  database.
+                  Changes stay inside this browser session so you can test team workflows safely.
                 </div>
               </div>
             </div>
@@ -642,7 +641,7 @@ export function InteractiveDemoClient() {
                       {rule.active ? "Active" : "Paused"}
                     </Badge>
                     <span className="font-mono text-xs text-text-secondary tabular-nums">
-                      <NumberTicker value={rule.runs} duration={0.35} /> simulated runs
+                      <NumberTicker value={rule.runs} duration={0.35} /> runs
                     </span>
                   </div>
                   <h2 className="mt-3 text-sm font-semibold text-foreground">{rule.name}</h2>
@@ -671,7 +670,7 @@ export function InteractiveDemoClient() {
                     onClick={() => simulateRuleTrigger(rule.id)}
                     className="flex-1 text-xs"
                   >
-                    Test trigger
+                    Run rule
                   </Button>
                 </div>
               </motion.div>

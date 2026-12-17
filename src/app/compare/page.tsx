@@ -68,7 +68,7 @@ export default function ComparePage() {
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/demo" className={cn(buttonVariants({ size: "lg" }), "gap-2")}>
-            <span>Try interactive demo</span>
+            <span>Explore workspace</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           <Link href="/pricing" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>

@@ -194,29 +194,23 @@ export function LandingAutomationSection() {
               type="button"
               data-testid="automation-pause-btn"
               onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
-              aria-label={!reducedMotion && state.playing ? "Pause workflow demo" : "Play workflow demo"}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E6ED] bg-white px-3 py-2 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#CBD5E1]"
+              aria-label={!reducedMotion && state.playing ? "Pause workflow preview" : "Resume workflow preview"}
+              className="inline-flex size-8 items-center justify-center rounded-xl border border-[#E2E6ED] bg-white text-[#4B5563] transition-colors hover:border-[#CBD5E1] hover:text-[#0E1116]"
             >
               {!reducedMotion && state.playing ? (
-                <>
-                  <Pause className="size-3.5" aria-hidden="true" />
-                  <span>Pause</span>
-                </>
+                <Pause className="size-3.5" aria-hidden="true" />
               ) : (
-                <>
-                  <Play className="size-3.5" aria-hidden="true" />
-                  <span>Play</span>
-                </>
+                <Play className="size-3.5" aria-hidden="true" />
               )}
             </button>
             <button
               type="button"
               data-testid="automation-run-btn"
               onClick={() => dispatch({ type: "REPLAY", immediateFinal: reducedMotion })}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAB308] bg-[#FACC15] px-4 py-2 text-xs font-semibold text-[#0E1116] transition-colors hover:bg-[#EAB308]"
+              aria-label="Restart workflow preview"
+              className="inline-flex size-8 items-center justify-center rounded-xl border border-[#E2E6ED] bg-white text-[#4B5563] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
-              <span>Replay demo</span>
             </button>
           </div>
         </div>
@@ -463,19 +457,19 @@ export function LandingAutomationSection() {
           >
             <span className="font-medium text-[#0E1116]">
               {flowStep === 0
-                ? "Step 1: New customer enquiry enters workflow..."
+                ? "New customer enquiry enters workflow..."
                 : flowStep === 1
-                  ? "Step 2: Checking message rules and what happens next..."
+                  ? "Checking message rules and what happens next..."
                   : flowStep === 2
                     ? windowMode === "open"
-                      ? "Step 3: Inside 24h window — assigning Ananya Sharma..."
-                      : "Step 3: 24h window closed — switching to template review path..."
+                      ? "Inside 24h window — assigning Ananya Sharma..."
+                      : "24h window closed — switching to template review path..."
                     : windowMode === "open"
                       ? "Your team's next step is ready."
                       : "Review required: choose an approved template before sending."}
             </span>
             <span className="font-semibold text-[#0369A1]">
-              Interactive demo — example data · No real messages sent
+              Automatic 24-hour reply window check
             </span>
           </div>
         </div>

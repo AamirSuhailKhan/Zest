@@ -60,7 +60,7 @@ export function AuthScreen({ children }: { children: ReactNode }) {
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 pl-10 text-xs text-[#64748B] sm:pl-0">
           <span>Encrypted credentials · Private team workspace</span>
           <Link href="/demo" className="font-semibold text-[#0369A1] hover:underline">
-            Explore interactive demo →
+            Explore product tour →
           </Link>
         </div>
       </div>
@@ -133,7 +133,7 @@ export function AuthScreen({ children }: { children: ReactNode }) {
             className="inline-flex items-center gap-1.5 font-semibold text-[#0369A1] hover:underline"
           >
             <PlayCircle className="size-3.5" />
-            <span>Try interactive demo</span>
+            <span>Explore workspace</span>
           </Link>
         </div>
       </aside>

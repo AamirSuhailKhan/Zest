@@ -72,14 +72,14 @@ const PRODUCT_PILLARS = [
 const RESOURCE_ITEMS = [
   {
     href: "/demo",
-    title: "Interactive Demo",
-    desc: "Try Zest live with example business records — no signup needed.",
+    title: "Product Tour",
+    desc: "See shared inbox, sales pipeline, and follow-ups in action.",
     icon: PlayCircle,
   },
   {
     href: "/pricing",
     title: "Workspace Pricing",
-    desc: "Provisional plans from ₹299/mo with direct Meta billing.",
+    desc: "Workspace plans from ₹299/mo with direct Meta billing.",
     icon: Scale,
   },
   {
@@ -479,7 +479,7 @@ export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
                 Explore
               </p>
               {[
-                { href: "/demo", label: "Interactive Demo" },
+                { href: "/demo", label: "Product Tour" },
                 { href: "/pricing", label: "Pricing (from ₹299/mo)" },
                 { href: "/solutions", label: "Industry Solutions" },
                 { href: "/help", label: "Help & Setup Guide" },

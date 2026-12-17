@@ -64,7 +64,7 @@ export default function AboutPage() {
             <div>
               <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
                 <ShieldCheck className="size-4" />
-                <span>Self-Guided Exploration</span>
+                <span>Product Walkthrough</span>
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em]">
                 Explore the Zest workspace yourself.
@@ -75,7 +75,7 @@ export default function AboutPage() {
                 href="/demo"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FACC15] px-6 text-sm font-bold text-[#0E1116] ring-1 ring-[#EAB308] transition-colors hover:bg-[#EAB308]"
               >
-                <span>Open interactive demo</span>
+                <span>Open product tour</span>
                 <ArrowRight className="size-4" />
               </Link>
             </div>

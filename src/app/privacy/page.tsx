@@ -29,11 +29,10 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section className="space-y-2 rounded-2xl border border-border bg-surface p-6 text-sm text-text-secondary">
-          <h2 className="text-base font-semibold text-foreground">Interactive Public Demo</h2>
+          <h2 className="text-base font-semibold text-foreground">Public Product Tour</h2>
           <p>
-            The public demo at /demo runs solely on example data inside your
-            browser memory and never stores personal messages or connects to external tenant
-            databases.
+            The interactive tour at /demo runs locally inside your browser session and never
+            stores personal messages or connects to external tenant databases.
           </p>
         </section>
       </div>

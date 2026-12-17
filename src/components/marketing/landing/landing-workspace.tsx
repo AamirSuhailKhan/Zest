@@ -125,7 +125,7 @@ const INITIAL_THREADS: DemoThread[] = [
   {
     id: "rohan",
     name: "Rohan Kulkarni",
-    company: "Crestline Homes (Example data)",
+    company: "Crestline Homes",
     unread: true,
     assignee: "Needs an owner",
     windowText: "23h left in 24h reply window",
@@ -141,7 +141,7 @@ const INITIAL_THREADS: DemoThread[] = [
   {
     id: "meera",
     name: "Meera Nair",
-    company: "Horizon Academy (Example data)",
+    company: "Horizon Academy",
     unread: false,
     assignee: "Vikram Rao",
     windowText: "18h left in 24h reply window",
@@ -468,7 +468,7 @@ export function LandingWorkspace() {
                   id: `msg-${Date.now()}`,
                   sender: composerMode,
                   text: clean,
-                  time: "Just now (example)",
+                  time: "Just now",
                 },
               ],
             }
@@ -521,7 +521,7 @@ export function LandingWorkspace() {
       <div className="flex flex-col justify-between gap-4 border-b border-[#E2E6ED] pb-6 lg:flex-row lg:items-end">
         <div>
           <p className="text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
-            Interactive demo — example data
+            Inside Zest
           </p>
           <motion.h2
             initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -537,9 +537,9 @@ export function LandingWorkspace() {
           </p>
         </div>
 
-        {/* Coordinated Playback Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1 rounded-lg border border-[#E2E6ED] bg-white p-1">
+        {/* Discreet icon-only playback controls */}
+        <div className="flex items-center gap-1.5">
+          <div className="inline-flex items-center gap-0.5 rounded-lg border border-[#E2E6ED] bg-white p-1">
             <button
               type="button"
               data-testid="workspace-prev-btn"
@@ -554,18 +554,12 @@ export function LandingWorkspace() {
               data-testid="workspace-pause-btn"
               onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
               aria-label={!reducedMotion && playback.playing && !playback.interacted ? "Pause walkthrough" : "Resume walkthrough"}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-[#0E1116] transition-colors hover:bg-[#F5F6F8]"
+              className="inline-flex size-7 items-center justify-center rounded-md text-[#4B5563] transition-colors hover:bg-[#F5F6F8] hover:text-[#0E1116]"
             >
               {!reducedMotion && playback.playing && !playback.interacted ? (
-                <>
-                  <Pause className="size-3.5" aria-hidden="true" />
-                  <span>Pause</span>
-                </>
+                <Pause className="size-3.5" aria-hidden="true" />
               ) : (
-                <>
-                  <Play className="size-3.5" aria-hidden="true" />
-                  <span>Play</span>
-                </>
+                <Play className="size-3.5" aria-hidden="true" />
               )}
             </button>
             <button
@@ -583,10 +577,10 @@ export function LandingWorkspace() {
             type="button"
             data-testid="workspace-replay-btn"
             onClick={resetAll}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-3 text-xs font-semibold text-[#0E1116] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
+            aria-label="Restart walkthrough"
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-[#E2E6ED] bg-white text-[#4B5563] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            <span>Replay</span>
           </button>
         </div>
       </div>
@@ -658,7 +652,7 @@ export function LandingWorkspace() {
             <span className="hidden text-[#4B5563] sm:inline">· {activeMeta.blurb}</span>
           </div>
           <span className="text-[11px] font-medium text-[#4B5563]">
-            Interactive demo — example data
+            Team workspace
           </span>
         </div>
 
@@ -835,9 +829,9 @@ export function LandingWorkspace() {
                       placeholder={
                         composerMode === "note"
                           ? "Write a private note for your team..."
-                          : "Type an example reply..."
+                          : "Write a reply..."
                       }
-                      aria-label="Example message composer"
+                      aria-label="Message composer"
                       className="h-9 flex-1 rounded-lg border border-[#E2E6ED] bg-white px-3 text-xs text-[#0E1116] outline-none focus:border-[#0369A1]"
                     />
                     <button
@@ -904,7 +898,7 @@ export function LandingWorkspace() {
                   <div className="rounded-lg border border-[#E2E6ED] bg-white p-3">
                     <span className="text-[#4B5563]">Opportunity</span>
                     <p className="mt-1 font-mono font-semibold text-[#0369A1]">
-                      ₹1,20,000 (Example)
+                      ₹1,20,000
                     </p>
                   </div>
                 </div>
@@ -954,7 +948,7 @@ export function LandingWorkspace() {
                     }}
                     className="rounded-lg border border-[#EAB308] bg-[#FACC15] px-3 py-1.5 text-xs font-semibold text-[#0E1116] hover:bg-[#EAB308]"
                   >
-                    + Add example note
+                    + Add note
                   </button>
                 </div>
 
@@ -1216,9 +1210,9 @@ export function LandingWorkspace() {
 
                 <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-4 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#0E1116]">Sample audience selected</span>
+                    <span className="font-semibold text-[#0E1116]">Customer audience selected</span>
                     <span className="rounded bg-[#E0F2FE] px-2 py-0.5 font-semibold text-[#0369A1]">
-                      Permission verified (Example)
+                      Customer opted in
                     </span>
                   </div>
                   <p className="mt-2 text-[#4B5563]">
@@ -1260,7 +1254,7 @@ export function LandingWorkspace() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-[#0E1116]">Approved Template Preview</span>
                   <span className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[#4B5563]">
-                    Simulated status · Nothing sent
+                    Approved template
                   </span>
                 </div>
 
@@ -1280,8 +1274,8 @@ export function LandingWorkspace() {
                       val: isCampaignVerified ? "Approved ✓" : "Checking...",
                     },
                     {
-                      label: "Delivery preview",
-                      val: isCampaignSentSummary ? "Simulated ✓" : "Ready",
+                      label: "Delivery status",
+                      val: isCampaignSentSummary ? "Ready ✓" : "Queued",
                     },
                   ].map((stat) => (
                     <div
@@ -1352,9 +1346,9 @@ export function LandingWorkspace() {
                       ? "Your team stays in control — review draft"
                       : isAiApproved
                         ? "Draft reviewed & ready"
-                        : "Drafting example reply..."}
+                        : "Preparing reply..."}
                   </span>
-                  <span className="text-[#4B5563]">Example preview · Nothing sent</span>
+                  <span className="text-[#4B5563]">Team review</span>
                 </div>
 
                 <textarea
@@ -1366,7 +1360,7 @@ export function LandingWorkspace() {
                     dispatch({ type: "USER_INTERACT" });
                     setManualAiDraft(e.target.value);
                   }}
-                  placeholder="Example reply draft appears here for your team to review or edit..."
+                  placeholder="Write or edit your reply before sending..."
                   className="w-full rounded-xl border border-[#E2E6ED] bg-white p-3.5 text-xs leading-relaxed text-[#0E1116] outline-none focus:border-[#0369A1]"
                 />
 

@@ -3,7 +3,7 @@ import { MarketingShell } from "@/components/marketing/marketing-shell";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Provisional workspace terms, Meta WhatsApp compliance, and MIT core notice.",
+  description: "Zest workspace terms, Meta WhatsApp compliance, and MIT core notice.",
   alternates: { canonical: "/terms" },
   robots: { index: true, follow: true },
 };
@@ -13,7 +13,7 @@ export default function TermsPage() {
     <MarketingShell>
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 sm:px-6 sm:py-20">
         <h1 className="font-display text-3xl font-semibold text-foreground sm:text-4xl">
-          Terms of Service (Provisional Preview)
+          Terms of Service
         </h1>
         <section className="space-y-2 rounded-2xl border border-border bg-surface p-6 text-sm text-text-secondary">
           <h2 className="text-base font-semibold text-foreground">WhatsApp Policy Compliance</h2>
@@ -24,11 +24,11 @@ export default function TermsPage() {
           </p>
         </section>
         <section className="space-y-2 rounded-2xl border border-border bg-surface p-6 text-sm text-text-secondary">
-          <h2 className="text-base font-semibold text-foreground">Provisional Brand &amp; Open Core</h2>
+          <h2 className="text-base font-semibold text-foreground">Platform &amp; Open Core</h2>
           <p>
-            The Zest product name and brand identity are currently provisional and pending formal
-            commercial rollout. Underlying open-source MIT software notices and copyright from
-            Arnas Donauskas remain preserved in the repository LICENSE.
+            Zest provides WhatsApp CRM workspace tools on top of open-source MIT software. Underlying
+            MIT software notices and copyright from Arnas Donauskas remain preserved in the
+            repository LICENSE.
           </p>
         </section>
       </div>

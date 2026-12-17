@@ -59,7 +59,7 @@ export default async function SolutionDetailPage({
                 href="/demo"
                 className={cn(buttonVariants({ size: "lg" }), "min-h-[46px] gap-2 px-5")}
               >
-                <span>Explore interactive demo</span>
+                <span>Explore product tour</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <Link
@@ -78,7 +78,7 @@ export default async function SolutionDetailPage({
           <div className="rounded-2xl border border-border bg-surface p-6 shadow-soft-2">
             <div className="flex items-center justify-between border-b border-border pb-3 text-xs">
               <span className="font-semibold text-foreground">
-                Example Customer Enquiry
+                Customer Enquiry
               </span>
               <Badge variant="outline">{solution.sampleEnquiry.tag}</Badge>
             </div>
