@@ -88,6 +88,4 @@ Zest runs on any Node.js `24.x` host and is configured for **Vercel Pro** + **Su
 
 ---
 
-## License & Attribution
 
-Licensed under the [MIT License](./LICENSE). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for upstream open-source attribution and Zest commercial additions.
