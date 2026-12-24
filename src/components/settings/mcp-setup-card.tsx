@@ -36,9 +36,9 @@ export function McpSetupCard({ planAllowed: initialAllowed }: { planAllowed?: bo
           command: "npx",
           args: ["-y", "wacrm-mcp"],
           env: {
-            WACRM_BASE_URL: origin,
-            WACRM_API_KEY: "wacrm_live_your_key_here",
-            WACRM_ENABLE_WRITES: "false",
+            ZEST_BASE_URL: origin,
+            ZEST_API_KEY: "wacrm_live_your_key_here",
+            ZEST_ENABLE_WRITES: "false",
           },
         },
       },
@@ -67,7 +67,8 @@ export function McpSetupCard({ planAllowed: initialAllowed }: { planAllowed?: bo
         </Badge>
       </div>
       <p className="text-xs text-text-secondary">
-        Connect external AI agents to Zest safely using scoped API keys. Backward-compatible{" "}
+        Connect external AI agents to Zest safely using scoped API keys. Package name{" "}
+        <code>wacrm-mcp</code>, key prefix <code>wacrm_live_</code>, and legacy{" "}
         <code>WACRM_*</code> env vars remain supported.
       </p>
       <pre className="overflow-x-auto rounded-lg bg-surface-muted p-3 text-[11px] text-foreground">

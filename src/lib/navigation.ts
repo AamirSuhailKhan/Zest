@@ -44,7 +44,8 @@ export interface NavGroup {
   items: readonly NavItem[];
 }
 
-export const SIDEBAR_COLLAPSED_STORAGE_KEY = "wacrm.sidebar.collapsed";
+export const SIDEBAR_COLLAPSED_STORAGE_KEY = "zest.sidebar.collapsed";
+export const LEGACY_SIDEBAR_COLLAPSED_STORAGE_KEY = "wacrm.sidebar.collapsed";
 
 export const NAV_GROUPS: readonly NavGroup[] = [
   {

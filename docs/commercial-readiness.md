@@ -26,6 +26,6 @@ Centralized in `src/lib/commercial/plans.ts` (`PRICING_PLANS`, `BILLING_TRANSPAR
 
 ## 3. Future Operating Cost Factors (For Owner Planning)
 
-- **Hosting (Next.js SSR/Edge):** Free tiers work for initial prototyping; commercial traffic requires paid Vercel/Hostinger/VPS compute with predictable latency to Singapore Supabase.
+- **Hosting (Next.js SSR/Edge):** Free tiers work for initial prototyping; commercial traffic requires **Vercel Pro** + **Supabase Pro** with predictable latency to Singapore Supabase.
 - **Database & Storage (Supabase):** Supabase Free caps at 500 MB database, 1 GB file storage, and pauses/throttles under commercial concurrency; Pro tier + scheduled backups are required before live customer onboarding.
 - **Monitoring & Error Tracking:** Add Sentry / uptime checks targeting `/api/health` (`503` vs `200`) and webhook delivery failures before onboarding paid SMBs.

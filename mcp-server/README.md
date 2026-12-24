@@ -1,114 +1,69 @@
-# wacrm MCP server
+# Zest MCP Server (`wacrm-mcp`)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server for
-**[wacrm](https://github.com/ArnasDon/wacrm)** — the self-hostable
-WhatsApp CRM. It lets MCP clients (Claude Desktop, Claude Code, Cursor,
-and others) drive your CRM in natural language:
+A [Model Context Protocol](https://modelcontextprotocol.io) server for **Zest — Zero-Markup WhatsApp CRM & Oct-2026 Cost Guard**. It lets MCP clients (Claude Desktop, Claude Code, Cursor, and other MCP hosts) query and operate your workspace over Zest's public [`/api/v1`](../docs/public-api.md) REST API.
 
-> "How many conversations are still open?"
-> "Find the contact for +1 415 555 0123 and show the last few messages."
-> "Draft and send an order-update template to Jane."
-
-It's a thin wrapper over wacrm's public [`/api/v1`](../docs/public-api.md)
-REST API. All auth, scoping, and rate limiting are enforced by your
-wacrm instance — this server just exposes the API as MCP tools.
+> **Package compatibility:** The npm package / binary identifier remains `wacrm-mcp`, API keys keep prefix `wacrm_live_`, and both `ZEST_*` (preferred) and `WACRM_*` (legacy alias) environment variables are supported.
 
 ## Prerequisites
 
-1. A running wacrm instance (your own self-hosted deploy).
-2. An API key: in the dashboard go to **Settings → API keys → New API
-   key** and grant only the scopes you need. The key is shown once.
+1. A running Zest workspace (Business or Agency plan required when `ENFORCE_PLAN_LIMITS=true`).
+2. An API key created under **Settings → Power / Developer → API Keys** with the minimum required scopes.
 
-## Install & configure
+## Configuration
 
-The server reads two required environment variables and two optional
-write guards:
-
-| Variable                  | Required | Purpose                                                        |
-| ------------------------- | -------- | -------------------------------------------------------------- |
-| `WACRM_BASE_URL`          | yes      | Your instance URL, e.g. `https://crm.example.com`              |
-| `WACRM_API_KEY`           | yes      | An API key from the dashboard                                  |
-| `WACRM_ENABLE_WRITES`     | no       | `true` to expose contact writes + message sending             |
-| `WACRM_ENABLE_BROADCASTS` | no       | `true` to expose mass broadcasts (needs `WACRM_ENABLE_WRITES`) |
+| Variable | Legacy Alias | Required | Purpose |
+| --- | --- | --- | --- |
+| `ZEST_BASE_URL` | `WACRM_BASE_URL` | yes | Base URL of your Zest instance, e.g. `https://app.example.com` |
+| `ZEST_API_KEY` | `WACRM_API_KEY` | yes | Workspace API key (`wacrm_live_...`) |
+| `ZEST_ENABLE_WRITES` | `WACRM_ENABLE_WRITES` | no | `true` to expose contact writes and single-message sending |
+| `ZEST_ENABLE_BROADCASTS` | `WACRM_ENABLE_BROADCASTS` | no | `true` to expose mass broadcasts (requires writes enabled) |
 
 ### Claude Desktop / Claude Code / Cursor
-
-Add to your MCP client config (e.g. `claude_desktop_config.json`, or
-`.mcp.json` for Claude Code):
 
 ```jsonc
 {
   "mcpServers": {
-    "wacrm": {
+    "zest": {
       "command": "npx",
       "args": ["-y", "wacrm-mcp"],
       "env": {
-        "WACRM_BASE_URL": "https://crm.example.com",
-        "WACRM_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"
+        "ZEST_BASE_URL": "https://app.example.com",
+        "ZEST_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"
       }
     }
   }
 }
 ```
 
-That configuration is **read-only** — the safe default. To let the
-assistant change data or send messages, add the write guards:
-
-```jsonc
-"env": {
-  "WACRM_BASE_URL": "https://crm.example.com",
-  "WACRM_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx",
-  "WACRM_ENABLE_WRITES": "true",
-  "WACRM_ENABLE_BROADCASTS": "true"
-}
-```
+The default configuration is **read-only**. Add `"ZEST_ENABLE_WRITES": "true"` (and optionally `"ZEST_ENABLE_BROADCASTS": "true"`) only when you want the assistant to mutate contacts or send messages.
 
 ## Tools
 
-Read tools are always available. Write and broadcast tools appear only
-when their guard is set.
-
-| Tool                 | Group     | Scope needed         | What it does                                    |
-| -------------------- | --------- | -------------------- | ----------------------------------------------- |
-| `whoami`             | read      | _(any valid key)_    | Show the account + scopes the key carries       |
-| `list_contacts`      | read      | `contacts:read`      | List/search contacts (paginated)                |
-| `get_contact`        | read      | `contacts:read`      | Read one contact                                |
-| `list_conversations` | read      | `conversations:read` | List conversations, filter by status/contact    |
-| `get_conversation`   | read      | `conversations:read` | Read one conversation                           |
-| `list_messages`      | read      | `messages:read`      | List a conversation's messages                  |
-| `get_broadcast`      | read      | `broadcasts:send`    | Poll a broadcast's delivery status              |
-| `send_message`       | write     | `messages:send`      | Send a WhatsApp message (text/template/media)   |
-| `create_contact`     | write     | `contacts:write`     | Create (find-or-create) a contact               |
-| `update_contact`     | write     | `contacts:write`     | Update a contact / replace its tags             |
-| `send_broadcast`     | broadcast | `broadcasts:send`    | Launch a template broadcast (requires `confirm`)|
-
-## Safety model
-
-Sending WhatsApp messages through an LLM is a real-world side effect, so
-the server layers three guards:
-
-1. **Read-only by default.** Write and broadcast tools are not even
-   registered — the model can't see them — unless you opt in via
-   `WACRM_ENABLE_WRITES` / `WACRM_ENABLE_BROADCASTS`.
-2. **API-key scopes.** Whatever the guards allow, your wacrm instance
-   still enforces the key's scopes. A call without the right scope
-   returns a clean `forbidden` error. Issue a read-only key for a
-   read-only assistant.
-3. **Explicit broadcast confirmation.** `send_broadcast` refuses to run
-   unless called with `confirm: true`, and is marked `destructive` so
-   compliant clients prompt the user first.
+| Tool | Group | Scope needed | Description |
+| --- | --- | --- | --- |
+| `whoami` | read | *(any valid key)* | Show the bound account and scopes |
+| `list_contacts` | read | `contacts:read` | List/search contacts |
+| `get_contact` | read | `contacts:read` | Read one contact |
+| `list_conversations` | read | `conversations:read` | List conversations |
+| `get_conversation` | read | `conversations:read` | Read one conversation |
+| `list_messages` | read | `messages:read` | List messages in a conversation |
+| `get_broadcast` | read | `broadcasts:send` | Poll broadcast status |
+| `send_message` | write | `messages:send` | Send a WhatsApp message |
+| `create_contact` | write | `contacts:write` | Find-or-create a contact |
+| `update_contact` | write | `contacts:write` | Update a contact / replace tags |
+| `send_broadcast` | broadcast | `broadcasts:send` | Launch a template broadcast (`confirm: true` required) |
 
 ## Development
 
 ```bash
 npm install
-npm run build      # compile to dist/
+npm run build
 npm run typecheck
-npm start          # run the compiled server (needs the env vars)
+npm start
 ```
 
-Logs go to **stderr** — stdout is reserved for the MCP protocol.
+Logs write to **stderr**; stdout is reserved for MCP protocol frames.
 
 ## License
 
-MIT — same as wacrm.
+MIT — see [../LICENSE](../LICENSE) and [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).

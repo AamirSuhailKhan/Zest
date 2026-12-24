@@ -1,6 +1,6 @@
 # MCP server
 
-wacrm ships a [Model Context Protocol](https://modelcontextprotocol.io)
+Zest ships a [Model Context Protocol](https://modelcontextprotocol.io)
 server so you can drive your CRM from AI assistants — Claude Desktop,
 Claude Code, Cursor, and any other MCP client — in natural language:
 
@@ -24,12 +24,12 @@ other API call.
    ```jsonc
    {
      "mcpServers": {
-       "wacrm": {
+       "zest": {
          "command": "npx",
          "args": ["-y", "wacrm-mcp"],
          "env": {
-           "WACRM_BASE_URL": "https://crm.example.com",
-           "WACRM_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"
+           "ZEST_BASE_URL": "https://crm.example.com",
+           "ZEST_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"
          }
        }
      }
@@ -37,8 +37,8 @@ other API call.
    ```
 
 That's **read-only** — the safe default. To let the assistant change
-data or send messages, add `"WACRM_ENABLE_WRITES": "true"` (and
-`"WACRM_ENABLE_BROADCASTS": "true"` for mass sends) to `env`.
+data or send messages, add `"ZEST_ENABLE_WRITES": "true"` (and
+`"ZEST_ENABLE_BROADCASTS": "true"` for mass sends) to `env`.
 
 ## What it exposes
 
@@ -56,3 +56,5 @@ scopes. Give an assistant a read-only key and read-only config and it
 physically cannot send anything. See the
 [server README](../mcp-server/README.md) for the full tool list and
 safety model.
+
+> Legacy `WACRM_BASE_URL`, `WACRM_API_KEY`, `WACRM_ENABLE_WRITES`, and `WACRM_ENABLE_BROADCASTS` env vars remain supported as fallbacks.

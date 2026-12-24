@@ -460,7 +460,7 @@ export async function sendMessageToConversation(
   }
 
   if (hasValidPhone && workingPhone !== sanitizedPhone) {
-    console.log(
+    console.warn(
       `[send-message] Auto-corrected contact phone: ${sanitizedPhone} → ${workingPhone}`
     );
     await db

@@ -1,62 +1,36 @@
 # Security Policy
 
-Thanks for taking the time to look into the security of this template.
+Thank you for helping keep **Zest** and its customers safe.
 
-## Reporting a vulnerability
+## Reporting a Vulnerability
 
-**Do not open a public GitHub issue for security bugs.** Public issues are
-indexed by search engines and seen by every fork long before the upstream fix
-lands.
+**Do not open a public GitHub issue for security vulnerabilities.**
 
-Instead, please report privately via one of:
+Please report security issues privately via email:
 
-- [GitHub Security Advisories](https://github.com/ArnasDon/wacrm/security/advisories/new)
-  (preferred — keeps the disclosure, fix, and CVE all in one place).
-- Email: `a.donauskas@hostinger.com` with `[CRM template security]` in the subject.
+- **Email:** `[SECURITY_EMAIL]` (subject: `[Zest Security Report]`)
 
-Include, if you can:
+Please include:
+- A clear description of the vulnerability and potential impact.
+- Reproduction steps or a minimal proof of concept.
+- The affected route, component, or commit SHA.
+- Whether you would like credit upon coordinated disclosure.
 
-- A description of the issue and the impact.
-- Reproduction steps or a proof-of-concept.
-- The commit or release you're testing against.
-- Whether you'd like credit in the eventual disclosure (we default to
-  crediting by the name or handle you give us, unless you prefer anonymous).
+## Response Targets
 
-## What to expect
-
-- **Acknowledgement** within 72 hours.
-- **Initial assessment** (severity, affected versions, whether a workaround
-  exists) within one week.
-- **Fix + coordinated disclosure** on a timeline proportional to severity.
-  Critical issues ship a patch as soon as one's ready; medium issues bundle
-  with the next release.
+- **Acknowledgement:** within 72 hours.
+- **Initial triage & severity assessment:** within 7 days.
+- **Remediation & coordinated disclosure:** prioritized by severity (critical webhook/auth/RLS issues patched immediately).
 
 ## Scope
 
 In scope:
-- Anything in this repository (`ArnasDon/wacrm`), including webhook and auth
-  flows, token encryption, RLS policies, and the built-in cron endpoints.
-- Default configurations shipped in `docs/` — e.g. if the setup guide leaves
-  an unsafe default.
+- Application routes, authentication, Row-Level Security (RLS) policies, webhook signature verification (`X-Hub-Signature-256`, `x-razorpay-signature`), `CRON_SECRET` worker authentication, encryption routines, and public API (`/api/v1`) endpoints.
 
 Out of scope:
-- Vulnerabilities in Supabase, Next.js, Node.js, or other upstream
-  dependencies — please report those to their maintainers. We'll happily
-  bump versions on request.
-- Issues that require a pre-compromised deployment (e.g. a leaked
-  service-role key) unless they widen the blast radius beyond the initial
-  compromise.
-- Social engineering, physical attacks, or third-party services your fork
-  adds after deploy.
+- Vulnerabilities solely inside upstream third-party services (Vercel, Supabase, Meta Platforms, Razorpay, Resend) — please report those directly to the respective vendor.
+- Social engineering, phishing, or denial-of-service testing against live customer workspaces.
 
-## Safe harbor
+## Safe Harbor
 
-Research conducted under this policy is authorized. We won't pursue legal
-action against anyone who:
-
-- Makes a good-faith effort to avoid data destruction, privacy violations,
-  or service disruption.
-- Gives us reasonable time to respond before any public disclosure.
-- Doesn't exploit the issue beyond what's necessary to demonstrate it.
-
-Thanks for helping keep this template (and its forks) safe.
+Good-faith security research that avoids customer data destruction, privacy violations, and service disruption will not face legal action from Zest.

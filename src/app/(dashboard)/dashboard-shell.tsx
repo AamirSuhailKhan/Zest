@@ -10,7 +10,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
-import { SIDEBAR_COLLAPSED_STORAGE_KEY } from "@/lib/navigation";
+import {
+  LEGACY_SIDEBAR_COLLAPSED_STORAGE_KEY,
+  SIDEBAR_COLLAPSED_STORAGE_KEY,
+} from "@/lib/navigation";
+import { readWithLegacyMigration } from "@/lib/storage/legacy-key";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { CommandPalette } from "@/components/layout/command-palette";
@@ -42,7 +46,12 @@ const sidebarStorageListeners = new Set<() => void>();
 function subscribeSidebarStorage(onStoreChange: () => void): () => void {
   sidebarStorageListeners.add(onStoreChange);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === SIDEBAR_COLLAPSED_STORAGE_KEY) onStoreChange();
+    if (
+      e.key === SIDEBAR_COLLAPSED_STORAGE_KEY ||
+      e.key === LEGACY_SIDEBAR_COLLAPSED_STORAGE_KEY
+    ) {
+      onStoreChange();
+    }
   };
   if (typeof window !== "undefined") {
     window.addEventListener("storage", onStorage);
@@ -57,11 +66,13 @@ function subscribeSidebarStorage(onStoreChange: () => void): () => void {
 
 function getSidebarStorageSnapshot(): boolean {
   if (typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true";
-  } catch {
-    return false;
-  }
+  return (
+    readWithLegacyMigration(
+      window.localStorage,
+      SIDEBAR_COLLAPSED_STORAGE_KEY,
+      LEGACY_SIDEBAR_COLLAPSED_STORAGE_KEY,
+    ) === "true"
+  );
 }
 
 function writeSidebarStorage(next: boolean): void {

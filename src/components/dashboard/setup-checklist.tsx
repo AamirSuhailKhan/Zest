@@ -10,9 +10,11 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { setupSteps, type OverviewSetup } from '@/lib/dashboard/overview'
 import { EASING, TRANSITION, useReducedMotion } from '@/lib/motion'
+import { readWithLegacyMigration } from '@/lib/storage/legacy-key'
 import { cn } from '@/lib/utils'
 
-const DISMISS_STORAGE_KEY = 'wacrm_dashboard_setup_dismissed'
+const DISMISS_STORAGE_KEY = 'zest_dashboard_setup_dismissed'
+const LEGACY_DISMISS_STORAGE_KEY = 'wacrm_dashboard_setup_dismissed'
 
 function AnimatedStepCheck({ done, reducedMotion }: { done: boolean; reducedMotion: boolean }) {
   if (!done) return null
@@ -37,11 +39,13 @@ export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
   const reducedMotion = useReducedMotion()
   const [dismissed, setDismissed] = useState(() => {
     if (typeof window === 'undefined') return false
-    try {
-      return window.localStorage.getItem(DISMISS_STORAGE_KEY) === '1'
-    } catch {
-      return false
-    }
+    return (
+      readWithLegacyMigration(
+        window.localStorage,
+        DISMISS_STORAGE_KEY,
+        LEGACY_DISMISS_STORAGE_KEY,
+      ) === '1'
+    )
   })
   const steps = setupSteps(setup)
   const done = steps.filter((s) => s.done).length

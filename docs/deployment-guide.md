@@ -4,7 +4,7 @@
 - Node.js `>= 22.12.0` (`npm@10+`)
 - Supabase project (currently configured for `https://mqesptvpthqmhrrpnjfi.supabase.co`, Singapore region)
 - Meta for Developers App + WhatsApp Business Account (for live messaging)
-- Hosting platform supporting Next.js App Router standalone server or Node runtime (Vercel / Hostinger Node / Docker via `docs/docker.md`)
+- Hosting platform supporting Next.js App Router standalone server or Node runtime (Vercel / Node / Docker via `docs/docker.md`)
 
 ## 2. Database Migration & Verification (Required First)
 ```powershell

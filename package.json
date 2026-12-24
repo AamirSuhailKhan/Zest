@@ -1,19 +1,11 @@
 {
-  "name": "wacrm",
-  "version": "0.8.0",
+  "name": "zest",
+  "version": "1.0.0",
   "private": true,
-  "description": "Self-hostable CRM template for WhatsApp built on Next.js and Supabase — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
+  "description": "Zero-markup WhatsApp Sales CRM and Post-October-2026 Cost Guard built on Next.js 16 and Supabase.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git"
-  },
-  "bugs": {
-    "url": "https://github.com/ArnasDon/wacrm/issues"
-  },
   "keywords": [
+    "zest",
     "crm",
     "whatsapp",
     "whatsapp-business-api",
@@ -21,8 +13,7 @@
     "supabase",
     "automation",
     "broadcast",
-    "self-hosted",
-    "template"
+    "cost-guard"
   ],
   "engines": {
     "node": "24.x"

@@ -1,6 +1,6 @@
 # Vercel Production Deployment Guide — Zest
 
-This guide covers everything required to deploy Zest reliably on Vercel while preserving the existing Singapore Supabase project (`https://mqesptvpthqmhrrpnjfi.supabase.co`), database migrations, and original WACRM authentication/RLS behavior.
+This guide covers everything required to deploy Zest reliably on Vercel while preserving the existing Singapore Supabase project (`https://mqesptvpthqmhrrpnjfi.supabase.co`), database migrations (`001`–`077`), and authentication/RLS behavior.
 
 ---
 
