@@ -1,127 +1,227 @@
 export type PlanId = "starter" | "growth" | "business" | "agency";
 
+export type SupportTier =
+  | "self_serve_only"
+  | "email_ist"
+  | "priority_ist"
+  | "agency_dedicated";
+
+export const PLAN_DEFAULTS = {
+  currency: "INR",
+  gstExclusive: true,
+  trialDays: 14,
+  annualDiscountPct: 20,
+  metaMarkupPct: 0,
+} as const;
+
 export interface PlanEntitlements {
   id: PlanId;
   name: string;
   tagline: string;
+  monthlyPaise: number;
+  annualMonthlyPaise: number;
+  /** Whole-INR display convenience derived strictly from paise fields. */
   monthlyPriceInr: number;
   annualMonthlyInr: number;
   highlighted?: boolean;
   whatsappNumbers: number;
   seats: number;
   maxContacts: number;
+  /** -1 indicates unlimited active flows. */
+  activeFlows: number;
+  /** Legacy alias kept for marketing/comparison cards. */
   activeAutomations: number;
   storageGb: number;
+  webhooks: boolean;
+  mcp: boolean;
+  byoAi: boolean;
+  supportTier: SupportTier;
+  supportLabel: string;
   features: readonly string[];
   caveats?: readonly string[];
 }
 
+export interface ConciergeSetupAddon {
+  code: "concierge_setup";
+  name: string;
+  amountPaise: number;
+  amountInr: number;
+  gstExclusive: true;
+  description: string;
+  freeOnAnnualPlans: readonly PlanId[];
+}
+
+export const CONCIERGE_SETUP_ADDON: ConciergeSetupAddon = {
+  code: "concierge_setup",
+  name: "Guided Meta Setup & Zest Switch Concierge",
+  amountPaise: 249_900,
+  amountInr: 2_499,
+  gstExclusive: true,
+  description:
+    "1:1 onboarding call for Meta Business Manager setup, Cloud API registration, webhook verification, and Zest Switch contact migration.",
+  freeOnAnnualPlans: ["growth", "business", "agency"],
+};
+
 /**
- * Single centralized entitlement and provisional INR pricing schedule for Zest.
- * Payments remain in sandbox/validation mode until commercial authorization
- * and merchant gateway onboarding are finalized.
+ * Single centralized source of truth for Zest commercial INR plans, paise amounts,
+ * resource entitlements, and support tier gating.
+ *
+ * Notice: No ₹299 tier exists anywhere in Zest. Floor is ₹499/mo self-serve.
  */
 export const PRICING_PLANS: readonly PlanEntitlements[] = [
   {
     id: "starter",
     name: "Starter",
-    tagline: "For founders and small two-person sales desks starting on Cloud API.",
-    monthlyPriceInr: 299,
-    annualMonthlyInr: 249,
+    tagline: "Self-serve launchpad for lean 2-person sales desks on Cloud API.",
+    monthlyPaise: 49_900,
+    annualMonthlyPaise: 39_900,
+    monthlyPriceInr: 499,
+    annualMonthlyInr: 399,
     whatsappNumbers: 1,
     seats: 2,
-    maxContacts: 1_000,
+    maxContacts: 2_000,
+    activeFlows: 3,
     activeAutomations: 3,
     storageGb: 2,
+    webhooks: false,
+    mcp: false,
+    byoAi: false,
+    supportTier: "self_serve_only",
+    supportLabel: "Self-serve docs & video walkthroughs",
     features: [
-      "1 connected WhatsApp Cloud API number",
-      "Up to 2 team members in shared inbox",
-      "Up to 1,000 contacts with tags & custom fields",
-      "Up to 3 active rule-based automations",
-      "24-hour customer service window countdown",
-      "2 GB private media storage",
+      "1 connected WhatsApp Cloud API number (0% markup)",
+      "Up to 2 team seats in shared inbox",
+      "Up to 2,000 contacts with tags & custom fields",
+      "Up to 3 active Flows & automations",
+      "Oct-2026 Cost Guard meter & reply condenser",
+      "Self-serve setup guide + 1-click full data export",
     ],
   },
   {
     id: "growth",
     name: "Growth",
-    tagline: "For growing sales & counselling teams closing leads inside Zest.",
-    monthlyPriceInr: 699,
-    annualMonthlyInr: 579,
+    tagline: "Recommended hero tier for sales & coaching teams closing deals inside Zest.",
+    monthlyPaise: 99_900,
+    annualMonthlyPaise: 79_900,
+    monthlyPriceInr: 999,
+    annualMonthlyInr: 799,
     highlighted: true,
     whatsappNumbers: 1,
     seats: 5,
-    maxContacts: 5_000,
+    maxContacts: 10_000,
+    activeFlows: 15,
     activeAutomations: 15,
     storageGb: 5,
+    webhooks: true,
+    mcp: false,
+    byoAi: true,
+    supportTier: "email_ist",
+    supportLabel: "IST email support (free ₹2,499 setup on Annual)",
     features: [
-      "Up to 5 team members with role permissions",
-      "Up to 5,000 contacts with bulk CSV import",
-      "Visual Kanban sales pipelines & deal tracking",
-      "Approved Meta template campaign manager",
-      "Visual conversation Flow builder (Beta) & 15 automations",
-      "5 GB private media storage",
+      "1 connected WhatsApp Cloud API number (0% markup)",
+      "Up to 5 team seats with role permissions",
+      "Up to 10,000 contacts + Zest Switch CSV migration",
+      "Up to 15 active Flows, Pipelines & SLA alerts",
+      "Outgoing signed webhooks & REST API v1",
+      "Optional BYO AI key (OpenAI/Anthropic/compatible)",
+      "Concierge setup waived FREE on Annual billing",
     ],
   },
   {
     id: "business",
     name: "Business",
-    tagline: "For high-volume retail, real estate & support operations.",
-    monthlyPriceInr: 1_299,
-    annualMonthlyInr: 1_079,
-    whatsappNumbers: 1,
-    seats: 12,
-    maxContacts: 20_000,
-    activeAutomations: 40,
-    storageGb: 10,
+    tagline: "For high-volume real estate, retail & multi-number sales operations.",
+    monthlyPaise: 199_900,
+    annualMonthlyPaise: 159_900,
+    monthlyPriceInr: 1_999,
+    annualMonthlyInr: 1_599,
+    whatsappNumbers: 3,
+    seats: 15,
+    maxContacts: 50_000,
+    activeFlows: -1,
+    activeAutomations: -1,
+    storageGb: 15,
+    webhooks: true,
+    mcp: true,
+    byoAi: true,
+    supportTier: "priority_ist",
+    supportLabel: "Priority IST support (free ₹2,499 setup on Annual)",
     features: [
-      "Up to 12 team members (Owner, Admin, Agent, Viewer)",
-      "Up to 20,000 contacts & unlimited custom fields",
-      "Pipeline analytics, team response metrics & exports",
-      "Optional AI draft replies with your own API key",
-      "REST API v1 keys & signed outgoing webhooks",
-      "10 GB private media storage",
+      "Up to 3 WhatsApp Cloud API numbers (0% markup)",
+      "Up to 15 team seats (Owner, Admin, Agent, Viewer)",
+      "Up to 50,000 contacts & unlimited active Flows",
+      "REST API v1, signed webhooks & MCP server access",
+      "Optional BYO AI key & knowledge base search",
+      "Priority IST support + free setup on Annual billing",
     ],
     caveats: [
-      "Additional WhatsApp numbers require a separate workspace until multi-number routing ships.",
+      "Multi-WABA routing inside one workspace requires migration 076 (Module 6) before connecting numbers #2 and #3.",
     ],
   },
   {
     id: "agency",
     name: "Agency",
-    tagline: "For digital agencies managing high-scale client delivery.",
-    monthlyPriceInr: 2_499,
-    annualMonthlyInr: 2_079,
-    whatsappNumbers: 1,
+    tagline: "For performance & WhatsApp agencies managing up to 10 client numbers.",
+    monthlyPaise: 399_900,
+    annualMonthlyPaise: 319_900,
+    monthlyPriceInr: 3_999,
+    annualMonthlyInr: 3_199,
+    whatsappNumbers: 10,
     seats: 25,
-    maxContacts: 50_000,
-    activeAutomations: 100,
-    storageGb: 25,
+    maxContacts: 100_000,
+    activeFlows: -1,
+    activeAutomations: -1,
+    storageGb: 30,
+    webhooks: true,
+    mcp: true,
+    byoAi: true,
+    supportTier: "agency_dedicated",
+    supportLabel: "Dedicated agency support + 20% referral share",
     features: [
-      "Up to 25 team seats with scoped invitation links",
-      "Up to 50,000 contacts & high-throughput API keys",
-      "Custom webhook automation + knowledge base AI support",
-      "Dedicated onboarding & setup checklist guidance",
-      "25 GB private media storage",
+      "Up to 10 WhatsApp Cloud API numbers (0% markup)",
+      "Up to 25 team seats with scoped invite links",
+      "Up to 100,000 contacts & unlimited active Flows",
+      "Full API, outgoing webhooks & MCP server access",
+      "20% recurring agency referral commission ledger",
+      "Dedicated onboarding + free setup on Annual billing",
     ],
     caveats: [
-      "Multi-client isolated workspace switching is currently planned (single-organization per login today).",
+      "Multi-WABA switcher inside one workspace requires migration 076 (Module 6) before connecting numbers #2–#10.",
     ],
   },
 ] as const;
 
+export const PLAN_BY_ID: Record<PlanId, PlanEntitlements> = Object.fromEntries(
+  PRICING_PLANS.map((plan) => [plan.id, plan]),
+) as Record<PlanId, PlanEntitlements>;
+
 export const BILLING_TRANSPARENCY = {
   summary:
-    "Pay one transparent workspace fee for your team software—with zero markups on WhatsApp messages.",
+    "One flat INR software subscription with 0% markup on Meta WhatsApp messages and zero prepaid wallet lock-in.",
   billingStatus:
-    "Live card and UPI checkout is not enabled here yet — create your workspace free during setup.",
+    "14-day free trial included. Cancel renewal anytime in 1 click and export all workspace data with zero lock-in.",
   metaCharges:
-    "Effective July 1, 2025, Meta bills WhatsApp Business messages per delivered template (Marketing, Utility, or Authentication) based on your customer's country. Zest adds zero markup — you pay Meta directly.",
+    "Post-October 1, 2026: Meta gives 1,000 free monthly service replies per number; utility templates inside 24h windows and replies above 1,000 are billed directly by Meta at official rates. Zest adds 0% markup.",
   aiCharges:
-    "AI reply suggestions and testing are completely optional. If you connect an AI account like OpenAI or Anthropic, usage bills directly to your provider account.",
+    "AI reply drafting is optional and Bring-Your-Own-Key (Growth, Business, Agency). Provider usage bills directly to your OpenAI/Anthropic/compatible account.",
   taxesAndCancellation:
-    "Listed prices exclude applicable GST/taxes. When paid plans launch, you can cancel anytime before your next renewal date and export all contacts as CSV.",
+    "Listed prices exclude applicable GST (18%). Cancel renewal in 1 click anytime before your next billing date. Inbound webhooks, inbox reading, and full data exports stay open even if canceled or past_due.",
 } as const;
+
+export function isPlanId(value: string): value is PlanId {
+  return value === "starter" || value === "growth" || value === "business" || value === "agency";
+}
+
+export function getPlanById(planId: PlanId): PlanEntitlements {
+  return PLAN_BY_ID[planId];
+}
+
+export function getPlanPaise(
+  plan: PlanEntitlements,
+  interval: "monthly" | "annual",
+): number {
+  return interval === "annual" ? plan.annualMonthlyPaise : plan.monthlyPaise;
+}
 
 export function getPlanPriceInr(
   plan: PlanEntitlements,
@@ -130,19 +230,39 @@ export function getPlanPriceInr(
   return interval === "annual" ? plan.annualMonthlyInr : plan.monthlyPriceInr;
 }
 
+export function isConciergeSetupFree(
+  planId: PlanId,
+  billingCycle: "monthly" | "annual",
+): boolean {
+  return (
+    billingCycle === "annual" &&
+    CONCIERGE_SETUP_ADDON.freeOnAnnualPlans.includes(planId)
+  );
+}
+
 export function formatInr(amount: number): string {
   return `₹${amount.toLocaleString("en-IN")}`;
+}
+
+export function formatInrFromPaise(paise: number): string {
+  return formatInr(Math.round(paise / 100));
 }
 
 export function recommendPlan(input: {
   seats: number;
   contacts: number;
+  wabas?: number;
 }): PlanEntitlements {
   const safeSeats = Math.max(1, input.seats);
   const safeContacts = Math.max(1, input.contacts);
+  const safeWabas = Math.max(1, input.wabas ?? 1);
 
   for (const plan of PRICING_PLANS) {
-    if (safeSeats <= plan.seats && safeContacts <= plan.maxContacts) {
+    if (
+      safeSeats <= plan.seats &&
+      safeContacts <= plan.maxContacts &&
+      safeWabas <= plan.whatsappNumbers
+    ) {
       return plan;
     }
   }

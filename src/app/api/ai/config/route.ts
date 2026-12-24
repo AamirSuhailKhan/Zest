@@ -11,6 +11,13 @@ import { embedTexts } from '@/lib/ai/embeddings'
 import { AiError, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
 import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
+import { supabaseAdmin } from '@/lib/commercial/admin-client'
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+  isPlanEnforcementEnabled,
+} from '@/lib/commercial/entitlements'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -78,6 +85,15 @@ export async function POST(request: Request) {
 
     const limit = checkRateLimit(`ai-config:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
+
+    if (isPlanEnforcementEnabled()) {
+      try {
+        await assertEntitlement(supabaseAdmin(), accountId, 'byoAi', 1)
+      } catch (err) {
+        if (err instanceof EntitlementError) return entitlementErrorResponse(err)
+        throw err
+      }
+    }
 
     const body = await request.json().catch(() => null)
     if (!body || typeof body !== 'object') return bad(t('common.invalidRequestBody'))

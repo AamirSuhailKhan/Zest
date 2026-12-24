@@ -61,17 +61,22 @@ function makeDb(rpcResult: { data: unknown; error: unknown }) {
   const database = {
     from(table: string) {
       if (table === 'whatsapp_config') {
-        return {
-          select: () => ({
-            eq: () => ({
-              single: () =>
-                Promise.resolve({
-                  data: { phone_number_id: 'pn-1', access_token: 'enc' },
-                  error: null,
-                }),
+        const cfgChain: Record<string, unknown> = {
+          select: () => cfgChain,
+          eq: () => cfgChain,
+          order: () => cfgChain,
+          limit: () =>
+            Promise.resolve({
+              data: [{ phone_number_id: 'pn-1', access_token: 'enc' }],
+              error: null,
             }),
-          }),
+          single: () =>
+            Promise.resolve({
+              data: { phone_number_id: 'pn-1', access_token: 'enc' },
+              error: null,
+            }),
         };
+        return cfgChain;
       }
       if (table === 'message_templates') {
         const chain: Record<string, unknown> = {
@@ -291,5 +296,65 @@ describe('finalizeBroadcastStatus', () => {
       'b-1',
     );
     expect(writes.update?.status).toBe('sent');
+  });
+});
+
+describe('createBroadcast — multi-WABA phoneNumberId routing', () => {
+  it('uses the requested phoneNumberId and throws 404 when missing/foreign', async () => {
+    const configs = [
+      { account_id: 'acc', phone_number_id: 'pn-1', access_token: 'enc-1', is_primary: true },
+      { account_id: 'acc', phone_number_id: 'pn-2', access_token: 'enc-2', is_primary: false },
+    ];
+    const multiDb = {
+      from(table: string) {
+        if (table === 'whatsapp_config') {
+          const filters: Record<string, unknown> = {};
+          const chain: Record<string, unknown> = {
+            select: () => chain,
+            eq: (col: string, val: unknown) => {
+              filters[col] = val;
+              return chain;
+            },
+            order: () => chain,
+            limit: async () => ({
+              data: configs
+                .filter(
+                  (r) =>
+                    r.account_id === filters.account_id &&
+                    (!filters.phone_number_id || r.phone_number_id === filters.phone_number_id),
+                )
+                .slice(0, 1),
+              error: null,
+            }),
+          };
+          return chain;
+        }
+        const chain: Record<string, unknown> = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: async () => ({ data: null, error: null }),
+        };
+        return chain;
+      },
+      rpc: async () => ({
+        data: [{ broadcast_id: 'b-2', recipient_id: 'r-2', contact_id: 'c1' }],
+        error: null,
+      }),
+    } as unknown as SupabaseClient;
+
+    const plan = await createBroadcast(multiDb, 'acc', 'user', {
+      templateName: 'promo',
+      recipients: [{ to: '+14155550123' }],
+      phoneNumberId: 'pn-2',
+    });
+    expect(plan.phoneNumberId).toBe('pn-2');
+
+    await expect(
+      createBroadcast(multiDb, 'acc', 'user', {
+        templateName: 'promo',
+        recipients: [{ to: '+14155550123' }],
+        phoneNumberId: 'pn-other-tenant',
+      }),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

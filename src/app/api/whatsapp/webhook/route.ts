@@ -22,6 +22,17 @@ import {
   verifyTokenMatches,
   type WebhookSigner,
 } from '@/lib/whatsapp/webhook-signature'
+import {
+  enqueueWebhookEvents,
+  extractQueuedEventsFromWebhookBody,
+  isAsyncWebhookQueueEnabled,
+} from '@/lib/whatsapp/webhook-queue'
+import { registerWebhookProcessor } from '@/lib/whatsapp/webhook-processor-registry'
+import {
+  currentBillingMonth,
+  isAdReferralPayload,
+  isCtwaWindowActive,
+} from '@/lib/whatsapp/cost-guard'
 import { isSignedByAccountApp } from '@/lib/whatsapp/app-binding'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
@@ -272,6 +283,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
+  // Durable async queue intake (Module 2), gated behind ASYNC_WEBHOOK_QUEUE=true.
+  // Rollback: set ASYNC_WEBHOOK_QUEUE=false to return to the synchronous after() path.
+  if (isAsyncWebhookQueueEnabled()) {
+    try {
+      const queued = extractQueuedEventsFromWebhookBody(body, rawBody)
+      const { inserted, duplicates } = await enqueueWebhookEvents(supabaseAdmin(), queued)
+      return NextResponse.json({ status: 'queued', inserted, duplicates }, { status: 200 })
+    } catch (err) {
+      console.error('[webhook] async queue enqueue failed, falling back to after():', err)
+    }
+  }
+
   // Process AFTER the response so we ack Meta within their ~20s timeout
   // (a slow ack triggers Meta retries + duplicate inserts), while still
   // guaranteeing the work runs to completion.
@@ -362,7 +385,11 @@ async function processWebhook(
           signer
         )
         for (const status of value.statuses) {
-          await handleStatusUpdate(status, statusAccountId)
+          await handleStatusUpdate(
+            status,
+            statusAccountId,
+            value.metadata?.phone_number_id ?? null,
+          )
         }
       }
 
@@ -448,7 +475,8 @@ async function handleStatusUpdate(
     recipient_id: string
     errors?: MetaError[]
   },
-  accountId: string | null
+  accountId: string | null,
+  phoneNumberId: string | null = null,
 ) {
   // Meta's reason for a failed send (#535). Only read on `failed`; a
   // later non-failed status for the same wamid leaves the error
@@ -477,6 +505,44 @@ async function handleStatusUpdate(
     failure,
     statusAt: metaTimestampToIso(status.timestamp),
   })
+
+  // Oct-2026 Cost Guard: increment per-number monthly service pool ONLY on
+  // confirmed delivered non-template outbound messages (deduplicated per wamid).
+  if (status.status === 'delivered' && phoneNumberId && advancedMessages.length > 0) {
+    try {
+      const admin = supabaseAdmin()
+      const msgRes = await admin
+        .from('messages')
+        .select('content_type, sender_type, conversation_id')
+        .eq('message_id', status.id)
+        .limit(1)
+        .maybeSingle()
+      const msgRow = msgRes?.data
+      if (
+        msgRow &&
+        msgRow.content_type !== 'template' &&
+        (msgRow.sender_type === 'agent' || msgRow.sender_type === 'bot')
+      ) {
+        const convRes = await admin
+          .from('conversations')
+          .select('free_entry_expires_at')
+          .eq('id', msgRow.conversation_id)
+          .maybeSingle()
+        const isCtwaFree = isCtwaWindowActive(convRes?.data?.free_entry_expires_at).active
+        await admin.rpc('increment_service_count', {
+          p_account_id: accountId,
+          p_phone_number_id: phoneNumberId,
+          p_wamid: status.id,
+          p_billing_month: currentBillingMonth(
+            new Date((Number.parseInt(status.timestamp, 10) || Math.floor(Date.now() / 1000)) * 1000),
+          ),
+          p_is_ctwa_free: isCtwaFree,
+        })
+      }
+    } catch {
+      // Fail-open: never block status webhook delivery if ledger migration is pending.
+    }
+  }
 
   // Webhook fan-out for this status change happens at the END of this
   // handler (after the broadcast mirror below), so a slow subscriber
@@ -661,6 +727,22 @@ async function processMessage(
   )
   if (!convResult) return
   const conversation = convResult.conversation
+
+  // Track 72-hour Click-to-WhatsApp free entry point window (Module 3).
+  if (isAdReferralPayload(message.referral)) {
+    try {
+      const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString()
+      await supabaseAdmin()
+        .from('conversations')
+        .update({
+          free_entry_point_source: 'ctwa',
+          free_entry_expires_at: expiresAt,
+        })
+        .eq('id', conversation.id)
+    } catch {
+      // Best-effort; never interrupt inbound message processing.
+    }
+  }
 
   // Emit conversation.created as soon as the thread is opened — BEFORE
   // the reaction short-circuit below — so a conversation first opened by
@@ -1484,3 +1566,9 @@ async function findOrCreateConversation(
 
   return { conversation: newConv, created: true }
 }
+
+// Register the existing processor so /api/workers/process-webhooks can reuse
+// this exact handler without duplicating logic or adding non-HTTP exports.
+registerWebhookProcessor((queuedBody, signer) =>
+  processWebhook(queuedBody as { entry?: WhatsAppWebhookEntry[] }, signer),
+)

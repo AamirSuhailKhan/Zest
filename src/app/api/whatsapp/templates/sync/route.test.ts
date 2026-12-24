@@ -54,8 +54,14 @@ function makeSupabaseMock() {
       }
       return result()
     })
-    b.then = (resolve: (v: unknown) => unknown) =>
-      resolve(pendingUpdate || table !== 'message_templates' ? { data: null, error: null } : result())
+    b.then = (resolve: (v: unknown) => unknown) => {
+      if (pendingUpdate) return resolve({ data: null, error: null })
+      if (table === 'whatsapp_config') {
+        const r = result()
+        return resolve({ data: r.data ? [r.data] : [], error: r.error })
+      }
+      return resolve(table !== 'message_templates' ? { data: null, error: null } : result())
+    }
     return b
   }
 

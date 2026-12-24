@@ -379,7 +379,9 @@ export const MessageBubble = memo(function MessageBubble({
           {isAgent && (
             <DeliveryTicks
               status={message.status}
-              failureTitle={failure}
+              failureTitle={failure ?? message.error_title}
+              errorCode={message.error_code}
+              errorDetails={message.error_details}
               onRetry={
                 message.status === "failed" && onRetry
                   ? () => onRetry(message)

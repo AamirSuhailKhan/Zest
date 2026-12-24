@@ -29,33 +29,39 @@ const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     // Microphone is allowed for same-origin (`self`) so the inbox
-    // composer can record voice notes via MediaRecorder. Everything
-    // else stays denied — a compromised dependency can't silently grab
-    // the camera / geolocation / etc.
+    // composer can record voice notes via MediaRecorder. Payment Request
+    // is allowed only for same-origin and Razorpay Checkout iframes so
+    // UPI/card checkout works cleanly; everything else stays denied.
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()",
+    value:
+      'camera=(), microphone=(self), geolocation=(), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com"), usb=()',
   },
   {
+    // Flip key from `Content-Security-Policy-Report-Only` to
+    // `Content-Security-Policy` once staging checks verify zero console
+    // violations across Meta Embedded Signup, Razorpay Checkout, Inbox
+    // media previews, and Realtime websockets.
     key: "Content-Security-Policy-Report-Only",
     value: [
       "default-src 'self'",
       // Next.js needs 'unsafe-inline' for its inline hydration script
       // and 'unsafe-eval' in dev + some production optimisations.
-      // Nonce-based CSP is a later project.
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      // Nonce-based CSP is a later project. Meta Embedded Signup uses
+      // connect.facebook.net and Razorpay Checkout uses checkout.razorpay.com.
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://checkout.razorpay.com",
       // Tailwind + inline style attributes on lots of components.
       "style-src 'self' 'unsafe-inline'",
-      // Supabase public-bucket avatars, contact avatars (arbitrary
-      // https URLs paste-able from the UI), OG images, data URLs for
-      // tiny inline assets.
+      // Supabase public/proxy avatars, contact avatars, OG images, data URLs.
       "img-src 'self' data: blob: https:",
       // Outbound media previews (blob: from MediaRecorder + file picker)
-      // and Supabase public-bucket audio/video the inbox renders.
+      // and Supabase storage media the inbox renders.
       "media-src 'self' blob: https://*.supabase.co",
       "font-src 'self' data:",
-      // Supabase REST + realtime (WSS). All Meta API calls happen
-      // server-side, so graph.facebook.com does not belong here.
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      // Supabase REST + realtime (WSS), Meta Embedded Signup SDK, and
+      // Razorpay Checkout API/telemetry.
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.facebook.com https://graph.facebook.com https://api.razorpay.com https://lumberjack.razorpay.com",
+      // Meta Embedded Signup dialogs and Razorpay Checkout modal iframes.
+      "frame-src 'self' https://*.facebook.com https://www.facebook.com https://api.razorpay.com https://checkout.razorpay.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -70,10 +76,12 @@ const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP
 const PUBLIC_MARKETING_SOURCES = [
   "/",
   "/pricing",
+  "/calculator",
   "/demo",
   "/solutions/:path*",
   "/help",
   "/compare",
+  "/compare/:path*",
   "/about",
   "/privacy",
   "/terms",
@@ -97,6 +105,8 @@ const PRIVATE_HTML_SOURCES = [
   "/notifications/:path*",
   "/settings/:path*",
   "/onboarding/:path*",
+  "/playbooks",
+  "/playbooks/:path*",
   "/concepts",
 ] as const;
 

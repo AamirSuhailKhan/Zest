@@ -26,6 +26,7 @@ import {
   isRecipientNotAllowedError,
 } from '@/lib/whatsapp/phone-utils';
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body';
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 import type { MessageTemplate } from '@/types';
 import { findOrCreateContact } from '@/lib/api/v1/contacts';
 
@@ -53,6 +54,8 @@ export interface CreateBroadcastParams {
   templateName: string;
   templateLanguage?: string | null;
   recipients: BroadcastRecipientInput[];
+  /** Optional explicit WABA phone_number_id for multi-WABA accounts (migration 076). */
+  phoneNumberId?: string | null;
 }
 
 interface PlannedRecipient {
@@ -112,14 +115,19 @@ export async function createBroadcast(
     );
   }
 
-  // Config (fail fast + provides the audit trail owner already resolved
-  // by the caller). Meta send needs phone_number_id + decrypted token.
-  const { data: config, error: configError } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', accountId)
-    .single();
+  // Config (fail fast + provides phone_number_id and decrypted token).
+  const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
+    phone_number_id: string;
+    access_token: string;
+  }>(db, accountId, { columns: '*', phoneNumberId: params.phoneNumberId });
   if (configError || !config) {
+    if (params.phoneNumberId?.trim()) {
+      throw new BroadcastError(
+        'not_found',
+        `WhatsApp phone_number_id "${params.phoneNumberId.trim()}" not found in this account`,
+        404
+      );
+    }
     throw new BroadcastError(
       'whatsapp_not_configured',
       'WhatsApp not configured. Please set up your WhatsApp integration first.',

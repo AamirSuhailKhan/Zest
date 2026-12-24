@@ -32,6 +32,13 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from "@/lib/rate-limit";
+import { supabaseAdmin } from "@/lib/commercial/admin-client";
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+  isPlanEnforcementEnabled,
+} from "@/lib/commercial/entitlements";
 import { getT } from "@/lib/i18n/translate";
 
 const t = getT("Api");
@@ -218,6 +225,15 @@ export async function POST(request: Request) {
     }
 
     const { token, hash } = generateInviteToken();
+
+    if (isPlanEnforcementEnabled()) {
+      try {
+        await assertEntitlement(supabaseAdmin(), ctx.accountId, "seats", 1);
+      } catch (err) {
+        if (err instanceof EntitlementError) return entitlementErrorResponse(err);
+        throw err;
+      }
+    }
 
     const { data, error } = await ctx.supabase
       .from("account_invitations")

@@ -14,6 +14,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 import { useAuth } from '@/hooks/use-auth';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from './settings-panel-head';
+import { WebhookHealthCard } from './webhook-health-card';
 import {
   Accordion,
   AccordionItem,
@@ -143,17 +145,13 @@ export function WhatsAppConfig() {
   const fetchConfig = useCallback(async (acctId: string) => {
     setLoading(true);
     try {
-      // Load form values from Supabase (shows what's in DB).
-      // Switched from `user_id` (which would only match the row's
-      // original author) to `account_id` so every member of the
-      // account sees the same saved configuration. UNIQUE(account_id)
-      // on the table guarantees the .maybeSingle() return type
-      // remains accurate.
-      const { data, error } = await supabase
-        .from('whatsapp_config')
-        .select('*')
-        .eq('account_id', acctId)
-        .maybeSingle();
+      // Multi-WABA safe lookup: prefers is_primary DESC, created_at ASC LIMIT 1
+      // instead of .maybeSingle() filtered only by account_id (migration 076).
+      const { data, error } = await queryAccountWhatsAppConfig<WhatsAppConfigType>(
+        supabase,
+        acctId,
+        { columns: '*' },
+      );
 
       if (error) {
         console.error('Failed to load config row:', error);
@@ -254,7 +252,7 @@ export function WhatsAppConfig() {
       const { error } = await supabase
         .from('whatsapp_config')
         .update({ mirror_inbound_media: next })
-        .eq('account_id', accountId);
+        .eq('id', config.id);
       if (error) throw new Error(error.message);
       setConfig({ ...config, mirror_inbound_media: next });
     } catch (error) {
@@ -1029,6 +1027,9 @@ export function WhatsAppConfig() {
           </CardContent>
         </Card>
       </div>
+    </div>
+    <div className="mt-6">
+      <WebhookHealthCard />
     </div>
     </section>
   );

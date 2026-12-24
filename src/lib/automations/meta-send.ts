@@ -5,6 +5,7 @@ import {
   engineSendInteractiveList,
 } from '@/lib/flows/meta-send'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector'
 import {
   persistBotMessage,
   resolveEngineRecipient,
@@ -117,11 +118,10 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
 
   const recipient = await resolveEngineRecipient(db, input)
 
-  const { data: config, error: configErr } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', input.accountId)
-    .single()
+  const { data: config, error: configErr } = await queryAccountWhatsAppConfig<{
+    phone_number_id: string
+    access_token: string
+  }>(db, input.accountId, { columns: '*' })
   if (configErr || !config) {
     throw new Error(t('send.notConfigured'))
   }

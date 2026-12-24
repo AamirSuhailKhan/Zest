@@ -60,6 +60,7 @@ import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
 import { SPRING, useReducedMotion } from "@/lib/motion";
 import { shouldAcceptAiSuggestionShortcut } from "@/lib/inbox/thread-helpers";
+import { mergeDraftIntoSingleBubble } from "@/lib/whatsapp/cost-guard";
 
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
 export const CHAT_MEDIA_BUCKET = "chat-media" as const;
@@ -100,6 +101,9 @@ interface MediaDraft {
 interface MessageComposerProps {
   conversationId: string;
   sessionExpired: boolean;
+  isPaidServiceMode?: boolean;
+  lastOutboundAt?: string | null;
+  lastOutboundText?: string | null;
   onSend: (text: string, replyToId?: string) => void;
   onSendMedia: (payload: SendMediaPayload) => void;
   onSendInteractive: (
@@ -122,6 +126,9 @@ const OPUS_ENCODER_PATH = "/opus/encoderWorker.min.js";
 export function MessageComposer({
   conversationId,
   sessionExpired,
+  isPaidServiceMode = false,
+  lastOutboundAt,
+  lastOutboundText,
   onSend,
   onSendMedia,
   onSendInteractive,
@@ -534,8 +541,39 @@ export function MessageComposer({
     setDraft((d) => (d ? { ...d, caption } : d));
   }, []);
 
+  const recentOutboundWithin60s =
+    Boolean(lastOutboundAt) &&
+    Number.isFinite(Date.parse(lastOutboundAt!)) &&
+    Date.now() - Date.parse(lastOutboundAt!) <= 60_000;
+  const hasFragmentedDraft = text.includes("\n");
+  const showCondenserNudge =
+    isPaidServiceMode &&
+    !sessionExpired &&
+    text.trim().length > 0 &&
+    (recentOutboundWithin60s || hasFragmentedDraft);
+
   return (
     <div className="shrink-0 border-t border-border bg-surface p-3 sm:px-4">
+      {showCondenserNudge && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/35 bg-warning/10 px-3 py-1.5 text-xs text-foreground">
+          <span>Combine into 1 message to save ₹0.115/bubble</span>
+          <button
+            type="button"
+            onClick={() =>
+              insertIntoTextarea(
+                mergeDraftIntoSingleBubble(
+                  recentOutboundWithin60s ? lastOutboundText : null,
+                  text,
+                ),
+                false,
+              )
+            }
+            className="rounded-md bg-warning/20 px-2 py-0.5 text-[11px] font-semibold text-foreground hover:bg-warning/30"
+          >
+            Merge Draft
+          </button>
+        </div>
+      )}
       {replyTo && (
         <div className="mb-2">
           <ReplyQuote

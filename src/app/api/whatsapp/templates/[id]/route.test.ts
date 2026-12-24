@@ -74,7 +74,13 @@ function makeSupabaseMock() {
     })
     b.single = vi.fn(async () => result())
     b.maybeSingle = vi.fn(async () => result())
-    b.then = (resolve: (v: unknown) => unknown) => resolve(result())
+    b.then = (resolve: (v: unknown) => unknown) => {
+      const r = result()
+      if (table === 'whatsapp_config') {
+        return resolve({ data: r.data ? [r.data] : [], error: r.error })
+      }
+      return resolve(r)
+    }
     return b
   }
 

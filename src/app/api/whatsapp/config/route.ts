@@ -28,8 +28,15 @@ import {
 import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
 import { resolveVerifyTokenForSave } from '@/lib/whatsapp/verify-token'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+  isPlanEnforcementEnabled,
+} from '@/lib/commercial/entitlements'
 import { getT } from '@/lib/i18n/translate'
 import { getSessionUser, resolveProfileAccountId } from '@/lib/auth/session-user'
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector'
 
 const t = getT('Api')
 
@@ -81,7 +88,7 @@ function metaFailure(err: unknown, step: MetaConnectStep, ctx: MetaErrorContext)
  *   { connected: false, reason: 'meta_api_error',   message: '...',
  *     meta: { code, subcode, fbtrace_id, step, field, message } }
  */
-export async function GET() {
+export async function GET(request?: Request) {
   try {
     const session = await getSessionUser()
     if (!session.ok) return session.response
@@ -99,11 +106,19 @@ export async function GET() {
       )
     }
 
-    const { data: config, error: configError } = await supabase
-      .from('whatsapp_config')
-      .select('phone_number_id, waba_id, access_token, status')
-      .eq('account_id', accountId)
-      .maybeSingle()
+    const requestedPhoneNumberId = request
+      ? new URL(request.url).searchParams.get('phone_number_id')?.trim() || null
+      : null
+
+    const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
+      phone_number_id: string
+      waba_id: string | null
+      access_token: string
+      status: string
+    }>(supabase, accountId, {
+      columns: 'phone_number_id, waba_id, access_token, status',
+      phoneNumberId: requestedPhoneNumberId,
+    })
 
     if (configError) {
       console.error('Error fetching whatsapp_config:', configError)
@@ -351,17 +366,27 @@ export async function POST(request: Request) {
       }
     }
 
-    // Look up any pre-existing row for this account. Two reasons: we need
-    // to know whether this number is already registered with Meta (so we
-    // can skip /register when the user didn't provide a PIN this time
-    // around), and we need the stored verify_token — the settings form
-    // never shows it, so a save that leaves the field blank must keep it
-    // rather than null it out.
-    const { data: existing } = await supabase
-      .from('whatsapp_config')
-      .select('id, registered_at, phone_number_id, verify_token')
-      .eq('account_id', accountId)
-      .maybeSingle()
+    // Look up an existing row for this exact phone_number_id inside the account
+    // so adding a 2nd WABA (migration 076) inserts instead of overwriting WABA #1,
+    // while re-saving the same number preserves `registered_at` and `verify_token`.
+    const { data: existing } = await queryAccountWhatsAppConfig<{
+      id: string
+      registered_at: string | null
+      phone_number_id: string
+      verify_token: string | null
+    }>(supabase, accountId, {
+      columns: 'id, registered_at, phone_number_id, verify_token',
+      phoneNumberId: phone_number_id,
+    })
+
+    if (!existing && isPlanEnforcementEnabled()) {
+      try {
+        await assertEntitlement(supabaseAdmin(), accountId, 'wabas', 1)
+      } catch (err) {
+        if (err instanceof EntitlementError) return entitlementErrorResponse(err)
+        throw err
+      }
+    }
 
     // Encrypt sensitive tokens before storing
     let encryptedAccessToken: string
@@ -481,6 +506,7 @@ export async function POST(request: Request) {
       const { error: updateError } = await supabaseAdmin()
         .from('whatsapp_config')
         .update(baseRow)
+        .eq('id', existing.id)
         .eq('account_id', accountId)
 
       if (updateError) {
@@ -554,13 +580,43 @@ export async function POST(request: Request) {
  * Used by the "Reset Configuration" button to recover from a corrupted
  * encrypted token (mismatched ENCRYPTION_KEY across environments).
  */
-export async function DELETE() {
+export async function DELETE(request?: Request) {
   try {
     const { supabase, accountId } = await requireRole('admin')
+
+    const requestedPhoneNumberId = request
+      ? new URL(request.url).searchParams.get('phone_number_id')?.trim() || null
+      : null
+
+    const { data: target, error: lookupError } = await queryAccountWhatsAppConfig<{
+      id: string
+    }>(supabase, accountId, {
+      columns: 'id',
+      phoneNumberId: requestedPhoneNumberId,
+    })
+
+    if (lookupError) {
+      console.error('Error locating whatsapp_config for delete:', lookupError)
+      return NextResponse.json(
+        { error: t('whatsappConfig.deleteFailed') },
+        { status: 500 }
+      )
+    }
+
+    if (!target) {
+      if (requestedPhoneNumberId) {
+        return NextResponse.json(
+          { error: 'WhatsApp number not found for this account' },
+          { status: 404 }
+        )
+      }
+      return NextResponse.json({ success: true })
+    }
 
     const { error: deleteError } = await supabase
       .from('whatsapp_config')
       .delete()
+      .eq('id', target.id)
       .eq('account_id', accountId)
 
     if (deleteError) {

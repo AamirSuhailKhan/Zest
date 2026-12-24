@@ -15,6 +15,7 @@ import {
 
 import { useAuth } from "@/hooks/use-auth";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
+import { WabaSwitcher } from "@/components/layout/waba-switcher";
 import { getPageTitleKey } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import {
@@ -92,6 +93,7 @@ export function Header({
         <h1 className="truncate text-[0.9375rem] font-semibold tracking-[-0.02em] text-foreground sm:text-base">
           {t(titleKey)}
         </h1>
+        <WabaSwitcher />
       </div>
 
       {/* Center/Right: search trigger button */}

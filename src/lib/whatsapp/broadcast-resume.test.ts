@@ -149,6 +149,10 @@ function planDb(fx: PlanFixture, writes: PlanWrites = {}): SupabaseClient {
         select: () => b,
         eq: () => b,
         order: () => b,
+        limit: async () =>
+          table === 'whatsapp_config'
+            ? { data: fx.config ? [fx.config] : [], error: null }
+            : { data: [], error: null },
         range: (from: number, to: number) => {
           range = [from, to];
           writes.ranges = [...(writes.ranges ?? []), range];

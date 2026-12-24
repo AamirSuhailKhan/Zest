@@ -42,6 +42,7 @@ import {
 } from '@/lib/whatsapp/phone-utils';
 import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity';
 import { applyPendingMessageStatuses } from '@/lib/whatsapp/message-status-sync';
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 import type { MessageTemplate } from '@/types';
 import {
   resolveTemplateRow,
@@ -90,6 +91,8 @@ export interface SendMessageParams {
   interactivePayload?: InteractiveMessagePayload | null;
   replyToMessageId?: string | null;
   senderId?: string | null;
+  /** Optional explicit WABA phone_number_id for multi-WABA accounts (migration 076). */
+  phoneNumberId?: string | null;
 }
 
 export interface SendMessageResult {
@@ -204,6 +207,7 @@ export async function sendMessageToConversation(
     templateMessageParams,
     interactivePayload,
     replyToMessageId,
+    phoneNumberId,
   } = params;
 
   if (!conversationId) {
@@ -258,14 +262,21 @@ export async function sendMessageToConversation(
   const hasValidPhone = resolvedTarget.isPhone;
   const sanitizedPhone = hasValidPhone ? sendTarget : '';
 
-  // WhatsApp config, account-scoped.
-  const { data: config, error: configError } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', accountId)
-    .single();
+  // WhatsApp config, account-scoped (multi-WABA safe — never falls back if explicit id missing).
+  const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
+    id: string;
+    phone_number_id: string;
+    access_token: string;
+  }>(db, accountId, { columns: '*', phoneNumberId });
 
   if (configError || !config) {
+    if (phoneNumberId?.trim()) {
+      throw new SendMessageError(
+        'not_found',
+        `WhatsApp phone_number_id "${phoneNumberId.trim()}" not found in this account`,
+        404
+      );
+    }
     throw new SendMessageError(
       'whatsapp_not_configured',
       'WhatsApp not configured. Please set up your WhatsApp integration first.',

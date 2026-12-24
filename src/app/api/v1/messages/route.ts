@@ -43,6 +43,7 @@ import {
 } from '@/lib/whatsapp/send-message';
 import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive';
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver';
+import { resolveAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 
 export async function POST(request: Request) {
   try {
@@ -98,6 +99,23 @@ export async function POST(request: Request) {
       interactivePayload,
     });
 
+    const requestedPhoneNumberId =
+      typeof body.phone_number_id === 'string' ? body.phone_number_id.trim() : null;
+    if (requestedPhoneNumberId) {
+      const selected = await resolveAccountWhatsAppConfig(
+        ctx.supabase,
+        ctx.accountId,
+        requestedPhoneNumberId,
+      );
+      if (!selected) {
+        return fail(
+          'not_found',
+          `WhatsApp phone_number_id "${requestedPhoneNumberId}" not found in this account`,
+          404,
+        );
+      }
+    }
+
     // Find-or-create the conversation for this phone, then send. Both
     // steps share `SendMessageError`, so one catch maps the whole
     // pipeline to the envelope.
@@ -105,7 +123,8 @@ export async function POST(request: Request) {
       ctx.supabase,
       ctx.accountId,
       to,
-      typeof body.name === 'string' ? body.name : null
+      typeof body.name === 'string' ? body.name : null,
+      requestedPhoneNumberId,
     );
 
     if (resolved.conversationCreated) {
@@ -136,6 +155,7 @@ export async function POST(request: Request) {
           typeof body.reply_to_message_id === 'string'
             ? body.reply_to_message_id
             : null,
+        phoneNumberId: requestedPhoneNumberId,
       }
     );
 

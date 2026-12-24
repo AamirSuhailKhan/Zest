@@ -76,6 +76,11 @@ After Vercel assigns your live domain (for example `https://your-app.vercel.app`
 ## 4. Serverless Routes, Webhooks & Cron Jobs on Vercel
 
 - **Inbound Meta Webhook (`src/app/api/whatsapp/webhook/route.ts`):** Uses Next.js `after()` to acknowledge Meta within timeout while running automations, flows, AI drafts, and outbound webhooks (`export const maxDuration = 60`).
+- **Async Webhook Queue (`ASYNC_WEBHOOK_QUEUE`):** Keep `ASYNC_WEBHOOK_QUEUE=false` at launch (uses Next.js `after()` for instant Shared Inbox delivery). Only flip to `true` once a persistent sub-minute worker (e.g., Railway) is attached to poll `/api/workers/process-webhooks` — running it on a 1–5 minute cron would introduce inbox lag.
+- **Commercial Workers (`vercel.json`):** Native Vercel Crons send `GET` requests with `Authorization: Bearer <CRON_SECRET>`. All three worker routes (`/api/workers/process-webhooks`, `/api/workers/check-sla`, `/api/workers/send-roi-receipts`) export both `GET` and `POST` using constant-time `verifyCronBearerToken` verification. `vercel.json` schedules:
+  - `/api/workers/check-sla` every 15 minutes (`*/15 * * * *`)
+  - `/api/workers/send-roi-receipts` monthly on the 1st at 03:00 UTC (`0 3 1 * *`)
+  - Note: set `CRON_SECRET` in Vercel Environment Variables so Vercel automatically sends the matching Bearer token to scheduled cron invocations.
 - **Broadcast Resume (`src/app/api/whatsapp/broadcast/[id]/resume/route.ts`):** Sets `export const maxDuration = 300`; actual execution ceiling depends on your Vercel plan and Fluid Compute settings.
 - **Automation & Flow Crons (`/api/automations/cron` & `/api/flows/cron`):** Authenticate with header `x-cron-secret: <AUTOMATION_CRON_SECRET>`. Because Vercel's built-in `crons` scheduler sends `Authorization: Bearer` instead of custom headers (and Hobby plans limit cron frequency to daily), trigger these endpoints from an external scheduler or GitHub Actions workflow every 5 minutes if using timed Wait steps or abandoned-flow timeouts.
 

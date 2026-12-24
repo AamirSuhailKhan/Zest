@@ -15,6 +15,11 @@ vi.mock('./admin-client', () => ({
       const builder: Record<string, unknown> = {
         select: () => builder,
         eq: () => builder,
+        order: () => builder,
+        limit: async () =>
+          table === 'whatsapp_config'
+            ? { data: [{ phone_number_id: 'pn-1', access_token: 'token' }], error: null }
+            : { data: [], error: null },
         update: () => builder,
         insert: (row: Record<string, unknown>) => {
           if (table === 'messages') state.insertedMessage = row

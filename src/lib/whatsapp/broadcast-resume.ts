@@ -23,6 +23,7 @@ import { DELIVERY_LOCK_STALE_MS } from '@/lib/whatsapp/broadcast-delivery-lease'
 import { chunk } from '@/lib/supabase/paged-query';
 import { decrypt } from '@/lib/whatsapp/encryption';
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body';
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 import { sanitizePhoneForMeta, isValidE164 } from '@/lib/whatsapp/phone-utils';
 
 /** Which recipients a resume pass picks up. */
@@ -225,11 +226,10 @@ export async function planBroadcastResume(
     );
   }
 
-  const { data: config, error: configError } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', accountId)
-    .single();
+  const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
+    phone_number_id: string;
+    access_token: string;
+  }>(db, accountId, { columns: '*' });
   if (configError || !config) {
     throw new BroadcastError(
       'whatsapp_not_configured',

@@ -107,7 +107,7 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            Provisional tiers from ₹299/mo
+            Plans from ₹499/mo · 0% Meta markup
           </span>
         </div>
       </div>

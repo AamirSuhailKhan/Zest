@@ -4,12 +4,12 @@
 
 Centralized in `src/lib/commercial/plans.ts` (`PRICING_PLANS`, `BILLING_TRANSPARENCY`) and surfaced on `/pricing` and `Settings → Plan & billing`:
 
-| Plan | Monthly (Provisional) | Annual Equiv. | Seats | Contacts | Automations | Key Limits / Caveats |
-|---|---:|---:|---:|---:|---:|---|
-| **Starter** | ₹299 | ₹249/mo | 2 | 1,000 | 3 | 1 WhatsApp number, 2 GB media |
-| **Growth** | ₹699 | ₹579/mo | 5 | 5,000 | 15 | Pipelines, broadcasts, Flow builder (Beta), 5 GB media |
-| **Business** | ₹1,299 | ₹1,079/mo | 12 | 20,000 | 40 | Analytics, optional BYO AI key, REST API/webhooks, 10 GB media *(multi-number planned)* |
-| **Agency** | ₹2,499 | ₹2,079/mo | 25 | 50,000 | 100 | Expanded seats & webhooks, 25 GB media *(multi-client isolated switcher planned)* |
+| Plan | Monthly | Annual Equiv. (-20%) | Seats | WABAs | Contacts | Active Flows | Support / Key Gates |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **Starter** | ₹499 | ₹399/mo | 2 | 1 | 2,000 | 3 | Self-serve only (no webhooks/MCP/BYO AI) |
+| **Growth** *(Hero)* | ₹999 | ₹799/mo | 5 | 1 | 10,000 | 15 | IST email, webhooks, BYO AI, free ₹2,499 setup on Annual |
+| **Business** | ₹1,999 | ₹1,599/mo | 15 | 3 | 50,000 | Unlimited | Priority IST, webhooks, MCP, BYO AI, free setup on Annual |
+| **Agency** | ₹3,999 | ₹3,199/mo | 25 | 10 | 100,000 | Unlimited | Dedicated agency support, 20% referral share, MCP |
 
 ### Cost Separation Model
 - **Software Subscription:** Covers Zest CRM workspace hosting, realtime sync, storage quota, and support.

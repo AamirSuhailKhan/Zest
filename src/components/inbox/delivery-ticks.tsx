@@ -5,6 +5,7 @@ import { Clock, RotateCcw, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DURATION, EASING, useReducedMotion } from "@/lib/motion";
 import { getDeliveryTickInfo } from "@/lib/inbox/thread-helpers";
+import { formatDeliveryErrorTooltip } from "@/lib/whatsapp/error-translator";
 import type { Message } from "@/types";
 
 interface DeliveryTicksProps {
@@ -18,6 +19,8 @@ interface DeliveryTicksProps {
     retry?: string;
   };
   failureTitle?: string | null;
+  errorCode?: number | null;
+  errorDetails?: string | null;
   onRetry?: () => void;
   className?: string;
 }
@@ -36,6 +39,8 @@ export function DeliveryTicks({
   status,
   labels,
   failureTitle,
+  errorCode,
+  errorDetails,
   onRetry,
   className,
 }: DeliveryTicksProps) {
@@ -56,12 +61,20 @@ export function DeliveryTicks({
   }
 
   if (info.variant === "failed") {
+    const translatedTooltip =
+      errorCode != null || errorDetails || failureTitle
+        ? formatDeliveryErrorTooltip({
+            code: errorCode,
+            title: failureTitle,
+            details: errorDetails,
+          })
+        : labels.failed;
     return (
       <span className={cn("inline-flex items-center gap-1", className)}>
         <span
           role="img"
-          aria-label={failureTitle ? `${labels.failed}: ${failureTitle}` : labels.failed}
-          title={failureTitle ?? labels.failed}
+          aria-label={translatedTooltip}
+          title={translatedTooltip}
           className="inline-flex items-center text-danger"
         >
           <XCircle className="size-3.5" strokeWidth={1.75} />

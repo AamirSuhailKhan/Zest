@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/dashboard/skeleton';
 import { useTranslations } from 'next-intl';
 
 import { createClient } from '@/lib/supabase/client';
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 import { CURRENCIES } from '@/lib/currency';
@@ -121,11 +122,11 @@ export function SettingsOverview({
     (async () => {
       setWhatsappLoading(true);
       const [row, health] = await Promise.allSettled([
-        supabase
-          .from('whatsapp_config')
-          .select('phone_number_id')
-          .eq('account_id', acctId)
-          .maybeSingle(),
+        queryAccountWhatsAppConfig<{ phone_number_id: string }>(
+          supabase,
+          acctId,
+          { columns: 'phone_number_id' },
+        ),
         fetch('/api/whatsapp/config', { cache: 'no-store' }).then((r) => r.json()),
       ]);
       if (cancelled) return;

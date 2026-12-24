@@ -6,6 +6,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 import { getT } from '@/lib/i18n/translate'
 import { mediaProxyHeaders } from '@/lib/media/proxy-response-headers'
 import { isMetaMediaId } from '@/lib/whatsapp/meta-media-url'
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector'
 
 const t = getT('Api')
 
@@ -40,11 +41,9 @@ export async function GET(
     }
 
     // Fetch and decrypt WhatsApp config
-    const { data: config, error: configError } = await supabase
-      .from('whatsapp_config')
-      .select('*')
-      .eq('account_id', accountId)
-      .single()
+    const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
+      access_token: string
+    }>(supabase, accountId, { columns: '*' })
 
     if (configError || !config) {
       return NextResponse.json(

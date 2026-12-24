@@ -281,7 +281,7 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   },
   {
     capability: "Starting monthly platform tier",
-    zest: "₹299/month (Starter)",
+    zest: "₹499/month (Starter) · ₹999/month (Growth Hero)",
     typicalResellers: "Commonly starts at higher bundled SaaS tiers",
   },
   {

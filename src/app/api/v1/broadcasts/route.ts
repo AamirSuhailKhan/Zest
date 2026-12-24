@@ -42,10 +42,23 @@ import {
   deliverBroadcast,
   BroadcastError,
 } from '@/lib/whatsapp/broadcast-core';
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+} from '@/lib/commercial/entitlements';
+import { resolveAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 
 export async function POST(request: Request) {
   try {
     const ctx = await requireApiKey(request, 'broadcasts:send');
+
+    try {
+      await assertEntitlement(ctx.supabase, ctx.accountId, 'broadcasts', 1);
+    } catch (err) {
+      if (err instanceof EntitlementError) return entitlementErrorResponse(err);
+      throw err;
+    }
 
     const body = (await request.json().catch(() => null)) as Record<
       string,
@@ -53,6 +66,23 @@ export async function POST(request: Request) {
     > | null;
     if (!body || typeof body !== 'object') {
       return fail('bad_request', 'Request body must be a JSON object', 400);
+    }
+
+    const requestedPhoneNumberId =
+      typeof body.phone_number_id === 'string' ? body.phone_number_id.trim() : null;
+    if (requestedPhoneNumberId) {
+      const selected = await resolveAccountWhatsAppConfig(
+        ctx.supabase,
+        ctx.accountId,
+        requestedPhoneNumberId,
+      );
+      if (!selected) {
+        return fail(
+          'not_found',
+          `WhatsApp phone_number_id "${requestedPhoneNumberId}" not found in this account`,
+          404,
+        );
+      }
     }
 
     const templateName =
@@ -72,6 +102,7 @@ export async function POST(request: Request) {
         to: typeof r?.to === 'string' ? r.to : '',
         params: Array.isArray(r?.params) ? r.params : undefined,
       })),
+      phoneNumberId: requestedPhoneNumberId,
     });
 
     // Fan out after the response is sent. Uses the same service-role

@@ -79,7 +79,7 @@ const RESOURCE_ITEMS = [
   {
     href: "/pricing",
     title: "Workspace Pricing",
-    desc: "Workspace plans from ₹299/mo with direct Meta billing.",
+    desc: "Workspace plans from ₹499/mo with direct Meta billing.",
     icon: Scale,
   },
   {
@@ -480,7 +480,7 @@ export function ZestNavbar({ heroOverlay = false }: ZestNavbarProps) {
               </p>
               {[
                 { href: "/demo", label: "Product Tour" },
-                { href: "/pricing", label: "Pricing (from ₹299/mo)" },
+                { href: "/pricing", label: "Pricing (from ₹499/mo)" },
                 { href: "/solutions", label: "Industry Solutions" },
                 { href: "/help", label: "Help & Setup Guide" },
                 { href: "/about", label: "About Zest" },

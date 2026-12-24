@@ -182,6 +182,7 @@ export function MessageThread({
   } | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
+  const [isPaidServiceMode, setIsPaidServiceMode] = useState(false);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [profilesVersion, setProfilesVersion] = useState(0);
   const [reactions, setReactions] = useState<MessageReaction[]>([]);
@@ -262,6 +263,15 @@ export function MessageThread({
       .reverse()
       .find((m) => m.sender_type === "customer");
     return last?.created_at ?? null;
+  }, [messages]);
+
+  const lastOutboundMessage = useMemo(() => {
+    return (
+      [...messages]
+        .reverse()
+        .find((m) => m.sender_type === "agent" || m.sender_type === "bot") ??
+      null
+    );
   }, [messages]);
 
   const sessionExpired = useMemo(() => {
@@ -1383,9 +1393,11 @@ export function MessageThread({
         }}
       />
 
-      {/* Sticky 24-hour session window bar */}
+      {/* Sticky 24-hour session window bar / Oct-2026 Cost Guard meter */}
       <SessionWindowBar
         lastCustomerMessageAt={lastCustomerMessageAt}
+        freeEntryExpiresAt={conversation.free_entry_expires_at}
+        onPaidModeChange={setIsPaidServiceMode}
         onOpenTemplates={handleOpenTemplates}
       />
 
@@ -1393,6 +1405,9 @@ export function MessageThread({
       <MessageComposer
         conversationId={conversation.id}
         sessionExpired={sessionExpired}
+        isPaidServiceMode={isPaidServiceMode}
+        lastOutboundAt={lastOutboundMessage?.created_at ?? null}
+        lastOutboundText={lastOutboundMessage?.content_text ?? null}
         onSend={handleSend}
         onSendMedia={handleSendMedia}
         onSendInteractive={handleSendInteractive}

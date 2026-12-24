@@ -12,6 +12,7 @@ const PROTECTED_PATHS = [
   '/flows',
   '/agents',
   '/notifications',
+  '/playbooks',
   '/settings',
   '/onboarding',
 ] as const
@@ -19,6 +20,16 @@ const PROTECTED_PATHS = [
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
   const pathname = request.nextUrl.pathname
+  const refParam = request.nextUrl.searchParams.get('ref')?.trim().toUpperCase()
+  if (refParam && /^[A-Z0-9_-]{4,32}$/.test(refParam)) {
+    supabaseResponse.cookies.set('zest_ref', refParam, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: request.nextUrl.protocol === 'https:',
+      maxAge: 60 * 60 * 24 * 30,
+      path: '/',
+    })
+  }
   const isUiPreview = process.env.NEXT_PUBLIC_UI_PREVIEW === 'true'
   const isProtectedPage = PROTECTED_PATHS.some((path) => pathname.startsWith(path))
   const isProtectedWhatsAppApi =

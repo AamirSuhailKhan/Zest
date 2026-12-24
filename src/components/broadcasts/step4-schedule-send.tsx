@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { countAudience, type AudienceConfig } from '@/lib/broadcast-audience';
 import { phoneCountryOptions } from '@/lib/contacts/phone-country';
+import { computeBroadcastEstimate } from '@/lib/whatsapp/cost-guard';
 import { createClient } from '@/lib/supabase/client';
 import { MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -81,6 +82,13 @@ export function Step4ScheduleSend({
       )?.label
     : undefined;
 
+  const costEstimate = computeBroadcastEstimate({
+    recipientCount: estimatedReach,
+    category: template.category ?? 'Marketing',
+    callingCode: audience.countryCode ?? '+91',
+  });
+  const moneySymbol = costEstimate.currency === 'INR' ? '₹' : '$';
+
   return (
     <div className="space-y-6">
       <div>
@@ -138,6 +146,33 @@ export function Step4ScheduleSend({
             <p className="text-foreground">{template.language ?? 'en_US'}</p>
           </div>
         </div>
+      </div>
+
+      {/* Oct-2026 Broadcast Cost Estimator */}
+      <div className="rounded-xl border border-primary/25 bg-primary-soft/30 p-4 space-y-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-semibold text-foreground">
+            Estimated Meta Direct Cost ({template.category} · {costEstimate.rateCard.iso2})
+          </p>
+          <span className="font-mono font-semibold text-foreground tabular-nums">
+            {moneySymbol}{costEstimate.totalWithGst.toFixed(2)}
+            {costEstimate.currency === 'INR' ? ' incl. 18% GST' : ''}
+          </span>
+        </div>
+        <div className="grid gap-1 text-text-secondary sm:grid-cols-3 tabular-nums">
+          <span>
+            Meta Direct: {moneySymbol}{costEstimate.subtotal.toFixed(2)} ({moneySymbol}{costEstimate.unitRate}/msg)
+          </span>
+          <span>
+            +18% GST est.: {moneySymbol}{costEstimate.gstAmount.toFixed(2)}
+          </span>
+          <span className="font-medium text-status-good">
+            Saves ~{moneySymbol}{costEstimate.illustrativeSavings.toFixed(2)} vs +25% BSP*
+          </span>
+        </div>
+        <p className="text-[11px] text-text-secondary">
+          Post-Oct 1, 2026: Utility templates are billed by Meta even inside a 24h window. *Illustrative comparison vs a +25% markup BSP; Zest charges 0% markup.
+        </p>
       </div>
 
       {/* Processing overlay */}

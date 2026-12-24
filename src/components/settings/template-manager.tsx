@@ -62,6 +62,7 @@ import {
   extractVariableIndices,
   TEMPLATE_LIMITS,
 } from '@/lib/whatsapp/template-validators';
+import { analyzeUtilityTemplateRisk } from '@/lib/whatsapp/template-category-guard';
 
 const CATEGORIES = ['Marketing', 'Utility', 'Authentication'] as const;
 type HeaderFormat = 'none' | 'text' | 'image' | 'video' | 'document';
@@ -943,6 +944,27 @@ export function TemplateManager() {
               <p className="text-[11px] text-muted-foreground">
                 {t.raw('bodyHint')}
               </p>
+
+              {(() => {
+                const risk = analyzeUtilityTemplateRisk(
+                  form.category,
+                  form.body_text,
+                  form.header_content,
+                );
+                if (!risk.risky) return null;
+                return (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs text-foreground space-y-1"
+                  >
+                    <p className="font-semibold">Utility-to-Marketing Reclassification Risk</p>
+                    <p className="text-text-secondary">{risk.warning}</p>
+                    <p className="text-[11px] text-warning">
+                      Flagged words: {risk.matchedTerms.join(', ')}
+                    </p>
+                  </div>
+                );
+              })()}
 
               {bodyVarCount > 0 && (
                 <div className="space-y-1.5 pt-1">

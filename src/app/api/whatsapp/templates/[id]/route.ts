@@ -5,6 +5,7 @@ import {
   toErrorResponse,
 } from '@/lib/auth/account'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector'
 import {
   deleteMessageTemplate,
   editMessageTemplate,
@@ -144,11 +145,9 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
     }
 
     if (!isDryRun()) {
-      const { data: config, error: configError } = await supabase
-        .from('whatsapp_config')
-        .select('*')
-        .eq('account_id', accountId)
-        .single()
+      const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
+        access_token: string
+      }>(supabase, accountId, { columns: '*' })
       if (configError || !config) {
         return NextResponse.json(
           { error: t('common.whatsappNotConfiguredDot') },
@@ -257,11 +256,10 @@ export async function DELETE(_request: Request, context: TemplateIdContext) {
     }
 
     if (existing.meta_template_id && !isDryRun()) {
-      const { data: config, error: configError } = await supabase
-        .from('whatsapp_config')
-        .select('*')
-        .eq('account_id', accountId)
-        .single()
+      const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
+        access_token: string
+        waba_id: string | null
+      }>(supabase, accountId, { columns: '*' })
       if (configError || !config || !config.waba_id) {
         return NextResponse.json(
           { error: t('templates.notConfiguredDelete') },

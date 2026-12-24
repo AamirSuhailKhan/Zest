@@ -2,14 +2,14 @@
 
 ## 1. Immediate Environment Blockers (Owner Action Required)
 
-1. **Apply Database Migrations on Supabase (`mqesptvpthqmhrrpnjfi`)**
-   - **Blocker:** `0/21` tables exist remotely (`PGRST205`); `supabase login` requires interactive browser authorization.
-   - **Fix:** Follow `docs/database-repair.md` (`npx supabase login` → `link` → `db push` → `npm run db:check`).
+1. **Database Migrations Status (`mqesptvpthqmhrrpnjfi`)**
+   - **Verified Live:** All `37/37` repository migration tables (`001`–`070`), late-migration columns (`wa_user_id`, `error_code`, `first_inbound_at`, `referral_source`, `app_secret_binding`), and all 3 private storage buckets (`avatars`, `flow-media`, `chat-media`) are present. Keep running `npm run db:check` after applying future migrations.
 2. **Run Chrome Visual, Screenshot & Lighthouse Audit**
    - **Blocker:** Chrome DevTools MCP returned `ENOENT` on `DevToolsActivePort` (remote debugging disabled on host browser).
    - **Fix:** Enable `chrome://inspect/#remote-debugging`, click Allow, inspect `https://www.cyera.com/` plus Zest routes (`/`, `/pricing`, `/demo`, `/solutions/*`, `/help`, `/compare`, `/about`, `/login`, `/signup`, `/onboarding`, `/dashboard`, `/inbox`, `/contacts`, `/pipelines`, `/flows`, `/settings`) across `320px–1920px`, and capture live before/after screenshots.
-3. **Configure Live WhatsApp Credentials**
-   - Populate `META_APP_SECRET` in `.env.local` and configure Meta Test Number or WABA inside **Settings → WhatsApp** after DB migrations apply.
+3. **Configure Live WhatsApp & Commercial Credentials**
+   - `META_APP_SECRET` is currently unset/empty in local `.env.local` (inbound webhooks fail closed until populated).
+   - Standalone `mcp-server/` intentionally retains `WACRM_*` env vars (`WACRM_BASE_URL`, `WACRM_API_KEY`, `WACRM_ENABLE_WRITES`, `WACRM_ENABLE_BROADCASTS`) for backward compatibility, and `supabase/config.toml` keeps `project_id = "wacrm"` for CLI link continuity.
 
 ## 2. Roadmap Items Explicitly Deferred Before Public Commercial Launch
 

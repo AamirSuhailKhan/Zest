@@ -17,10 +17,22 @@ import {
   generateWebhookSecret,
   checkWebhookUrl,
 } from '@/lib/webhooks/endpoints';
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+} from '@/lib/commercial/entitlements';
 
 export async function GET(request: Request) {
   try {
     const ctx = await requireApiKey(request, 'webhooks:manage');
+
+    try {
+      await assertEntitlement(ctx.supabase, ctx.accountId, 'webhooks', 1);
+    } catch (err) {
+      if (err instanceof EntitlementError) return entitlementErrorResponse(err);
+      throw err;
+    }
 
     const { data, error } = await ctx.supabase
       .from('webhook_endpoints')
@@ -49,6 +61,13 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const ctx = await requireApiKey(request, 'webhooks:manage');
+
+    try {
+      await assertEntitlement(ctx.supabase, ctx.accountId, 'webhooks', 1);
+    } catch (err) {
+      if (err instanceof EntitlementError) return entitlementErrorResponse(err);
+      throw err;
+    }
 
     const body = (await request.json().catch(() => null)) as Record<
       string,

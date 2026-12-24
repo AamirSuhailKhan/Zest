@@ -6,6 +6,7 @@ import { MarketingShell } from "@/components/marketing/marketing-shell";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { COMPARISON_DATE, COMPARISON_ROWS } from "@/lib/commercial/catalogs";
+import { COMPETITOR_BENCHMARKS } from "@/lib/commercial/competitor-benchmarks";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -66,9 +67,22 @@ export default function ComparePage() {
           current external vendor terms directly before purchasing.
         </p>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/demo" className={cn(buttonVariants({ size: "lg" }), "gap-2")}>
-            <span>Explore workspace</span>
+        <div className="mt-8 flex flex-wrap gap-2">
+          {COMPETITOR_BENCHMARKS.map((comp) => (
+            <Link
+              key={comp.slug}
+              href={`/compare/${comp.slug}`}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+            >
+              <span>Zest vs {comp.name}</span>
+              <ArrowRight className="size-3" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/calculator" className={cn(buttonVariants({ size: "lg" }), "gap-2")}>
+            <span>Open TCO Savings Calculator</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           <Link href="/pricing" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>

@@ -10,6 +10,7 @@ import {
 } from '@/lib/whatsapp/meta-api'
 import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector'
 import {
   persistBotMessage,
   resolveEngineRecipient,
@@ -33,11 +34,10 @@ export async function loadAccountMetaCredentials(
   db: ReturnType<typeof supabaseAdmin>,
   accountId: string,
 ): Promise<{ phoneNumberId: string; accessToken: string }> {
-  const { data: config, error: configErr } = await db
-    .from('whatsapp_config')
-    .select('phone_number_id, access_token')
-    .eq('account_id', accountId)
-    .single()
+  const { data: config, error: configErr } = await queryAccountWhatsAppConfig<{
+    phone_number_id: string
+    access_token: string
+  }>(db, accountId, { columns: 'phone_number_id, access_token' })
   if (configErr || !config) {
     throw new Error(t('send.notConfigured'))
   }

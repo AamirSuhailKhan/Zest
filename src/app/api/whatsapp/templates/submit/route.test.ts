@@ -30,6 +30,11 @@ function makeSupabaseMock() {
     }
     const b: Record<string, unknown> = {}
     b.select = vi.fn(() => b)
+    b.order = vi.fn(() => b)
+    b.limit = vi.fn(async () => {
+      const r = result()
+      return { data: r.data ? [r.data] : [], error: r.error }
+    })
     for (const op of ['eq', 'is']) {
       b[op] = vi.fn((column: string, value: unknown) => {
         write?.filters.push([op, column, value])

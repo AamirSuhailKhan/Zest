@@ -43,6 +43,7 @@ import {
   SCOPE_DESCRIPTIONS,
   type ApiScope,
 } from '@/lib/api-keys/scopes';
+import { McpSetupCard } from '@/components/settings/mcp-setup-card';
 import { useTranslations } from 'next-intl';
 import { SettingsPanelHead } from './settings-panel-head';
 
@@ -280,6 +281,10 @@ export function ApiKeysSettings() {
         onOpenChange={setCreateOpen}
         onCreated={load}
       />
+
+      <div className="mt-6">
+        <McpSetupCard />
+      </div>
     </section>
   );
 }

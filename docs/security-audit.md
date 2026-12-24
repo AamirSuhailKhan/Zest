@@ -10,7 +10,7 @@
 
 2. **Database Row-Level Security & Grants**:
    - Reviewed migrations `001`–`070` and `supabase/ci/new-project-grants-after.sql`. All tables under `public` enable RLS, revoke `anon` reads (`064`), restrict `pending_message_statuses` from `authenticated`, and limit `notifications` client updates strictly to `read_at`.
-   - **Blocker:** Migrations have not yet been executed on `mqesptvpthqmhrrpnjfi.supabase.co`.
+   - **Verified Live:** All `37/37` repository migration tables (`001`–`070`) are present on `mqesptvpthqmhrrpnjfi.supabase.co`, all 3 storage buckets (`avatars`, `flow-media`, `chat-media`) have `public: false`, and `pending_message_statuses` denies `anon` reads (`401 / 42501`). Continue verifying `pg_policies` directly via SQL after every new migration.
 
 3. **Secret Hygiene & Encryption**:
    - `.gitignore` excludes `.env*` (preserving `.env.example`). Verified with `git check-ignore -v .env.local` prior to commits.
@@ -29,4 +29,4 @@
    - Fixed a false-positive defect where `{ head: true }` returned HTTP `204` (`error: null`) even when `public.accounts` did not exist (`PGRST205`). Switched to a minimal 1-column `GET` so `/api/health` fails closed (`503 degraded`) whenever migrations are absent.
 
 7. **Upstream License & Attribution**:
-   - Original MIT License (`LICENSE`, `Copyright (c) 2026 Arnas Donauskas`) and backward-compatible API/webhook contracts (`wacrm_live_` keys, `X-Wacrm-Signature`) are preserved intact.
+   - Original MIT License (`LICENSE`, `Copyright (c) 2026 Arnas Donauskas` alongside `Copyright (c) 2026 Zest ([LEGAL_ENTITY_NAME])`) and backward-compatible API/webhook contracts (`wacrm_live_` keys, `X-Wacrm-Signature`, `mcp-server` `WACRM_*` env vars) are preserved intact.

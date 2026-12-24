@@ -25,6 +25,7 @@ let storedConfig: Omit<typeof STORED_CONFIG, 'registered_at'> & {
 
 function makeSupabaseMock() {
   function builder(table: string) {
+    const eqFilters: [string, unknown][] = []
     const result = () => {
       switch (table) {
         case 'profiles':
@@ -41,9 +42,28 @@ function makeSupabaseMock() {
       }
     }
 
+    const matchesStoredConfig = () => {
+      if (!storedConfig) return false
+      return eqFilters.every(([col, val]) => {
+        if (col === 'account_id') return val === 'acct-1'
+        return (storedConfig as Record<string, unknown>)[col] === val
+      })
+    }
+
     const b: Record<string, unknown> = {}
     const chain = () => b
-    for (const m of ['select', 'eq', 'neq']) b[m] = vi.fn(chain)
+    for (const m of ['select', 'neq', 'order']) b[m] = vi.fn(chain)
+    b.eq = vi.fn((col: string, val: unknown) => {
+      eqFilters.push([col, val])
+      return b
+    })
+    b.limit = vi.fn(async () => {
+      if (table === 'whatsapp_config') {
+        return { data: matchesStoredConfig() ? [storedConfig] : [], error: null }
+      }
+      const r = result()
+      return { data: r.data ? [r.data] : [], error: r.error }
+    })
     b.insert = vi.fn(() => {
       if (table === 'whatsapp_config') userClientConfigWrites += 1
       return b
@@ -229,7 +249,7 @@ describe('POST /api/whatsapp/config write path', () => {
 describe('POST /api/whatsapp/config registration state', () => {
   const REGISTERED_AT = '2026-01-01T00:00:00.000Z'
 
-  it('clears registered_at when the phone number changes and no PIN is given', async () => {
+  it('inserts a separate config row when a new phone_number_id is added without a PIN (multi-WABA safe)', async () => {
     storedConfig = { ...STORED_CONFIG, registered_at: REGISTERED_AT }
     meta.verifyPhoneNumber.mockResolvedValueOnce({
       id: '999888777',
@@ -248,8 +268,9 @@ describe('POST /api/whatsapp/config registration state', () => {
       registration_skipped: true,
     })
     expect(meta.registerPhoneNumber).not.toHaveBeenCalled()
-    expect(configUpdates).toHaveLength(1)
-    expect(configUpdates[0]).toMatchObject({
+    expect(configUpdates).toHaveLength(0)
+    expect(configInserts).toHaveLength(1)
+    expect(configInserts[0]).toMatchObject({
       phone_number_id: '999888777',
       registered_at: null,
     })

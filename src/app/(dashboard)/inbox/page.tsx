@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { createClient } from "@/lib/supabase/client";
+import { queryAccountWhatsAppConfig } from "@/lib/whatsapp/config-selector";
 import {
   CONVERSATION_SELECT,
   normalizeConversation,
@@ -241,11 +242,11 @@ function InboxPageInner() {
         return;
       }
 
-      const { data } = await supabase
-        .from("whatsapp_config")
-        .select("status")
-        .eq("account_id", accountId)
-        .maybeSingle();
+      const { data } = await queryAccountWhatsAppConfig<{ status: string }>(
+        supabase,
+        accountId,
+        { columns: "status" },
+      );
 
       setWhatsappConnected(data?.status === "connected");
     };

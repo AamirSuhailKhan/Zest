@@ -31,6 +31,13 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from '@/lib/rate-limit';
+import { supabaseAdmin } from '@/lib/commercial/admin-client';
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+  isPlanEnforcementEnabled,
+} from '@/lib/commercial/entitlements';
 import { getT } from '@/lib/i18n/translate';
 
 const t = getT('Api');
@@ -109,6 +116,15 @@ export async function POST(request: Request) {
         { error: t('account.apiKeys.scopesInvalid') },
         { status: 400 }
       );
+    }
+
+    if (scopes.includes('webhooks:manage') && isPlanEnforcementEnabled()) {
+      try {
+        await assertEntitlement(supabaseAdmin(), ctx.accountId, 'webhooks', 1);
+      } catch (err) {
+        if (err instanceof EntitlementError) return entitlementErrorResponse(err);
+        throw err;
+      }
     }
 
     let expiresAt: string | null = null;

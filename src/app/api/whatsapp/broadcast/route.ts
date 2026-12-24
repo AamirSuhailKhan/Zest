@@ -4,6 +4,7 @@ import { sendTemplateMessage } from '@/lib/whatsapp/meta-api'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import type { SendTimeParams } from '@/lib/whatsapp/template-send-builder'
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body'
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector'
 import {
   sanitizePhoneForMeta,
   isValidE164,
@@ -15,6 +16,13 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from '@/lib/rate-limit'
+import { supabaseAdmin } from '@/lib/commercial/admin-client'
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+  isPlanEnforcementEnabled,
+} from '@/lib/commercial/entitlements'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -85,6 +93,15 @@ export async function POST(request: Request) {
       return rateLimitResponse(limit)
     }
 
+    if (isPlanEnforcementEnabled()) {
+      try {
+        await assertEntitlement(supabaseAdmin(), accountId, 'broadcasts', 1)
+      } catch (err) {
+        if (err instanceof EntitlementError) return entitlementErrorResponse(err)
+        throw err
+      }
+    }
+
     const body = await request.json()
     const {
       recipients: newRecipients,
@@ -92,6 +109,7 @@ export async function POST(request: Request) {
       template_name,
       template_language,
       template_params,
+      phone_number_id: requestedPhoneNumberId,
     } = body
 
     // Normalize to a list of {phone, params} regardless of shape.
@@ -123,13 +141,23 @@ export async function POST(request: Request) {
       )
     }
 
-    const { data: config, error: configError } = await supabase
-      .from('whatsapp_config')
-      .select('*')
-      .eq('account_id', accountId)
-      .single()
+    const explicitPhoneNumberId =
+      typeof requestedPhoneNumberId === 'string' ? requestedPhoneNumberId.trim() : null
+    const { data: config, error: configError } = await queryAccountWhatsAppConfig<{
+      phone_number_id: string
+      access_token: string
+    }>(supabase, accountId, {
+      columns: '*',
+      phoneNumberId: explicitPhoneNumberId,
+    })
 
     if (configError || !config) {
+      if (explicitPhoneNumberId) {
+        return NextResponse.json(
+          { error: `WhatsApp phone_number_id "${explicitPhoneNumberId}" not found in this account` },
+          { status: 404 }
+        )
+      }
       return NextResponse.json(
         {
           error:

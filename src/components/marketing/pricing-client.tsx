@@ -17,6 +17,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import {
   BILLING_TRANSPARENCY,
+  CONCIERGE_SETUP_ADDON,
+  PLAN_DEFAULTS,
   formatInr,
   getPlanPriceInr,
   PRICING_PLANS,
@@ -45,7 +47,8 @@ export function PricingClient() {
           Simple workspace pricing. Zero Meta message markups.
         </h1>
         <p className="mt-4 text-base leading-relaxed text-text-secondary sm:text-lg">
-          Pay Zest one transparent workspace subscription starting at ₹299/month. Connect your own
+          Pay Zest one transparent workspace subscription starting at{" "}
+          {formatInr(PRICING_PLANS[0].monthlyPriceInr)}/month. Connect your own
           WhatsApp Cloud API credentials and pay Meta directly at official rates.
         </p>
 
@@ -58,7 +61,7 @@ export function PricingClient() {
           {(
             [
               { id: "monthly", label: "Monthly" },
-              { id: "annual", label: "Annual (Save ~17%)" },
+              { id: "annual", label: `Annual (Save ${PLAN_DEFAULTS.annualDiscountPct}%)` },
             ] as const
           ).map((option) => {
             const active = interval === option.id;
@@ -163,12 +166,14 @@ export function PricingClient() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-text-tertiary">Automations</dt>
-                    <dd className="font-semibold text-foreground">{plan.activeAutomations}</dd>
+                    <dt className="text-text-tertiary">WABAs</dt>
+                    <dd className="font-semibold text-foreground">{plan.whatsappNumbers} number{plan.whatsappNumbers > 1 ? "s" : ""}</dd>
                   </div>
                   <div>
-                    <dt className="text-text-tertiary">Storage</dt>
-                    <dd className="font-semibold text-foreground">{plan.storageGb} GB</dd>
+                    <dt className="text-text-tertiary">Active flows</dt>
+                    <dd className="font-semibold text-foreground">
+                      {plan.activeFlows === -1 ? "Unlimited" : plan.activeFlows}
+                    </dd>
                   </div>
                 </dl>
 
@@ -286,7 +291,8 @@ export function PricingClient() {
             <p className="mt-2 text-xs leading-relaxed text-text-secondary">
               Fits up to {recommended.seats} team members,{" "}
               {recommended.maxContacts.toLocaleString("en-IN")} contacts, and{" "}
-              {recommended.activeAutomations} active automations.
+              {recommended.activeFlows === -1 ? "unlimited" : recommended.activeFlows} active flows.{" "}
+              Optional 1:1 setup add-on is {formatInr(CONCIERGE_SETUP_ADDON.amountInr)} (waived on Annual Growth+).
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link

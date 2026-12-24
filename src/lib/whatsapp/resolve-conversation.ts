@@ -23,6 +23,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { findExistingContact, isUniqueViolation } from '@/lib/contacts/dedupe';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 import { SendMessageError } from '@/lib/whatsapp/send-message';
+import { queryAccountWhatsAppConfig } from '@/lib/whatsapp/config-selector';
 import { resolveAuditUserId, ContactError } from '@/lib/api/v1/contacts';
 
 export interface ResolvedConversation {
@@ -43,7 +44,8 @@ export async function resolveConversationByPhone(
   db: SupabaseClient,
   accountId: string,
   phone: string,
-  name?: string | null
+  name?: string | null,
+  phoneNumberId?: string | null,
 ): Promise<ResolvedConversation> {
   // Raw integrator input: the leading `+` is required so the country
   // code is explicit — "4155551212" would otherwise be delivered to
@@ -58,13 +60,20 @@ export async function resolveConversationByPhone(
   }
 
   // Fail fast (and create nothing) when the account has no WhatsApp
-  // connected — the same error the send would raise anyway.
-  const { data: config } = await db
-    .from('whatsapp_config')
-    .select('id')
-    .eq('account_id', accountId)
-    .maybeSingle();
+  // connected (or when an explicit phone_number_id doesn't belong to it).
+  const { data: config } = await queryAccountWhatsAppConfig<{ id: string }>(
+    db,
+    accountId,
+    { columns: 'id', phoneNumberId },
+  );
   if (!config) {
+    if (phoneNumberId?.trim()) {
+      throw new SendMessageError(
+        'not_found',
+        `WhatsApp phone_number_id "${phoneNumberId.trim()}" not found in this account`,
+        404
+      );
+    }
     throw new SendMessageError(
       'whatsapp_not_configured',
       'WhatsApp not configured. Please set up your WhatsApp integration first.',

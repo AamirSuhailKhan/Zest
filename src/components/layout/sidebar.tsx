@@ -1,20 +1,34 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGroup, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import {
+  Bot,
+  ChevronDown,
+  ChevronRight,
   Crown,
+  Gauge,
+  GitBranch,
+  KeyRound,
+  Layers,
+  LayoutDashboard,
   LogOut,
+  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  Radio,
   Settings,
   Shield,
   User,
   UserCog,
+  Users,
   UsersRound,
+  Workflow,
   X,
+  Zap,
 } from "lucide-react";
 
 import { ZestLogo } from "@/components/brand/zest-logo";
@@ -22,14 +36,8 @@ import { ZestLogo } from "@/components/brand/zest-logo";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
-import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
-import { SPRING, TRANSITION, useReducedMotion } from "@/lib/motion";
-import {
-  BOTTOM_NAV_ITEMS,
-  NAV_GROUPS,
-  isNavItemActive,
-  type NavItem,
-} from "@/lib/navigation";
+import { SPRING, useReducedMotion } from "@/lib/motion";
+import { isNavItemActive } from "@/lib/navigation";
 import type { AccountRole } from "@/lib/auth/roles";
 import {
   Avatar,
@@ -97,71 +105,49 @@ export function Sidebar({
   const reducedMotion = useReducedMotion();
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
   const totalUnread = useTotalUnread();
-  const unreadNotifications = useUnreadNotifications();
+  const [devOpen, setDevOpen] = useState(false);
 
-  const showAccountStrip =
-    !profileLoading &&
-    !!account?.name &&
-    account.name !== profile?.full_name;
+  const primaryLinks: Array<{
+    href: string;
+    label: string;
+    icon: typeof LayoutDashboard;
+    badgeHref?: string;
+  }> = [
+    { href: "/dashboard", label: "Today", icon: LayoutDashboard },
+    { href: "/inbox", label: "Inbox", icon: MessageSquare, badgeHref: "/inbox" },
+    { href: "/pipelines", label: "Leads & Pipeline", icon: GitBranch },
+    { href: "/contacts", label: "Contacts", icon: Users },
+    { href: "/broadcasts", label: "Broadcasts", icon: Radio },
+    { href: "/playbooks", label: "Playbooks", icon: Layers },
+    { href: "/settings?tab=whatsapp", label: "Cost Guard", icon: Gauge },
+    { href: "/settings", label: "Settings", icon: Settings },
+  ];
 
-  const userInitial =
-    profile?.full_name?.charAt(0)?.toUpperCase() ??
-    profile?.email?.charAt(0)?.toUpperCase() ??
-    "U";
+  const powerLinks: Array<{
+    href: string;
+    label: string;
+    icon: typeof KeyRound;
+  }> = [
+    { href: "/settings?tab=api", label: "API Keys & MCP", icon: KeyRound },
+    { href: "/flows", label: "Raw Flow Canvas", icon: Workflow },
+    { href: "/automations", label: "Automations", icon: Zap },
+    { href: "/agents", label: "AI Agents", icon: Bot },
+    { href: "/settings/switch", label: "Zest Switch Hub", icon: Shield },
+    { href: "/settings/referrals", label: "Referrals (20%)", icon: UsersRound },
+  ];
 
-  const renderBadge = (item: NavItem, isRail: boolean) => {
-    if (item.href === "/inbox" && totalUnread > 0) {
-      const displayCount = totalUnread > 99 ? "99+" : String(totalUnread);
-      return (
-        <motion.span
-          key={totalUnread}
-          initial={reducedMotion ? false : { scale: 0.72, opacity: 0.8 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={SPRING.snappy}
-          aria-label={t("unreadConversations", { count: totalUnread })}
-          className={cn(
-            "inline-flex items-center justify-center rounded-full bg-primary font-semibold tabular-nums text-primary-foreground",
-            isRail
-              ? "absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[9px]"
-              : "ml-auto h-5 min-w-5 px-1.5 text-[11px]",
-          )}
-        >
-          {displayCount}
-        </motion.span>
-      );
-    }
-
-    if (item.href === "/notifications" && unreadNotifications > 0) {
-      const displayCount =
-        unreadNotifications > 99 ? "99+" : String(unreadNotifications);
-      return (
-        <span
-          aria-label={t("unreadNotifications", { count: unreadNotifications })}
-          className={cn(
-            "inline-flex items-center justify-center rounded-full bg-primary font-semibold tabular-nums text-primary-foreground",
-            isRail
-              ? "absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[9px]"
-              : "ml-auto h-5 min-w-5 px-1.5 text-[11px]",
-          )}
-        >
-          {displayCount}
-        </span>
-      );
-    }
-
-    return null;
-  };
-
-  const renderNavLink = (
-    item: NavItem,
+  const renderSimpleLink = (
+    item: { href: string; label: string; icon: typeof LayoutDashboard; badgeHref?: string },
     isRail: boolean,
     isMobile: boolean,
     pillLayoutId: string,
   ) => {
-    const isActive = isNavItemActive(pathname, item.href);
-    const label = t(item.labelKey);
+    const cleanHref = item.href.split("?")[0];
+    const isActive =
+      item.href.includes("?")
+        ? false
+        : isNavItemActive(pathname, cleanHref);
     const Icon = item.icon;
-
     const linkEl = (
       <Link
         href={item.href}
@@ -184,7 +170,6 @@ export function Sidebar({
             className="absolute inset-0 rounded-sm bg-primary-soft"
           />
         ) : null}
-
         <span
           className={cn(
             "relative z-10 flex shrink-0 items-center justify-center",
@@ -192,44 +177,41 @@ export function Sidebar({
           )}
         >
           <Icon className="size-4" strokeWidth={1.5} />
-          {isRail && !isMobile ? renderBadge(item, true) : null}
         </span>
-
         {!isRail || isMobile ? (
-          <motion.span
-            initial={false}
-            animate={{ opacity: 1 }}
-            transition={reducedMotion ? { duration: 0 } : TRANSITION.fast}
-            className="relative z-10 flex min-w-0 flex-1 items-center gap-2 overflow-hidden"
-          >
-            <span className="truncate">{label}</span>
-            {item.beta ? (
-              <span
-                aria-label={t("beta")}
-                className="rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-warning uppercase"
-              >
-                {t("beta")}
+          <span className="relative z-10 flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+            <span className="truncate">{item.label}</span>
+            {item.badgeHref === "/inbox" && totalUnread > 0 ? (
+              <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground tabular-nums">
+                {totalUnread > 99 ? "99+" : totalUnread}
               </span>
             ) : null}
-            {renderBadge(item, false)}
-          </motion.span>
+          </span>
         ) : null}
       </Link>
     );
-
     if (isRail && !isMobile) {
       return (
         <Tooltip>
           <TooltipTrigger render={linkEl} />
           <TooltipContent side="right" sideOffset={8}>
-            {label}
+            {item.label}
           </TooltipContent>
         </Tooltip>
       );
     }
-
     return linkEl;
   };
+
+  const showAccountStrip =
+    !profileLoading &&
+    !!account?.name &&
+    account.name !== profile?.full_name;
+
+  const userInitial =
+    profile?.full_name?.charAt(0)?.toUpperCase() ??
+    profile?.email?.charAt(0)?.toUpperCase() ??
+    "U";
 
   const renderSidebarInner = (isRail: boolean, isMobile: boolean) => {
     const pillId = isMobile ? "sidebar-mobile-active-pill" : "sidebar-active-pill";
@@ -275,36 +257,50 @@ export function Sidebar({
           className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-3"
         >
           <LayoutGroup id={isMobile ? "mobile-nav-group" : "desktop-nav-group"}>
-            <div className="space-y-4">
-              {NAV_GROUPS.map((group, groupIdx) => (
-                <div key={group.key}>
-                  {!isRail || isMobile ? (
-                    <div className="mb-1 px-2.5 text-[11px] font-medium tracking-wider text-text-tertiary uppercase whitespace-nowrap">
-                      {t(group.key)}
-                    </div>
-                  ) : groupIdx > 0 ? (
-                    <div className="mx-2 my-2 border-t border-sidebar-border" />
-                  ) : null}
-                  <ul className="flex flex-col gap-0.5">
-                    {group.items.map((item) => (
-                      <li key={item.href}>
-                        {renderNavLink(item, isRail, isMobile, pillId)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            <div className="my-3 border-t border-sidebar-border" />
-
             <ul className="flex flex-col gap-0.5">
-              {BOTTOM_NAV_ITEMS.map((item) => (
+              {primaryLinks.map((item) => (
                 <li key={item.href}>
-                  {renderNavLink(item, isRail, isMobile, pillId)}
+                  {renderSimpleLink(item, isRail, isMobile, pillId)}
                 </li>
               ))}
             </ul>
+
+            <div className="my-3 border-t border-sidebar-border" />
+
+            {!isRail || isMobile ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setDevOpen((v) => !v)}
+                  aria-expanded={devOpen}
+                  className="flex h-8 w-full items-center justify-between rounded-sm px-2.5 text-[11px] font-semibold tracking-wider text-text-tertiary uppercase transition-colors hover:bg-surface-muted hover:text-foreground"
+                >
+                  <span>Power / Developer</span>
+                  {devOpen ? (
+                    <ChevronDown className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight className="size-3.5" aria-hidden="true" />
+                  )}
+                </button>
+                {devOpen && (
+                  <ul className="mt-1 flex flex-col gap-0.5">
+                    {powerLinks.map((item) => (
+                      <li key={item.href}>
+                        {renderSimpleLink(item, false, isMobile, pillId)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-0.5">
+                {powerLinks.slice(0, 2).map((item) => (
+                  <li key={item.href}>
+                    {renderSimpleLink(item, true, false, pillId)}
+                  </li>
+                ))}
+              </ul>
+            )}
           </LayoutGroup>
         </nav>
 

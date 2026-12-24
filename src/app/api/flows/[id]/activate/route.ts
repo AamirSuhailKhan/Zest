@@ -3,6 +3,11 @@ import { createClient } from '@/lib/supabase/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { validateFlowForActivation } from '@/lib/flows/validate'
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+} from '@/lib/commercial/entitlements'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -74,7 +79,7 @@ export async function POST(
     const [{ data: flow }, { data: nodes }] = await Promise.all([
       admin
         .from('flows')
-        .select('name, trigger_type, trigger_config, entry_node_id')
+        .select('name, status, trigger_type, trigger_config, entry_node_id')
         .eq('id', id)
         .eq('account_id', accountId)
         .maybeSingle(),
@@ -85,6 +90,14 @@ export async function POST(
     ])
     if (!flow) {
       return NextResponse.json({ error: t('common.notFound') }, { status: 404 })
+    }
+    if ((flow as { status?: string }).status !== 'active') {
+      try {
+        await assertEntitlement(admin, accountId, 'activeFlows', 1)
+      } catch (err) {
+        if (err instanceof EntitlementError) return entitlementErrorResponse(err)
+        throw err
+      }
     }
     const issues = validateFlowForActivation(
       flow as {

@@ -229,6 +229,11 @@ function sendPathDb(
       const builder: Record<string, unknown> = {
         select: () => builder,
         eq: () => builder,
+        order: () => builder,
+        limit: async () =>
+          table === 'whatsapp_config'
+            ? { data: [config], error: null }
+            : { data: [], error: null },
         insert: (row: Record<string, unknown>) => {
           if (table === 'messages') captured.message = row;
           return builder;
@@ -528,5 +533,71 @@ describe('sendMessageToConversation — statuses that beat the insert', () => {
       'acct-1',
       'wamid.text'
     );
+  });
+});
+
+describe('sendMessageToConversation — multi-WABA phoneNumberId routing', () => {
+  it('sends from the exact requested phoneNumberId and throws 404 when missing/foreign', async () => {
+    const configs = [
+      { id: 'c1', account_id: 'acct-1', phone_number_id: 'pn-primary', access_token: 'tok-1', is_primary: true },
+      { id: 'c2', account_id: 'acct-1', phone_number_id: 'pn-client-b', access_token: 'tok-2', is_primary: false },
+    ];
+    let usedPhoneNumberId: string | undefined;
+
+    const multiDb = {
+      from(table: string) {
+        const filters: Record<string, unknown> = {};
+        const builder: Record<string, unknown> = {
+          select: () => builder,
+          eq: (col: string, val: unknown) => {
+            filters[col] = val;
+            return builder;
+          },
+          order: () => builder,
+          limit: async () => {
+            if (table === 'whatsapp_config') {
+              const matched = configs.filter(
+                (r) =>
+                  r.account_id === filters.account_id &&
+                  (!filters.phone_number_id || r.phone_number_id === filters.phone_number_id),
+              );
+              if (matched[0]) usedPhoneNumberId = matched[0].phone_number_id;
+              return { data: matched.slice(0, 1), error: null };
+            }
+            return { data: [], error: null };
+          },
+          insert: () => builder,
+          update: () => builder,
+          maybeSingle: async () => ({ data: null, error: null }),
+          single: async () => {
+            if (table === 'conversations') {
+              return { data: { id: 'cv-1', contact: { id: 'ct-1', phone: '+15551234567' } }, error: null };
+            }
+            if (table === 'messages') return { data: { id: 'msg-1' }, error: null };
+            return { data: null, error: null };
+          },
+          then: (resolve: (r: { data: unknown[]; error: null }) => unknown) =>
+            resolve({ data: [], error: null }),
+        };
+        return builder;
+      },
+    } as unknown as SupabaseClient;
+
+    await sendMessageToConversation(multiDb, 'acct-1', {
+      conversationId: 'cv-1',
+      messageType: 'text',
+      contentText: 'hi from client B',
+      phoneNumberId: 'pn-client-b',
+    });
+    expect(usedPhoneNumberId).toBe('pn-client-b');
+
+    await expect(
+      sendMessageToConversation(multiDb, 'acct-1', {
+        conversationId: 'cv-1',
+        messageType: 'text',
+        contentText: 'hi from foreign',
+        phoneNumberId: 'pn-foreign',
+      }),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

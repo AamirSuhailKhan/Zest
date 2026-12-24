@@ -27,6 +27,14 @@ import {
   ContactError,
   contactSearchFilter,
 } from '@/lib/api/v1/contacts';
+import {
+  EntitlementError,
+  assertEntitlement,
+  entitlementErrorResponse,
+  isPlanEnforcementEnabled,
+} from '@/lib/commercial/entitlements';
+import { findExistingContact } from '@/lib/contacts/dedupe';
+import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 
 export async function GET(request: Request) {
   try {
@@ -107,6 +115,21 @@ export async function POST(request: Request) {
     const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
     if (!phone) {
       return fail('bad_request', "'phone' is required", 400);
+    }
+
+    if (isPlanEnforcementEnabled()) {
+      const normalized = parseInternationalPhone(phone);
+      if (normalized) {
+        const already = await findExistingContact(ctx.supabase, ctx.accountId, normalized);
+        if (!already) {
+          try {
+            await assertEntitlement(ctx.supabase, ctx.accountId, 'contacts', 1);
+          } catch (err) {
+            if (err instanceof EntitlementError) return entitlementErrorResponse(err);
+            throw err;
+          }
+        }
+      }
     }
 
     const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
