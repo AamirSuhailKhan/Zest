@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export interface ZestLogoProps {
   /** Lockup layout: standalone mark, wordmark only, compact badge, or horizontal lockup. */
   variant?: "mark" | "wordmark" | "horizontal" | "compact";
-  /** Surface tone: default signal-yellow + obsidian, inverse for dark panels, or mono ink. */
+  /** Surface tone: default yellow mark + charcoal ink, inverse for dark panels, or mono ink. */
   tone?: "default" | "mono" | "inverse";
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -23,10 +23,9 @@ const WORDMARK_SIZE = {
 } as const;
 
 /**
- * Original Zest emblem ("Conversation Relay"):
- * Two linked faceted message planes connected by a directional Z-relay vector,
- * rendered on high-contrast Signal Yellow (#FACC15) with Deep Ink (#0E1116)
- * and a Sky/Slate Blue signal node (#0369A1 / #38BDF8).
+ * Zest Conversation Relay emblem:
+ * Two linked message planes connected by a directional Z-relay path
+ * in Primary Yellow (#FFD426) and Charcoal (#17181A).
  */
 export function ZestMark({
   className,
@@ -37,8 +36,8 @@ export function ZestMark({
 }) {
   const containerStyle =
     tone === "mono"
-      ? "bg-[#0E1116] text-[#FACC15] border border-[#0E1116]"
-      : "bg-[#FACC15] text-[#0E1116] border border-[#EAB308] shadow-[0_1px_2px_rgba(14,17,22,0.08)]";
+      ? "bg-[#17181A] text-[#FFD426] border border-[#17181A]"
+      : "bg-[#FFD426] text-[#17181A] border border-[#F2C313] shadow-[0_1px_2px_rgba(23,24,26,0.08)]";
 
   return (
     <span
@@ -62,7 +61,7 @@ export function ZestMark({
           height="6.5"
           rx="1.75"
           fill="currentColor"
-          fillOpacity={tone === "mono" ? 0.25 : 0.14}
+          fillOpacity={tone === "mono" ? 0.2 : 0.12}
           stroke="currentColor"
           strokeWidth="1.75"
         />
@@ -73,7 +72,7 @@ export function ZestMark({
           height="6.5"
           rx="1.75"
           fill="currentColor"
-          fillOpacity={tone === "mono" ? 0.25 : 0.14}
+          fillOpacity={tone === "mono" ? 0.2 : 0.12}
           stroke="currentColor"
           strokeWidth="1.75"
         />
@@ -84,7 +83,6 @@ export function ZestMark({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="17.25" cy="7.75" r="2.15" fill={tone === "mono" ? "#38BDF8" : "#0369A1"} />
       </svg>
     </span>
   );
@@ -96,7 +94,7 @@ export function ZestLogo({
   size = "md",
   className,
 }: ZestLogoProps) {
-  const textTone = tone === "inverse" ? "text-white" : "text-foreground";
+  const textTone = tone === "inverse" ? "text-white" : "text-[#17181A] dark:text-[#F4F5F6]";
 
   if (variant === "mark") {
     return <ZestMark tone={tone} className={cn(MARK_SIZE[size], className)} />;
@@ -113,19 +111,32 @@ export function ZestLogo({
         )}
       >
         <span>{BRAND.name}</span>
-        <span className="size-1.5 rounded-full bg-[#FACC15]" aria-hidden="true" />
+        <span className="size-1.5 rounded-full bg-[#FFD426]" aria-hidden="true" />
+      </span>
+    );
+  }
+
+  if (variant === "compact") {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-2 rounded-full border px-2.5 py-1",
+          tone === "inverse"
+            ? "border-white/15 bg-white/10 text-white"
+            : "border-[#DADCE0] bg-white text-[#17181A]",
+          className,
+        )}
+      >
+        <ZestMark tone={tone} className="size-5 rounded-[6px]" />
+        <span className="font-display text-sm font-bold tracking-[-0.03em]">
+          {BRAND.name}
+        </span>
       </span>
     );
   }
 
   return (
-    <span
-      className={cn(
-        "inline-flex items-center select-none",
-        variant === "compact" ? "gap-1.5" : "gap-2.5",
-        className,
-      )}
-    >
+    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
       <ZestMark tone={tone} className={MARK_SIZE[size]} />
       <span
         className={cn(

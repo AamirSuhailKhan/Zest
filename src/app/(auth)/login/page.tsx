@@ -144,10 +144,10 @@ function LoginPageInner() {
   return (
     <AuthScreen>
       <div>
-        <h1 className="text-[30px] leading-[1.12] font-extrabold tracking-[-0.03em] text-[#0E1116] sm:text-[32px]">
+        <h1 className="text-[30px] leading-[1.12] font-extrabold tracking-[-0.03em] text-[#17181A] sm:text-[32px]">
           {inviteToken ? t("titleAccept") : t("titleWelcome")}
         </h1>
-        <p className="mt-2 text-sm text-[#4B5563]">
+        <p className="mt-2 text-sm text-[#62666D]">
           {inviteToken ? t("descAccept") : t("descWelcome")}
         </p>
 
@@ -165,13 +165,13 @@ function LoginPageInner() {
           loading={googleLoading}
           disabled={loading}
           onClick={handleGoogleSignIn}
-          className="mt-5 h-11 w-full gap-2.5 rounded-xl border-[#E2E6ED] bg-white text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.04)] hover:bg-[#F8FAFC]"
+          className="mt-5 h-11 w-full gap-2.5 rounded-xl border-[#DADCE0] bg-white text-sm font-semibold text-[#17181A] shadow-[0_1px_2px_rgba(14,17,22,0.04)] hover:bg-[#F8FAFC]"
         >
           <GoogleMark />
           <span>{t("continueWithGoogle")}</span>
         </Button>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-[#64748B]">
+        <div className="my-5 flex items-center gap-3 text-xs text-[#62666D]">
           <span className="h-px flex-1 bg-[#E5E7EB]" aria-hidden="true" />
           <span>{t("orContinueWithEmail")}</span>
           <span className="h-px flex-1 bg-[#E5E7EB]" aria-hidden="true" />
@@ -179,12 +179,12 @@ function LoginPageInner() {
 
         <form onSubmit={handleLogin} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email" className="text-xs font-semibold text-[#0E1116]">
+            <Label htmlFor="email" className="text-xs font-semibold text-[#17181A]">
               {t("emailLabel")}
             </Label>
             <div className="relative">
               <Mail
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#62666D]"
                 aria-hidden="true"
               />
               <Input
@@ -195,18 +195,18 @@ function LoginPageInner() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
-                className="h-11 rounded-xl border-[#E2E6ED] bg-white pl-10 text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+                className="h-11 rounded-xl border-[#DADCE0] bg-white pl-10 text-sm text-[#17181A] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#FFD426] focus-visible:ring-[#FFD426]/30"
               />
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="password" className="text-xs font-semibold text-[#0E1116]">
+            <Label htmlFor="password" className="text-xs font-semibold text-[#17181A]">
               {t("passwordLabel")}
             </Label>
             <div className="relative">
               <Lock
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#62666D]"
                 aria-hidden="true"
               />
               <Input
@@ -217,13 +217,13 @@ function LoginPageInner() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 autoComplete="current-password"
-                className="h-11 rounded-xl border-[#E2E6ED] bg-white pr-10 pl-10 text-sm text-[#0E1116] shadow-none placeholder:tracking-widest placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+                className="h-11 rounded-xl border-[#DADCE0] bg-white pr-10 pl-10 text-sm text-[#17181A] shadow-none placeholder:tracking-widest placeholder:text-[#9CA3AF] focus-visible:border-[#FFD426] focus-visible:ring-[#FFD426]/30"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-[#64748B] transition-colors hover:text-[#0E1116] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-[#62666D] transition-colors hover:text-[#17181A] focus-visible:ring-2 focus-visible:ring-[#FFD426] focus-visible:outline-none"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />
@@ -235,7 +235,7 @@ function LoginPageInner() {
             {/* Below the input so Tab goes email -> password -> link. */}
             <Link
               href="/forgot-password"
-              className="mt-0.5 self-end rounded-sm text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+              className="mt-0.5 self-end rounded-sm text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline focus-visible:ring-2 focus-visible:ring-[#FFD426] focus-visible:outline-none"
             >
               {t("forgotPassword")}
             </Link>
@@ -245,14 +245,14 @@ function LoginPageInner() {
             type="submit"
             loading={loading}
             disabled={googleLoading}
-            className="mt-1 h-11 w-full gap-2 rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#EAB308]"
+            className="mt-1 h-11 w-full gap-2 rounded-xl bg-[#FFD426] text-sm font-semibold text-[#17181A] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#F2C313]"
           >
             <span>{t("signIn")}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-[#4B5563]">
+        <p className="mt-6 text-center text-xs text-[#62666D]">
           {t("noAccount")}{" "}
           <Link
             href={
@@ -260,7 +260,7 @@ function LoginPageInner() {
                 ? `/signup?invite=${encodeURIComponent(inviteToken)}`
                 : "/signup"
             }
-            className="rounded-sm font-semibold text-[#0E1116] underline underline-offset-4 hover:text-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+            className="rounded-sm font-semibold text-[#17181A] underline underline-offset-4 hover:text-[#17181A] focus-visible:ring-2 focus-visible:ring-[#FFD426] focus-visible:outline-none"
           >
             {t("createAccount")}
           </Link>

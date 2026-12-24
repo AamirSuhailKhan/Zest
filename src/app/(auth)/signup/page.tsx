@@ -101,17 +101,17 @@ function SignupPageInner() {
     return (
       <AuthScreen>
         <div>
-          <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]">
+          <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-[#FFF5CC] text-[#17181A] ring-1 ring-[#F2C313]">
             <CheckCircle className="size-5" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0E1116]">
+          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#17181A]">
             {t("checkEmailTitle")}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+          <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
             {t.rich("checkEmailDesc", {
               email,
               strong: (chunks) => (
-                <span className="font-semibold text-[#0E1116]">{chunks}</span>
+                <span className="font-semibold text-[#17181A]">{chunks}</span>
               ),
             })}
           </p>
@@ -125,7 +125,7 @@ function SignupPageInner() {
             >
               <Button
                 variant="outline"
-                className="h-11 w-full rounded-xl border-[#E2E6ED] bg-white text-sm font-semibold text-[#0E1116] hover:bg-[#F8FAFC]"
+                className="h-11 w-full rounded-xl border-[#DADCE0] bg-white text-sm font-semibold text-[#17181A] hover:bg-[#F8FAFC]"
               >
                 {t("backToSignIn")}
               </Button>
@@ -139,10 +139,10 @@ function SignupPageInner() {
   return (
     <AuthScreen>
       <div>
-        <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[#0E1116] sm:text-[30px]">
+        <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[#17181A] sm:text-[30px]">
           {inviteToken ? t("titleJoin") : t("title")}
         </h1>
-        <p className="mt-2 text-sm text-[#4B5563]">
+        <p className="mt-2 text-sm text-[#62666D]">
           {inviteToken ? t("descJoin") : t("desc")}
         </p>
 
@@ -150,7 +150,7 @@ function SignupPageInner() {
           <InlineAlert tone="error" message={error} />
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="fullName" className="text-xs font-semibold text-[#0E1116]">
+            <Label htmlFor="fullName" className="text-xs font-semibold text-[#17181A]">
               {t("fullNameLabel")}
             </Label>
             <Input
@@ -160,12 +160,12 @@ function SignupPageInner() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
-              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+              className="h-11 rounded-xl border-[#DADCE0] bg-white text-sm text-[#17181A] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#FFD426] focus-visible:ring-[#FFD426]/30"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email" className="text-xs font-semibold text-[#0E1116]">
+            <Label htmlFor="email" className="text-xs font-semibold text-[#17181A]">
               {t("emailLabel")}
             </Label>
             <Input
@@ -175,12 +175,12 @@ function SignupPageInner() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+              className="h-11 rounded-xl border-[#DADCE0] bg-white text-sm text-[#17181A] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#FFD426] focus-visible:ring-[#FFD426]/30"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="password" className="text-xs font-semibold text-[#0E1116]">
+            <Label htmlFor="password" className="text-xs font-semibold text-[#17181A]">
               {t("passwordLabel")}
             </Label>
             <Input
@@ -190,12 +190,12 @@ function SignupPageInner() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+              className="h-11 rounded-xl border-[#DADCE0] bg-white text-sm text-[#17181A] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#FFD426] focus-visible:ring-[#FFD426]/30"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="confirmPassword" className="text-xs font-semibold text-[#0E1116]">
+            <Label htmlFor="confirmPassword" className="text-xs font-semibold text-[#17181A]">
               {t("confirmPasswordLabel")}
             </Label>
             <Input
@@ -205,21 +205,21 @@ function SignupPageInner() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              className="h-11 rounded-xl border-[#E2E6ED] bg-white text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+              className="h-11 rounded-xl border-[#DADCE0] bg-white text-sm text-[#17181A] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#FFD426] focus-visible:ring-[#FFD426]/30"
             />
           </div>
 
           <Button
             type="submit"
             loading={loading}
-            className="mt-2 h-11 w-full gap-2 rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#EAB308]"
+            className="mt-2 h-11 w-full gap-2 rounded-xl bg-[#FFD426] text-sm font-semibold text-[#17181A] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#F2C313]"
           >
             <span>{t("submit")}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-[#4B5563]">
+        <p className="mt-6 text-center text-xs text-[#62666D]">
           {t("haveAccount")}{" "}
           <Link
             href={
@@ -227,7 +227,7 @@ function SignupPageInner() {
                 ? `/login?invite=${encodeURIComponent(inviteToken)}`
                 : "/login"
             }
-            className="rounded-sm font-semibold text-[#0E1116] underline underline-offset-4 hover:text-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+            className="rounded-sm font-semibold text-[#17181A] underline underline-offset-4 hover:text-[#17181A] focus-visible:ring-2 focus-visible:ring-[#FFD426] focus-visible:outline-none"
           >
             {t("signIn")}
           </Link>

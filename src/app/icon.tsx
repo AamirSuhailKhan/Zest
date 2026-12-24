@@ -13,9 +13,9 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#FACC15",
+          background: "#FFD426",
           borderRadius: 8,
-          border: "1px solid #EAB308",
+          border: "1px solid #F2C313",
         }}
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -25,7 +25,7 @@ export default function Icon() {
             width="9"
             height="6.5"
             rx="1.75"
-            stroke="#0E1116"
+            stroke="#17181A"
             strokeWidth="1.9"
           />
           <rect
@@ -34,17 +34,16 @@ export default function Icon() {
             width="9"
             height="6.5"
             rx="1.75"
-            stroke="#0E1116"
+            stroke="#17181A"
             strokeWidth="1.9"
           />
           <path
             d="M12.5 7.75H16.5L7.5 16.25H11.5"
-            stroke="#0E1116"
+            stroke="#17181A"
             strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="17.25" cy="7.75" r="2.2" fill="#0369A1" />
         </svg>
       </div>
     ),

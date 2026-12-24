@@ -51,17 +51,17 @@ export default function ForgotPasswordPage() {
     return (
       <AuthScreen>
         <div>
-          <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-[#FEF9C3] text-[#0E1116] ring-1 ring-[#FDE047]">
+          <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-[#FFF5CC] text-[#17181A] ring-1 ring-[#F2C313]">
             <CheckCircle className="size-5" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#0E1116]">
+          <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[#17181A]">
             {t("checkEmailTitle")}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+          <p className="mt-2 text-sm leading-relaxed text-[#62666D]">
             {t.rich("checkEmailDesc", {
               email,
               strong: (chunks) => (
-                <span className="font-semibold text-[#0E1116]">{chunks}</span>
+                <span className="font-semibold text-[#17181A]">{chunks}</span>
               ),
             })}
           </p>
@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
             <Link href="/login">
               <Button
                 variant="outline"
-                className="h-11 w-full rounded-xl border-[#E2E6ED] bg-white text-sm font-semibold text-[#0E1116] hover:bg-[#F8FAFC]"
+                className="h-11 w-full rounded-xl border-[#DADCE0] bg-white text-sm font-semibold text-[#17181A] hover:bg-[#F8FAFC]"
               >
                 {t("backToSignIn")}
               </Button>
@@ -83,21 +83,21 @@ export default function ForgotPasswordPage() {
   return (
     <AuthScreen>
       <div>
-        <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[#0E1116] sm:text-[30px]">
+        <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[#17181A] sm:text-[30px]">
           {t("title")}
         </h1>
-        <p className="mt-2 text-sm text-[#4B5563]">{t("desc")}</p>
+        <p className="mt-2 text-sm text-[#62666D]">{t("desc")}</p>
 
         <form onSubmit={handleReset} className="mt-6 flex flex-col gap-4">
           <InlineAlert tone="error" message={error} />
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email" className="text-xs font-semibold text-[#0E1116]">
+            <Label htmlFor="email" className="text-xs font-semibold text-[#17181A]">
               {t("emailLabel")}
             </Label>
             <div className="relative">
               <Mail
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#62666D]"
                 aria-hidden="true"
               />
               <Input
@@ -107,7 +107,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-11 rounded-xl border-[#E2E6ED] bg-white pl-10 text-sm text-[#0E1116] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+                className="h-11 rounded-xl border-[#DADCE0] bg-white pl-10 text-sm text-[#17181A] shadow-none placeholder:text-[#9CA3AF] focus-visible:border-[#FFD426] focus-visible:ring-[#FFD426]/30"
               />
             </div>
           </div>
@@ -115,7 +115,7 @@ export default function ForgotPasswordPage() {
           <Button
             type="submit"
             loading={loading}
-            className="mt-1 h-11 w-full gap-2 rounded-xl bg-[#FACC15] text-sm font-semibold text-[#0E1116] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#EAB308]"
+            className="mt-1 h-11 w-full gap-2 rounded-xl bg-[#FFD426] text-sm font-semibold text-[#17181A] shadow-[0_1px_2px_rgba(14,17,22,0.08)] hover:bg-[#F2C313]"
           >
             <span>{t("sendLink")}</span>
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -124,7 +124,7 @@ export default function ForgotPasswordPage() {
 
         <Link
           href="/login"
-          className="mt-6 flex min-h-10 items-center justify-center gap-2 rounded-md text-xs font-medium text-[#4B5563] hover:text-[#0E1116] focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:outline-none"
+          className="mt-6 flex min-h-10 items-center justify-center gap-2 rounded-md text-xs font-medium text-[#62666D] hover:text-[#17181A] focus-visible:ring-2 focus-visible:ring-[#FFD426] focus-visible:outline-none"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           <span>{t("backToSignIn")}</span>

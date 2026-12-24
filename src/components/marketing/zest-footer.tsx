@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 
-import { PixelTransitionStrip } from "@/components/brand/zest-graphics";
 import { ZestLogo } from "@/components/brand/zest-logo";
 import { SOLUTIONS_CATALOG } from "@/lib/commercial/catalogs";
 
@@ -9,73 +7,61 @@ export function ZestFooter() {
   const year = new Date().getUTCFullYear();
 
   return (
-    <footer className="relative overflow-hidden border-t border-[#E2E6ED] bg-[#F5F6F8]/85 text-[#0E1116]">
-      <div className="mx-auto max-w-[1280px] px-4 pt-16 pb-8 sm:px-6 lg:px-8">
-        <div className="grid gap-12 border-b border-[#E2E6ED] pb-14 lg:grid-cols-[1.35fr_2fr]">
-          <div className="max-w-sm space-y-4">
+    <footer className="border-t border-[#2A2C30] bg-[#17181A] text-white">
+      <div className="mx-auto max-w-[1280px] px-4 pt-16 pb-10 sm:px-6 lg:px-8">
+        <div className="grid gap-12 border-b border-white/10 pb-12 lg:grid-cols-[1.35fr_2fr]">
+          <div className="max-w-xs space-y-4">
             <Link
               href="/"
               aria-label="Go to Zest homepage"
-              className="inline-flex w-fit items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none"
+              className="inline-flex w-fit items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#FFD426] focus-visible:outline-none"
             >
-              <ZestLogo size="lg" />
+              <ZestLogo size="lg" tone="inverse" />
             </Link>
-            <p className="text-sm leading-relaxed text-[#4B5563]">
-              Shared WhatsApp team inbox, organized buyer records, visual sales pipelines, and
-              automated follow-ups connected via the official WhatsApp Cloud API.
+            <p className="text-sm leading-relaxed text-[#B8BCC4]">
+              One simple workspace to manage WhatsApp messages, organize customers, track sales,
+              and follow up automatically.
             </p>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-1 font-mono text-[11px] font-semibold text-[#0369A1]">
-              <span className="size-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />
-              <span>Direct Meta Cloud API · No Message Markup</span>
-            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             <div className="space-y-3 text-sm">
-              <p className="font-mono text-xs font-bold tracking-wider text-[#0E1116] uppercase">
-                Product
-              </p>
-              <ul className="space-y-2.5 text-[#4B5563]">
+              <p className="text-xs font-semibold tracking-wider text-white uppercase">Product</p>
+              <ul className="space-y-2.5 text-[#B8BCC4]">
                 <li>
-                  <Link href="/#connect" className="hover:text-[#0E1116]">
-                    01 · Connect Inbox
+                  <Link href="/#messages" className="hover:text-white">
+                    Messages
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#organize" className="hover:text-[#0E1116]">
-                    02 · Organize CRM
+                  <Link href="/#customers" className="hover:text-white">
+                    Customers
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#convert" className="hover:text-[#0E1116]">
-                    03 · Convert Pipelines
+                  <Link href="/#sales" className="hover:text-white">
+                    Sales
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#automate" className="hover:text-[#0E1116]">
-                    04 · Automate Flows
+                  <Link href="/#automatic-tasks" className="hover:text-white">
+                    Automatic tasks
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/demo"
-                    className="inline-flex items-center gap-1 font-semibold text-[#0369A1] hover:underline"
-                  >
-                    <span>Product Tour</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  <Link href="/demo" className="hover:text-[#FFD426]">
+                    Product tour
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div className="space-y-3 text-sm">
-              <p className="font-mono text-xs font-bold tracking-wider text-[#0E1116] uppercase">
-                Solutions
-              </p>
-              <ul className="space-y-2.5 text-[#4B5563]">
+              <p className="text-xs font-semibold tracking-wider text-white uppercase">Solutions</p>
+              <ul className="space-y-2.5 text-[#B8BCC4]">
                 {SOLUTIONS_CATALOG.map((vertical) => (
                   <li key={vertical.slug}>
-                    <Link href={`/solutions/${vertical.slug}`} className="hover:text-[#0E1116]">
+                    <Link href={`/solutions/${vertical.slug}`} className="hover:text-white">
                       {vertical.shortLabel}
                     </Link>
                   </li>
@@ -84,60 +70,76 @@ export function ZestFooter() {
             </div>
 
             <div className="space-y-3 text-sm">
-              <p className="font-mono text-xs font-bold tracking-wider text-[#0E1116] uppercase">
-                Resources
-              </p>
-              <ul className="space-y-2.5 text-[#4B5563]">
+              <p className="text-xs font-semibold tracking-wider text-white uppercase">Compare</p>
+              <ul className="space-y-2.5 text-[#B8BCC4]">
                 <li>
-                  <Link href="/pricing" className="hover:text-[#0E1116]">
-                    Pricing
+                  <Link href="/compare" className="hover:text-white">
+                    Compare all
                   </Link>
                 </li>
                 <li>
-                  <Link href="/help" className="hover:text-[#0E1116]">
-                    Help &amp; Setup
+                  <Link href="/compare/wati" className="hover:text-white">
+                    Zest vs WATI
                   </Link>
                 </li>
                 <li>
-                  <Link href="/compare" className="hover:text-[#0E1116]">
-                    Compare Tools
+                  <Link href="/compare/interakt" className="hover:text-white">
+                    Zest vs Interakt
                   </Link>
                 </li>
                 <li>
-                  <Link href="/about" className="hover:text-[#0E1116]">
-                    About Zest
+                  <Link href="/compare/aisensy" className="hover:text-white">
+                    Zest vs AiSensy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/compare/gallabox" className="hover:text-white">
+                    Zest vs Gallabox
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/compare/respond-io" className="hover:text-white">
+                    Zest vs Respond.io
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/compare/kommo" className="hover:text-white">
+                    Zest vs Kommo
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div className="space-y-3 text-sm">
-              <p className="font-mono text-xs font-bold tracking-wider text-[#0E1116] uppercase">
-                Company
-              </p>
-              <ul className="space-y-2.5 text-[#4B5563]">
+              <p className="text-xs font-semibold tracking-wider text-white uppercase">Company</p>
+              <ul className="space-y-2.5 text-[#B8BCC4]">
                 <li>
-                  <Link href="/login" className="hover:text-[#0E1116]">
-                    Login
+                  <Link href="/pricing" className="hover:text-white">
+                    Pricing
                   </Link>
                 </li>
                 <li>
-                  <Link href="/signup" className="hover:text-[#0E1116]">
-                    Get started
+                  <Link href="/calculator" className="hover:text-white">
+                    Savings calculator
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-[#0E1116]">
+                  <Link href="/help" className="hover:text-white">
+                    Help
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="hover:text-white">
                     Contact
                   </Link>
                 </li>
                 <li>
-                  <Link href="/privacy" className="hover:text-[#0E1116]">
-                    Privacy Policy
+                  <Link href="/privacy" className="hover:text-white">
+                    Privacy policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms" className="hover:text-[#0E1116]">
+                  <Link href="/terms" className="hover:text-white">
                     Terms
                   </Link>
                 </li>
@@ -146,13 +148,10 @@ export function ZestFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-3 pt-6 font-mono text-xs text-[#64748B] sm:flex-row sm:items-center">
-          <p>© {year} Zest · Open MIT core notice preserved (Arnas Donauskas).</p>
-          <p>Official WhatsApp Cloud API</p>
+        <div className="flex flex-col items-start justify-between gap-2 pt-6 text-xs text-[#9CA3AF] sm:flex-row sm:items-center">
+          <p>© {year} Zest. Built on open-source software (MIT notice preserved in LICENSE).</p>
+          <p>Connected directly to your official WhatsApp Business account.</p>
         </div>
-
-        {/* Original pixelated/halftone closing graphic horizon */}
-        <PixelTransitionStrip density="medium" className="mt-8 opacity-85" />
       </div>
     </footer>
   );

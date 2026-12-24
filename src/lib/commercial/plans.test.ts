@@ -61,9 +61,10 @@ describe("commercial pricing & entitlements", () => {
 });
 
 describe("solutions and integrations catalogs", () => {
-  it("provides five unique vertical solution pages and valid lookup", () => {
-    expect(SOLUTIONS_CATALOG).toHaveLength(5);
+  it("provides six unique vertical solution pages and valid lookup", () => {
+    expect(SOLUTIONS_CATALOG).toHaveLength(6);
     expect(getSolutionBySlug("real-estate")?.shortLabel).toBe("Real Estate");
+    expect(getSolutionBySlug("service-businesses")?.shortLabel).toBe("Service Businesses");
     expect(getSolutionBySlug("nonexistent")).toBeUndefined();
   });
 

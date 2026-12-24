@@ -74,114 +74,114 @@
 }
 
 /* ============================================================
- * THEMING — Unified Zest Design System
+ * ZEST DESIGN SYSTEM — Yellow, Silver, Light Grey & Charcoal
  *
- *   Signal Yellow #FACC15 (Dark Ink #0E1116)
- *   Light Grey    #F5F6F8 | White #FFFFFF | Border #E2E6ED
- *   Ice Blue      #E0F2FE | Sky Blue #38BDF8 | Slate Blue #0369A1
+ *   Primary Yellow  #FFD426  | Hover   #F2C313 | Soft #FFF5CC
+ *   Silver          #E4E7EB  | Light Grey #F4F5F6 | White #FFFFFF
+ *   Primary Text    #17181A  | Secondary #62666D | Border #DADCE0
+ *   Dark Surface    #17181A
  *
- *   --primary holds accessible interaction & nav blue (#0369A1 / #38BDF8),
- *   while --cta-bg / --cta-fg holds Signal Yellow primary actions (#FACC15 / #0E1116)
- *   so every link, badge, nav state, and primary CTA clears WCAG contrast.
+ *   Green (#15803D) & Red (#DC2626) reserved strictly for meaningful
+ *   success and error feedback. No dominant blue accent anywhere.
  * ============================================================ */
 
 :root,
 html[data-mode="light"] {
-  --background: #F5F6F8;
+  --background: #F4F5F6;
   --surface: #FFFFFF;
-  --surface-muted: #EBEEF2;
-  --border: #E2E6ED;
-  --input: #E2E6ED;
-  --text-primary: #0E1116;
-  --text-secondary: #4B5563;
-  --text-tertiary: #64748B;
+  --surface-muted: #E4E7EB;
+  --border: #DADCE0;
+  --input: #DADCE0;
+  --text-primary: #17181A;
+  --text-secondary: #62666D;
+  --text-tertiary: #62666D;
   --success: #15803D;
   --warning: #B45309;
   --danger: #DC2626;
-  --info: #0369A1;
+  --info: #17181A;
 
-  --foreground: #0E1116;
+  --foreground: #17181A;
   --card: #FFFFFF;
-  --card-2: #EBEEF2;
-  --card-foreground: #0E1116;
+  --card-2: #E4E7EB;
+  --card-foreground: #17181A;
   --popover: #FFFFFF;
-  --popover-foreground: #0E1116;
-  --secondary: #EBEEF2;
-  --secondary-foreground: #0E1116;
-  --muted: #EBEEF2;
-  --muted-foreground: #4B5563;
-  --accent: #E0F2FE;
-  --accent-foreground: #0369A1;
+  --popover-foreground: #17181A;
+  --secondary: #E4E7EB;
+  --secondary-foreground: #17181A;
+  --muted: #E4E7EB;
+  --muted-foreground: #62666D;
+  --accent: #FFF5CC;
+  --accent-foreground: #17181A;
   --destructive: #DC2626;
 
-  --signal: #FACC15;
-  --signal-soft: #FEF9C3;
+  --signal: #FFD426;
+  --signal-soft: #FFF5CC;
 
-  --chart-1: #0369A1;
-  --chart-2: #FACC15;
-  --chart-3: #38BDF8;
-  --chart-4: #94A3B8;
-  --chart-5: #E2E6ED;
+  --chart-1: #17181A;
+  --chart-2: #FFD426;
+  --chart-3: #62666D;
+  --chart-4: #B8BCC2;
+  --chart-5: #E4E7EB;
   --radius: 0.625rem;
 
-  --sidebar: #F5F6F8;
-  --sidebar-foreground: #0E1116;
-  --sidebar-accent: #E0F2FE;
-  --sidebar-accent-foreground: #0369A1;
-  --sidebar-border: #E2E6ED;
+  --sidebar: #F4F5F6;
+  --sidebar-foreground: #17181A;
+  --sidebar-accent: #FFF5CC;
+  --sidebar-accent-foreground: #17181A;
+  --sidebar-border: #DADCE0;
 
   --status-good: #15803D;
   --status-warning: #B45309;
   --status-serious: #C2410C;
   --status-critical: #DC2626;
 
-  --shadow-1: 0 1px 2px rgba(14, 17, 22, 0.04), 0 1px 1px rgba(14, 17, 22, 0.02);
-  --shadow-2: 0 18px 40px -14px rgba(14, 17, 22, 0.1), 0 4px 12px -2px rgba(14, 17, 22, 0.04);
+  --shadow-1: 0 1px 2px rgba(23, 24, 26, 0.05), 0 1px 1px rgba(23, 24, 26, 0.02);
+  --shadow-2: 0 20px 44px -16px rgba(23, 24, 26, 0.12), 0 4px 12px -2px rgba(23, 24, 26, 0.04);
 }
 
 html[data-mode="dark"] {
-  --background: #0B0E14;
-  --surface: #131822;
-  --surface-muted: #1B2230;
-  --border: #252F3F;
-  --input: #252F3F;
-  --text-primary: #F5F6F8;
-  --text-secondary: #9CA3AF;
-  --text-tertiary: #64748B;
+  --background: #111214;
+  --surface: #17181A;
+  --surface-muted: #232529;
+  --border: #2F3238;
+  --input: #2F3238;
+  --text-primary: #F4F5F6;
+  --text-secondary: #A6AAB1;
+  --text-tertiary: #8B9098;
   --success: #22C55E;
   --warning: #F59E0B;
   --danger: #EF4444;
-  --info: #38BDF8;
+  --info: #E4E7EB;
 
-  --foreground: #F5F6F8;
-  --card: #131822;
-  --card-2: #1B2230;
-  --card-foreground: #F5F6F8;
-  --popover: #131822;
-  --popover-foreground: #F5F6F8;
-  --secondary: #1B2230;
-  --secondary-foreground: #F5F6F8;
-  --muted: #1B2230;
-  --muted-foreground: #9CA3AF;
-  --accent: #0F2537;
-  --accent-foreground: #38BDF8;
+  --foreground: #F4F5F6;
+  --card: #17181A;
+  --card-2: #232529;
+  --card-foreground: #F4F5F6;
+  --popover: #17181A;
+  --popover-foreground: #F4F5F6;
+  --secondary: #232529;
+  --secondary-foreground: #F4F5F6;
+  --muted: #232529;
+  --muted-foreground: #A6AAB1;
+  --accent: rgba(255, 212, 38, 0.14);
+  --accent-foreground: #FFD426;
   --destructive: #EF4444;
 
-  --signal: #FACC15;
-  --signal-soft: rgba(250, 204, 21, 0.14);
+  --signal: #FFD426;
+  --signal-soft: rgba(255, 212, 38, 0.14);
 
-  --chart-1: #38BDF8;
-  --chart-2: #FACC15;
-  --chart-3: #BAE6FD;
-  --chart-4: #475569;
-  --chart-5: #252F3F;
+  --chart-1: #FFD426;
+  --chart-2: #E4E7EB;
+  --chart-3: #8B9098;
+  --chart-4: #4A4E57;
+  --chart-5: #2F3238;
   --radius: 0.625rem;
 
-  --sidebar: #090C11;
-  --sidebar-foreground: #F5F6F8;
-  --sidebar-accent: #0F2537;
-  --sidebar-accent-foreground: #38BDF8;
-  --sidebar-border: #1E2736;
+  --sidebar: #131416;
+  --sidebar-foreground: #F4F5F6;
+  --sidebar-accent: rgba(255, 212, 38, 0.14);
+  --sidebar-accent-foreground: #FFD426;
+  --sidebar-border: #282B30;
 
   --status-good: #22C55E;
   --status-warning: #F59E0B;
@@ -189,54 +189,54 @@ html[data-mode="dark"] {
   --status-critical: #EF4444;
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 1px rgba(0, 0, 0, 0.25);
-  --shadow-2: 0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 20px 44px -14px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
 }
 
-/* ---- ACCENT: Default Zest Signal (Yellow CTA + Ice/Sky Blue UI) ---- */
+/* ---- ACCENT: Default Zest (Yellow + Silver + Charcoal) ---- */
 
 :root,
 html[data-theme="zest"] {
-  --primary: #0369A1;
+  --primary: #17181A;
   --primary-foreground: #FFFFFF;
-  --primary-hover: #075985;
-  --primary-soft: #E0F2FE;
-  --primary-soft-2: #BAE6FD;
-  --cta-bg: #FACC15;
-  --cta-fg: #0E1116;
-  --cta-hover: #EAB308;
-  --badge-bg: #FEF9C3;
-  --badge-fg: #0E1116;
-  --badge-border: #FDE047;
-  --ring: #38BDF8;
-  --chart-1: #0369A1;
-  --chart-2: #FACC15;
-  --sidebar-primary: #FACC15;
-  --sidebar-primary-foreground: #0E1116;
-  --sidebar-ring: #38BDF8;
+  --primary-hover: #2B2D31;
+  --primary-soft: #FFF5CC;
+  --primary-soft-2: #FFE885;
+  --cta-bg: #FFD426;
+  --cta-fg: #17181A;
+  --cta-hover: #F2C313;
+  --badge-bg: #FFF5CC;
+  --badge-fg: #17181A;
+  --badge-border: #F2C313;
+  --ring: #17181A;
+  --chart-1: #17181A;
+  --chart-2: #FFD426;
+  --sidebar-primary: #FFD426;
+  --sidebar-primary-foreground: #17181A;
+  --sidebar-ring: #17181A;
 }
 
 html[data-mode="dark"]:not([data-theme]),
 html[data-mode="dark"][data-theme="zest"] {
-  --primary: #38BDF8;
-  --primary-foreground: #0E1116;
-  --primary-hover: #7DD3FC;
-  --primary-soft: #0F2537;
-  --primary-soft-2: #16334D;
-  --cta-bg: #FACC15;
-  --cta-fg: #0E1116;
-  --cta-hover: #FDE047;
-  --badge-bg: rgba(250, 204, 21, 0.16);
-  --badge-fg: #FDE047;
-  --badge-border: rgba(250, 204, 21, 0.35);
-  --ring: #38BDF8;
-  --chart-1: #38BDF8;
-  --chart-2: #FACC15;
-  --sidebar-primary: #FACC15;
-  --sidebar-primary-foreground: #0E1116;
-  --sidebar-ring: #38BDF8;
+  --primary: #FFD426;
+  --primary-foreground: #17181A;
+  --primary-hover: #F2C313;
+  --primary-soft: rgba(255, 212, 38, 0.14);
+  --primary-soft-2: rgba(255, 212, 38, 0.24);
+  --cta-bg: #FFD426;
+  --cta-fg: #17181A;
+  --cta-hover: #F2C313;
+  --badge-bg: rgba(255, 212, 38, 0.14);
+  --badge-fg: #FFD426;
+  --badge-border: rgba(255, 212, 38, 0.35);
+  --ring: #FFD426;
+  --chart-1: #FFD426;
+  --chart-2: #E4E7EB;
+  --sidebar-primary: #FFD426;
+  --sidebar-primary-foreground: #17181A;
+  --sidebar-ring: #FFD426;
 }
 
-/* ---- Alternate user-selectable themes preserved intact ---- */
+/* ---- Alternate user-selectable workspace themes preserved intact ---- */
 
 html[data-theme="emerald"] {
   --primary: #128C7E;
@@ -416,9 +416,9 @@ html[data-theme="rose"] {
 }
 
 /* ============================================================
- * SCOPED LIGHT-FIRST MARKETING & AUTH SURFACE OVERRIDES
- * Guarantees crisp Zero-inspired daylight presentation even if
- * the user enabled dark mode inside the logged-in CRM workspace.
+ * SCOPED LIGHT-FIRST PUBLIC & AUTH SURFACE
+ * Clean daylight silver/grey/white canvas with charcoal text and
+ * selective #FFD426 yellow actions — zero dot matrices.
  * ============================================================ */
 .zest-marketing,
 html[data-mode="dark"] .zest-marketing {
@@ -427,42 +427,42 @@ html[data-mode="dark"] .zest-marketing {
   --font-heading: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-display: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
 
-  --background: #F5F6F8;
-  --foreground: #0E1116;
+  --background: #F4F5F6;
+  --foreground: #17181A;
   --surface: #FFFFFF;
-  --surface-muted: #EBEEF2;
+  --surface-muted: #E4E7EB;
   --card: #FFFFFF;
-  --card-2: #EBEEF2;
-  --card-foreground: #0E1116;
+  --card-2: #E4E7EB;
+  --card-foreground: #17181A;
   --popover: #FFFFFF;
-  --popover-foreground: #0E1116;
-  --border: #E2E6ED;
-  --input: #E2E6ED;
-  --text-primary: #0E1116;
-  --text-secondary: #4B5563;
-  --text-tertiary: #64748B;
-  --primary: #0369A1;
+  --popover-foreground: #17181A;
+  --border: #DADCE0;
+  --input: #DADCE0;
+  --text-primary: #17181A;
+  --text-secondary: #62666D;
+  --text-tertiary: #62666D;
+  --primary: #17181A;
   --primary-foreground: #FFFFFF;
-  --primary-hover: #075985;
-  --primary-soft: #E0F2FE;
-  --primary-soft-2: #BAE6FD;
-  --cta-bg: #FACC15;
-  --cta-fg: #0E1116;
-  --cta-hover: #EAB308;
-  --badge-bg: #FEF9C3;
-  --badge-fg: #0E1116;
-  --badge-border: #FDE047;
-  --secondary: #EBEEF2;
-  --secondary-foreground: #0E1116;
-  --muted: #EBEEF2;
-  --muted-foreground: #4B5563;
-  --accent: #E0F2FE;
-  --accent-foreground: #0369A1;
-  --ring: #38BDF8;
+  --primary-hover: #2B2D31;
+  --primary-soft: #FFF5CC;
+  --primary-soft-2: #FFE885;
+  --cta-bg: #FFD426;
+  --cta-fg: #17181A;
+  --cta-hover: #F2C313;
+  --badge-bg: #FFF5CC;
+  --badge-fg: #17181A;
+  --badge-border: #F2C313;
+  --secondary: #E4E7EB;
+  --secondary-foreground: #17181A;
+  --muted: #E4E7EB;
+  --muted-foreground: #62666D;
+  --accent: #FFF5CC;
+  --accent-foreground: #17181A;
+  --ring: #17181A;
 
   font-family: var(--font-marketing-sans), "Plus Jakarta Sans", system-ui, sans-serif;
-  background-color: #F5F6F8;
-  color: #0E1116;
+  background-color: #F4F5F6;
+  color: #17181A;
 }
 
 .zest-marketing h1,
@@ -496,71 +496,5 @@ html[data-mode="dark"] .zest-marketing {
 @media (prefers-reduced-motion: reduce) {
   .zest-marquee-track {
     animation: none;
-  }
-}
-
-/* ============================================================
- * GLOBAL PUBLIC WEBSITE BACKGROUND (#F5F6F8 + #FACC15 dot matrix)
- * One restrained, consistent architectural layer shared across all
- * public pages — never applied inside individual cards or tables.
- * ============================================================ */
-.zl-global-bg {
-  --zest-gx: 50vw;
-  --zest-gy: 32vh;
-  --zest-bg-active: 0;
-}
-
-.zl-global-bg-base {
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle, rgba(234, 179, 8, 0.28) 1.25px, transparent 1.25px),
-    radial-gradient(circle, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
-  background-size: 22px 22px, 44px 44px;
-  background-position: 0 0, 11px 11px;
-  opacity: 0.52;
-}
-
-.zl-global-bg--subtle .zl-global-bg-base {
-  opacity: 0.34;
-}
-
-.zl-global-bg-yellow {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    circle,
-    rgba(250, 204, 21, 0.92) 1.45px,
-    rgba(234, 179, 8, 0.36) 2px,
-    transparent 2.2px
-  );
-  background-size: 22px 22px;
-  opacity: calc(var(--zest-bg-active, 0) * 0.95);
-  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
-  -webkit-mask-image: radial-gradient(
-    290px circle at var(--zest-gx, 50vw) var(--zest-gy, 32vh),
-    rgba(0, 0, 0, 0.95) 0%,
-    rgba(0, 0, 0, 0.45) 48%,
-    transparent 80%
-  );
-  mask-image: radial-gradient(
-    290px circle at var(--zest-gx, 50vw) var(--zest-gy, 32vh),
-    rgba(0, 0, 0, 0.95) 0%,
-    rgba(0, 0, 0, 0.45) 48%,
-    transparent 80%
-  );
-}
-
-.zl-global-bg--subtle .zl-global-bg-yellow {
-  opacity: calc(var(--zest-bg-active, 0) * 0.55);
-}
-
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .zl-global-bg-base {
-    opacity: 0.42;
-  }
-  .zl-global-bg-yellow {
-    display: none;
   }
 }

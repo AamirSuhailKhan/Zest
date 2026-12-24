@@ -40,12 +40,12 @@ export const metadata: Metadata = {
 
 export default function JoinLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="zest-marketing relative isolate flex min-h-screen flex-col items-center justify-center bg-[#F5F6F8] px-4 py-10 text-[#0E1116]">
+    <div className="zest-marketing relative isolate flex min-h-screen flex-col items-center justify-center bg-[#F4F5F6] px-4 py-10 text-[#17181A]">
       <ZestGlobalBackground subtle />
       <Link
         href="/"
         aria-label="Go to Zest homepage"
-        className="relative z-10 mb-8 inline-flex items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#0369A1] focus-visible:outline-none"
+        className="relative z-10 mb-8 inline-flex items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
       >
         <ZestLogo size="md" />
       </Link>

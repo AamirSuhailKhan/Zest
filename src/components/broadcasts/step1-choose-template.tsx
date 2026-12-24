@@ -24,7 +24,7 @@ import {
 import { useTranslations } from 'next-intl';
 
 const categoryColors: Record<string, string> = {
-  Marketing: 'border-[#FDE047] bg-[#FEF9C3] text-[#0E1116] dark:border-yellow-500/30 dark:bg-yellow-500/15 dark:text-yellow-300',
+  Marketing: 'border-[#F2C313] bg-[#FFF5CC] text-[#17181A] dark:border-yellow-500/30 dark:bg-yellow-500/15 dark:text-yellow-300',
   Utility: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
   Authentication: 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25',
 };

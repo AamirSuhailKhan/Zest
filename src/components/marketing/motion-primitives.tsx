@@ -20,8 +20,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * 60fps HTML5 canvas dot-matrix grid for Hero & Closing CTA backdrops.
- * Dots shift smoothly from subtle Light Grey (#CBD5E1) into Sky Blue (#38BDF8)
- * and Signal Yellow (#FACC15) ripples near the pointer.
+ * Dots shift smoothly from subtle Light Grey (#CBD5E1) into Sky Blue (#FFD426)
+ * and Signal Yellow (#FFD426) ripples near the pointer.
  */
 export function DotMatrixCanvas({
   className,
@@ -101,10 +101,10 @@ export function DotMatrixCanvas({
           const radius = 1.15 + combined * 1.65;
 
           if (pProx > 0.48) {
-            // Core cursor ripple: Signal Yellow #FACC15 with Light Blue transition
+            // Core cursor ripple: Signal Yellow #FFD426 with Light Blue transition
             ctx.fillStyle = `rgba(250, 204, 21, ${(0.38 + pProx * 0.58).toFixed(3)})`;
           } else if (combined > 0.08) {
-            // Outer ripple & ambient wave: Sky Blue #38BDF8
+            // Outer ripple & ambient wave: Sky Blue #FFD426
             ctx.fillStyle = `rgba(56, 189, 248, ${(0.22 + combined * 0.56).toFixed(3)})`;
           } else {
             // Baseline Swiss light-grey dot
@@ -282,7 +282,7 @@ export function SpotlightCard({
       onMouseMove={handleMove}
       onMouseLeave={() => setCoords((prev) => ({ ...prev, active: false }))}
       className={cn(
-        "group relative overflow-hidden rounded-[18px] border border-[#E2E6ED] bg-white transition-colors duration-200 hover:border-[#CBD3DF] shadow-[0_1px_2px_rgba(14,17,22,0.03)]",
+        "group relative overflow-hidden rounded-[18px] border border-[#DADCE0] bg-white transition-colors duration-200 hover:border-[#CBD3DF] shadow-[0_1px_2px_rgba(14,17,22,0.03)]",
         className,
       )}
     >
@@ -325,7 +325,7 @@ export function MaskedLineReveal({
               className={cn(
                 "block",
                 isHighlighted &&
-                  "relative inline-block rounded-[10px] bg-[#FEF9C3] px-2.5 py-0.5 text-[#0E1116] ring-1 ring-[#FDE047]",
+                  "relative inline-block rounded-[10px] bg-[#FFF5CC] px-2.5 py-0.5 text-[#17181A] ring-1 ring-[#F2C313]",
               )}
               initial={reducedMotion ? false : { y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}

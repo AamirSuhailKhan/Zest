@@ -13,11 +13,11 @@ export function MarketingShell({
 }) {
   return (
     <LenisProvider>
-      <div className="zest-marketing relative isolate min-h-screen bg-[#F5F6F8] text-[#0E1116] selection:bg-[#FEF9C3] selection:text-[#0E1116]">
+      <div className="zest-marketing relative isolate min-h-screen bg-[#F4F5F6] text-[#17181A] selection:bg-[#FFF5CC] selection:text-[#17181A]">
         <ZestGlobalBackground />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#FACC15] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0E1116] focus:ring-2 focus:ring-[#0E1116]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#FFD426] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#17181A] focus:ring-2 focus:ring-[#17181A]"
         >
           Skip to main content
         </a>

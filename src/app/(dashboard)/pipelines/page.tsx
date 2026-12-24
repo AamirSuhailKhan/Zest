@@ -45,7 +45,7 @@ import { useTranslations } from "next-intl";
 // stages come out in the UI language.
 const SPEC_DEFAULT_STAGES = [
   { nameKey: "newLead", color: "#3b82f6", position: 0 }, // blue
-  { nameKey: "qualified", color: "#eab308", position: 1 }, // yellow
+  { nameKey: "qualified", color: "#F2C313", position: 1 }, // yellow
   { nameKey: "proposalSent", color: "#f97316", position: 2 }, // orange
   { nameKey: "negotiation", color: "#8b5cf6", position: 3 }, // purple
   { nameKey: "won", color: "#22c55e", position: 4 }, // green

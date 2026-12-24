@@ -3,18 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion } from "motion/react";
-import {
-  AlertCircle,
-  ArrowRight,
-  Calculator,
-  Check,
-  Info,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Check, Info } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { NumberTicker } from "@/components/ui/number-ticker";
 import {
   BILLING_TRANSPARENCY,
   CONCIERGE_SETUP_ADDON,
@@ -22,41 +12,71 @@ import {
   formatInr,
   getPlanPriceInr,
   PRICING_PLANS,
-  recommendPlan,
 } from "@/lib/commercial/plans";
 import { EASING, SPRING, getStaggerDelay, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+const PLAIN_PLAN_HIGHLIGHTS: Record<string, readonly string[]> = {
+  starter: [
+    "1 WhatsApp Business number",
+    "2 team members included",
+    "Up to 2,000 customers",
+    "Up to 3 automatic tasks",
+    "Live monthly free-reply tracker",
+    "Export your data anytime",
+  ],
+  growth: [
+    "1 WhatsApp Business number",
+    "5 team members included",
+    "Up to 10,000 customers",
+    "Up to 15 automatic tasks",
+    "Sales boards & follow-up reminders",
+    "Optional AI reply helper (your own account)",
+    "Guided setup included free on annual billing",
+  ],
+  business: [
+    "Up to 3 WhatsApp Business numbers",
+    "15 team members included",
+    "Up to 50,000 customers",
+    "Unlimited automatic tasks",
+    "Optional AI reply helper",
+    "Priority email support & free annual setup",
+  ],
+  agency: [
+    "Up to 10 WhatsApp Business numbers",
+    "25 team members included",
+    "Up to 100,000 customers",
+    "Unlimited automatic tasks",
+    "20% recurring referral share",
+    "Dedicated onboarding & free annual setup",
+  ],
+};
+
 export function PricingClient() {
   const reducedMotion = useReducedMotion();
   const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
-  const [seats, setSeats] = useState(4);
-  const [contacts, setContacts] = useState(2500);
-
-  const recommended = recommendPlan({ seats, contacts });
-  const recommendedPrice = getPlanPriceInr(recommended, interval);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
+    <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       {/* Header */}
       <div className="mx-auto max-w-3xl text-center">
-        <Badge className="mb-4 border-[#FDE047] bg-[#FEF9C3] font-mono text-[#0E1116]">
-          Simple INR Plans
-        </Badge>
-        <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
-          Simple workspace pricing. Zero Meta message markups.
+        <span className="inline-flex items-center rounded-full border border-[#F2C313] bg-[#FFF5CC] px-3 py-1 text-xs font-semibold text-[#17181A]">
+          Clear INR pricing
+        </span>
+        <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
+          Simple workspace plans. No hidden message markup.
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-text-secondary sm:text-lg">
-          Pay Zest one transparent workspace subscription starting at{" "}
-          {formatInr(PRICING_PLANS[0].monthlyPriceInr)}/month. Connect your own
-          WhatsApp Cloud API credentials and pay Meta directly at official rates.
+        <p className="mt-4 text-base leading-relaxed text-[#62666D] sm:text-lg">
+          Pay Zest one monthly or annual fee starting at{" "}
+          <strong className="text-[#17181A]">{formatInr(PRICING_PLANS[0].monthlyPriceInr)}/month</strong>.
+          WhatsApp messaging charges are billed directly to you by Meta at official rates.
         </p>
 
         {/* Monthly / Annual switch */}
         <div
           role="group"
           aria-label="Billing interval"
-          className="mt-8 inline-flex rounded-xl border border-border bg-surface p-1 shadow-soft-1"
+          className="mt-8 inline-flex rounded-full border border-[#DADCE0] bg-white p-1"
         >
           {(
             [
@@ -71,15 +91,15 @@ export function PricingClient() {
                 type="button"
                 onClick={() => setInterval(option.id)}
                 className={cn(
-                  "relative min-h-[40px] rounded-lg px-4 text-xs font-semibold transition-colors",
-                  active ? "text-primary-foreground" : "text-text-secondary hover:text-foreground",
+                  "relative min-h-[40px] rounded-full px-5 text-xs font-semibold transition-colors",
+                  active ? "text-[#17181A]" : "text-[#62666D] hover:text-[#17181A]",
                 )}
               >
                 {active ? (
                   <motion.span
                     layoutId={reducedMotion ? undefined : "pricing-interval-pill"}
                     transition={SPRING.snappy}
-                    className="absolute inset-0 rounded-lg bg-primary"
+                    className="absolute inset-0 rounded-full bg-[#FFD426]"
                   />
                 ) : null}
                 <span className="relative z-10">{option.label}</span>
@@ -89,128 +109,100 @@ export function PricingClient() {
         </div>
       </div>
 
-      {/* Interactive Sandbox Notice */}
-      <div className="mt-8 flex items-start gap-3 rounded-xl border border-[#FDE047] bg-[#FEF9C3] px-4 py-3 text-xs leading-relaxed text-[#0E1116]">
-        <Info className="mt-0.5 size-4 shrink-0 text-[#0E1116]" aria-hidden="true" />
-        <p>
-          {BILLING_TRANSPARENCY.billingStatus}{" "}
-          Explore our <Link href="/demo" className="font-semibold text-[#0369A1] underline">Product Tour</Link> or create a local workspace free during setup.
-        </p>
-      </div>
-
       {/* Pricing cards grid */}
-      <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {PRICING_PLANS.map((plan, planIdx) => {
           const price = getPlanPriceInr(plan, interval);
-          const isRec = plan.id === recommended.id;
+          const highlights = PLAIN_PLAN_HIGHLIGHTS[plan.id] ?? plan.features;
 
           return (
             <motion.div
               key={plan.id}
-              initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              whileHover={reducedMotion ? undefined : { y: -3 }}
               transition={{
-                duration: 0.3,
+                duration: 0.28,
                 delay: getStaggerDelay(planIdx, reducedMotion),
                 ease: EASING.emphasizedOut,
               }}
               className={cn(
-                "flex flex-col justify-between rounded-2xl border bg-surface p-6 transition-colors",
+                "flex flex-col justify-between rounded-2xl border p-6",
                 plan.highlighted
-                  ? "border-[#FACC15] shadow-soft-2 ring-1 ring-[#FDE047]"
-                  : isRec
-                    ? "border-[#38BDF8]"
-                    : "border-border",
+                  ? "border-[#17181A] bg-[#17181A] text-white shadow-[0_20px_44px_-16px_rgba(23,24,26,0.28)]"
+                  : "border-[#DADCE0] bg-white text-[#17181A]",
               )}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-xl font-semibold text-foreground">
-                    {plan.name}
-                  </h2>
+                  <h2 className="font-display text-xl font-bold">{plan.name}</h2>
                   {plan.highlighted ? (
-                    <Badge className="border-[#EAB308] bg-[#FACC15] font-mono text-[#0E1116]">
+                    <span className="rounded-full bg-[#FFD426] px-2.5 py-0.5 text-[11px] font-bold text-[#17181A]">
                       Popular
-                    </Badge>
+                    </span>
                   ) : null}
                 </div>
-                <p className="mt-2 min-h-[40px] text-xs leading-relaxed text-text-secondary">
+                <p
+                  className={cn(
+                    "mt-2 text-xs leading-relaxed",
+                    plan.highlighted ? "text-[#B8BCC4]" : "text-[#62666D]",
+                  )}
+                >
                   {plan.tagline}
                 </p>
 
-                <div className="mt-5 border-b border-border pb-5">
-                  <div className="flex items-baseline gap-1">
-                    <span className="font-display text-3xl font-semibold text-foreground tabular-nums">
-                      <NumberTicker value={price} duration={0.4} format={formatInr} />
-                    </span>
-                    <span className="text-xs text-text-secondary">/ month</span>
-                  </div>
-                  <p className="mt-1 text-[11px] text-text-tertiary">
-                    {interval === "annual"
-                      ? `Billed annually (${formatInr(price * 12)}/yr + GST)`
-                      : "Excludes applicable GST & Meta fees"}
-                  </p>
+                <div className="mt-6 flex items-baseline gap-1">
+                  <span className="font-display text-4xl font-bold tracking-[-0.04em] tabular-nums">
+                    {formatInr(price)}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-xs",
+                      plan.highlighted ? "text-[#B8BCC4]" : "text-[#62666D]",
+                    )}
+                  >
+                    / month
+                  </span>
                 </div>
+                <p
+                  className={cn(
+                    "mt-1 text-[11px]",
+                    plan.highlighted ? "text-[#B8BCC4]" : "text-[#62666D]",
+                  )}
+                >
+                  {interval === "annual"
+                    ? `Billed annually (${formatInr(price * 12)}/yr) · +18% GST`
+                    : "Billed monthly · +18% GST"}
+                </p>
 
-                {/* Key caps */}
-                <dl className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-surface-muted/60 p-3 text-[11px] tabular-nums">
-                  <div>
-                    <dt className="text-text-tertiary">Team seats</dt>
-                    <dd className="font-semibold text-foreground">{plan.seats} users</dd>
-                  </div>
-                  <div>
-                    <dt className="text-text-tertiary">Contacts</dt>
-                    <dd className="font-semibold text-foreground">
-                      {plan.maxContacts.toLocaleString("en-IN")}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-text-tertiary">WABAs</dt>
-                    <dd className="font-semibold text-foreground">{plan.whatsappNumbers} number{plan.whatsappNumbers > 1 ? "s" : ""}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-text-tertiary">Active flows</dt>
-                    <dd className="font-semibold text-foreground">
-                      {plan.activeFlows === -1 ? "Unlimited" : plan.activeFlows}
-                    </dd>
-                  </div>
-                </dl>
-
-                <ul className="mt-5 space-y-2.5 text-xs text-text-secondary">
-                  {plan.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2">
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-status-good" aria-hidden="true" />
-                      <span>{feat}</span>
+                <ul className="mt-6 space-y-2.5 text-xs">
+                  {highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <Check
+                        className={cn(
+                          "mt-0.5 size-3.5 shrink-0",
+                          plan.highlighted ? "text-[#FFD426]" : "text-[#15803D]",
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span className={plan.highlighted ? "text-[#E4E7EB]" : "text-[#17181A]"}>
+                        {item}
+                      </span>
                     </li>
                   ))}
                 </ul>
-
-                {plan.caveats?.length ? (
-                  <div className="mt-4 space-y-1.5 rounded-lg border border-border bg-background p-2.5 text-[11px] text-text-tertiary">
-                    {plan.caveats.map((c) => (
-                      <p key={c} className="flex items-start gap-1.5">
-                        <AlertCircle className="mt-0.5 size-3 shrink-0 text-status-warning" aria-hidden="true" />
-                        <span>{c}</span>
-                      </p>
-                    ))}
-                  </div>
-                ) : null}
               </div>
 
-              <div className="mt-6 pt-4">
+              <div className="mt-8">
                 <Link
-                  href="/signup"
+                  href={`/signup?plan=${plan.id}&cycle=${interval}`}
                   className={cn(
+                    "flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors",
                     plan.highlighted
-                      ? "inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-[#FACC15] text-xs font-bold text-[#0E1116] ring-1 ring-[#EAB308] transition-colors hover:bg-[#EAB308]"
-                      : cn(
-                          buttonVariants({ variant: "outline" }),
-                          "min-h-[44px] w-full justify-center gap-1.5 rounded-full text-xs font-semibold",
-                        ),
+                      ? "bg-[#FFD426] text-[#17181A] hover:bg-[#F2C313]"
+                      : "border border-[#DADCE0] bg-[#F4F5F6] text-[#17181A] hover:bg-[#E4E7EB]",
                   )}
                 >
-                  <span>Start {plan.name} setup</span>
+                  <span>Start {PLAN_DEFAULTS.trialDays}-day trial</span>
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </div>
@@ -219,125 +211,122 @@ export function PricingClient() {
         })}
       </div>
 
-      {/* Interactive Team & Contact Estimator */}
-      <section className="mt-14 rounded-2xl border border-border bg-surface p-6 shadow-soft-1 sm:p-8">
-        <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.9fr]">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-primary uppercase">
-              <Calculator className="size-4" aria-hidden="true" />
-              <span>Workspace Plan Estimator</span>
-            </div>
-            <h2 className="mt-2 font-display text-2xl font-semibold text-foreground">
-              Estimate your Zest tier by team size &amp; contact list
-            </h2>
+      {/* Simple plan comparison table */}
+      <div className="mt-14 overflow-x-auto rounded-2xl border border-[#DADCE0] bg-white">
+        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-[#DADCE0] bg-[#E4E7EB]/60 text-xs font-semibold text-[#62666D]">
+              <th className="px-5 py-4">Included in plan</th>
+              {PRICING_PLANS.map((p) => (
+                <th
+                  key={p.id}
+                  className={cn(
+                    "px-5 py-4 text-[#17181A]",
+                    p.highlighted && "bg-[#FFF5CC]",
+                  )}
+                >
+                  {p.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E4E7EB] text-xs">
+            <tr>
+              <th className="px-5 py-3.5 font-semibold text-[#17181A]">Team members</th>
+              {PRICING_PLANS.map((p) => (
+                <td key={p.id} className={cn("px-5 py-3.5 tabular-nums", p.highlighted && "bg-[#FFF5CC]/40 font-semibold")}>
+                  {p.seats}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th className="px-5 py-3.5 font-semibold text-[#17181A]">WhatsApp numbers</th>
+              {PRICING_PLANS.map((p) => (
+                <td key={p.id} className={cn("px-5 py-3.5 tabular-nums", p.highlighted && "bg-[#FFF5CC]/40 font-semibold")}>
+                  {p.whatsappNumbers}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th className="px-5 py-3.5 font-semibold text-[#17181A]">Customer limit</th>
+              {PRICING_PLANS.map((p) => (
+                <td key={p.id} className={cn("px-5 py-3.5 tabular-nums", p.highlighted && "bg-[#FFF5CC]/40 font-semibold")}>
+                  {p.maxContacts.toLocaleString("en-IN")}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th className="px-5 py-3.5 font-semibold text-[#17181A]">Automatic tasks</th>
+              {PRICING_PLANS.map((p) => (
+                <td key={p.id} className={cn("px-5 py-3.5", p.highlighted && "bg-[#FFF5CC]/40 font-semibold")}>
+                  {p.activeFlows === -1 ? "Unlimited" : p.activeFlows}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th className="px-5 py-3.5 font-semibold text-[#17181A]">Optional AI reply helper</th>
+              {PRICING_PLANS.map((p) => (
+                <td key={p.id} className={cn("px-5 py-3.5", p.highlighted && "bg-[#FFF5CC]/40 font-semibold")}>
+                  {p.byoAi ? "Optional (your key)" : "Not included"}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th className="px-5 py-3.5 font-semibold text-[#17181A]">Support</th>
+              {PRICING_PLANS.map((p) => (
+                <td key={p.id} className={cn("px-5 py-3.5 text-[#62666D]", p.highlighted && "bg-[#FFF5CC]/40 text-[#17181A]")}>
+                  {p.id === "starter"
+                    ? "Help guides"
+                    : p.id === "growth"
+                      ? "Email support (IST)"
+                      : p.id === "business"
+                        ? "Priority support (IST)"
+                        : "Dedicated onboarding"}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-            <div className="mt-6 space-y-5">
-              <div>
-                <div className="flex justify-between text-xs font-medium">
-                  <label htmlFor="calc-seats" className="text-foreground">
-                    Team members needing inbox / CRM access
-                  </label>
-                  <span className="font-mono font-semibold text-primary tabular-nums">
-                    {seats} seats
-                  </span>
-                </div>
-                <input
-                  id="calc-seats"
-                  type="range"
-                  min={1}
-                  max={25}
-                  value={seats}
-                  onChange={(e) => setSeats(Number(e.target.value))}
-                  className="mt-2 w-full accent-[var(--primary)]"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium">
-                  <label htmlFor="calc-contacts" className="text-foreground">
-                    Stored business contacts
-                  </label>
-                  <span className="font-mono font-semibold text-primary tabular-nums">
-                    {contacts.toLocaleString("en-IN")} contacts
-                  </span>
-                </div>
-                <input
-                  id="calc-contacts"
-                  type="range"
-                  min={500}
-                  max={50000}
-                  step={500}
-                  value={contacts}
-                  onChange={(e) => setContacts(Number(e.target.value))}
-                  className="mt-2 w-full accent-[var(--primary)]"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-primary/25 bg-primary-soft/40 p-6">
-            <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-              Recommended Tier
-            </p>
-            <div className="mt-2 flex items-baseline justify-between gap-2">
-              <h3 className="font-display text-2xl font-semibold text-foreground">
-                {recommended.name}
-              </h3>
-              <p className="font-mono text-2xl font-semibold text-foreground tabular-nums">
-                <NumberTicker value={recommendedPrice} duration={0.35} format={formatInr} />
-                <span className="text-xs font-normal text-text-secondary">/mo</span>
-              </p>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-              Fits up to {recommended.seats} team members,{" "}
-              {recommended.maxContacts.toLocaleString("en-IN")} contacts, and{" "}
-              {recommended.activeFlows === -1 ? "unlimited" : recommended.activeFlows} active flows.{" "}
-              Optional 1:1 setup add-on is {formatInr(CONCIERGE_SETUP_ADDON.amountInr)} (waived on Annual Growth+).
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link
-                href="/demo"
-                className={cn(buttonVariants({ size: "sm" }), "min-h-[40px] gap-1.5")}
-              >
-                <span>Explore workspace</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/help"
-                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-[40px]")}
-              >
-                Read WhatsApp billing FAQ
-              </Link>
-            </div>
-          </div>
+      {/* Transparency disclosures */}
+      <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="rounded-2xl border border-[#DADCE0] bg-white p-5">
+          <h3 className="text-sm font-bold text-[#17181A]">WhatsApp messaging charges</h3>
+          <p className="mt-2 text-xs leading-relaxed text-[#62666D]">
+            Not included in Zest plans. Meta bills you directly at official rates (1,000 free
+            service replies per number each month; utility templates inside 24h windows and replies
+            above 1,000 are billed by Meta). Zest adds <strong className="text-[#17181A]">0% markup</strong>.
+          </p>
         </div>
-      </section>
+        <div className="rounded-2xl border border-[#DADCE0] bg-white p-5">
+          <h3 className="text-sm font-bold text-[#17181A]">Optional AI &amp; setup</h3>
+          <p className="mt-2 text-xs leading-relaxed text-[#62666D]">
+            {BILLING_TRANSPARENCY.aiCharges} Need help connecting your number? One-time guided
+            setup is <strong className="text-[#17181A]">{formatInr(CONCIERGE_SETUP_ADDON.amountInr)} + GST</strong>{" "}
+            (included free on annual Growth, Business, and Agency plans).
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#DADCE0] bg-white p-5">
+          <h3 className="text-sm font-bold text-[#17181A]">Taxes &amp; cancellation</h3>
+          <p className="mt-2 text-xs leading-relaxed text-[#62666D]">
+            All listed prices exclude 18% GST. Cancel renewal in one click anytime before your next
+            billing date. Your past messages and full customer export stay available even if a plan
+            is paused or canceled.
+          </p>
+        </div>
+      </div>
 
-      {/* Fee Separation & Cancellation Honesty */}
-      <section className="mt-10 grid gap-4 md:grid-cols-3">
-        {[
-          {
-            title: "Meta WhatsApp Messaging Charges",
-            body: BILLING_TRANSPARENCY.metaCharges,
-          },
-          {
-            title: "Optional AI Provider Keys",
-            body: BILLING_TRANSPARENCY.aiCharges,
-          },
-          {
-            title: "Taxes, Data Export & Cancellation",
-            body: BILLING_TRANSPARENCY.taxesAndCancellation,
-          },
-        ].map((card) => (
-          <div key={card.title} className="rounded-xl border border-border bg-surface p-5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
-              <span>{card.title}</span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-text-secondary">{card.body}</p>
-          </div>
-        ))}
-      </section>
+      <div className="mt-8 flex items-start gap-2.5 rounded-xl border border-[#DADCE0] bg-[#E4E7EB]/50 px-4 py-3 text-xs text-[#62666D]">
+        <Info className="mt-0.5 size-4 shrink-0 text-[#17181A]" aria-hidden="true" />
+        <p>
+          Want to estimate your combined monthly cost (subscription + WhatsApp messages + GST)?{" "}
+          <Link href="/calculator" className="font-semibold text-[#17181A] underline">
+            Open our savings calculator
+          </Link>
+          .
+        </p>
+      </div>
     </div>
   );
 }

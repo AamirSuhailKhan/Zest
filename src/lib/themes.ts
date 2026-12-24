@@ -70,9 +70,9 @@ export interface ThemeMeta {
 export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
     id: "zest",
-    name: "Zest Signal",
-    tagline: "Signal Yellow, Light Grey & Ice Blue — signature Zest identity.",
-    swatch: "#FACC15",
+    name: "Zest",
+    tagline: "Primary Yellow, Silver, Light Grey & Charcoal — signature Zest identity.",
+    swatch: "#FFD426",
   },
   {
     id: "violet",

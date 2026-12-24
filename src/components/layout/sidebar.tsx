@@ -113,13 +113,14 @@ export function Sidebar({
     icon: typeof LayoutDashboard;
     badgeHref?: string;
   }> = [
-    { href: "/dashboard", label: "Today", icon: LayoutDashboard },
-    { href: "/inbox", label: "Inbox", icon: MessageSquare, badgeHref: "/inbox" },
-    { href: "/pipelines", label: "Leads & Pipeline", icon: GitBranch },
-    { href: "/contacts", label: "Contacts", icon: Users },
-    { href: "/broadcasts", label: "Broadcasts", icon: Radio },
-    { href: "/playbooks", label: "Playbooks", icon: Layers },
-    { href: "/settings?tab=whatsapp", label: "Cost Guard", icon: Gauge },
+    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { href: "/inbox", label: "Messages", icon: MessageSquare, badgeHref: "/inbox" },
+    { href: "/contacts", label: "Customers", icon: Users },
+    { href: "/pipelines", label: "Sales", icon: GitBranch },
+    { href: "/playbooks", label: "Follow-ups", icon: Layers },
+    { href: "/broadcasts", label: "Campaigns", icon: Radio },
+    { href: "/agents", label: "AI assistant", icon: Bot },
+    { href: "/settings?tab=whatsapp", label: "Cost tracker", icon: Gauge },
     { href: "/settings", label: "Settings", icon: Settings },
   ];
 
@@ -128,12 +129,11 @@ export function Sidebar({
     label: string;
     icon: typeof KeyRound;
   }> = [
-    { href: "/settings?tab=api", label: "API Keys & MCP", icon: KeyRound },
-    { href: "/flows", label: "Raw Flow Canvas", icon: Workflow },
-    { href: "/automations", label: "Automations", icon: Zap },
-    { href: "/agents", label: "AI Agents", icon: Bot },
-    { href: "/settings/switch", label: "Zest Switch Hub", icon: Shield },
+    { href: "/automations", label: "Automatic tasks", icon: Zap },
+    { href: "/flows", label: "Flow builder", icon: Workflow },
+    { href: "/settings/switch", label: "Move contacts", icon: Shield },
     { href: "/settings/referrals", label: "Referrals (20%)", icon: UsersRound },
+    { href: "/settings?tab=api", label: "Advanced connections", icon: KeyRound },
   ];
 
   const renderSimpleLink = (
@@ -275,7 +275,7 @@ export function Sidebar({
                   aria-expanded={devOpen}
                   className="flex h-8 w-full items-center justify-between rounded-sm px-2.5 text-[11px] font-semibold tracking-wider text-text-tertiary uppercase transition-colors hover:bg-surface-muted hover:text-foreground"
                 >
-                  <span>Power / Developer</span>
+                  <span>Advanced settings</span>
                   {devOpen ? (
                     <ChevronDown className="size-3.5" aria-hidden="true" />
                   ) : (

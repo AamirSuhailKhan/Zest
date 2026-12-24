@@ -1,99 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
-import { AnimatePresence, motion } from "motion/react";
-import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-  Columns3,
-  Inbox,
-  Pause,
-  Play,
-  RotateCcw,
-  Sparkles,
-  Tag,
-  UserCheck,
-  Zap,
-} from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, CalendarClock, CheckCircle2, MessageSquare, User } from "lucide-react";
 
-import { ZestMark } from "@/components/brand/zest-logo";
-import { NumberTicker } from "@/components/ui/number-ticker";
 import { useLandingSession } from "@/hooks/use-landing-session";
 import { resolveLandingAuthCta } from "@/lib/landing/helpers";
-import { DURATION, EASING, SPRING, useReducedMotion } from "@/lib/motion";
-import { cn } from "@/lib/utils";
-import { HERO_CUSTOMER, JOURNEY_STAGES } from "./landing-data";
+import { EASING, useReducedMotion } from "@/lib/motion";
 
-interface JourneyState {
-  stepIdx: number;
-  playing: boolean;
-  replayKey: number;
-  showDraft: boolean;
-}
+const DEMO_CHATS = [
+  {
+    name: "Rohan Kulkarni",
+    topic: "Site visit enquiry · 3BHK",
+    time: "2m ago",
+    unread: true,
+    assignee: "Ananya",
+  },
+  {
+    name: "Meera Krishnan",
+    topic: "Evening batch timings",
+    time: "9m ago",
+    unread: true,
+    assignee: "Unassigned",
+  },
+  {
+    name: "Suresh Iyer",
+    topic: "Saturday 10:30 AM slot",
+    time: "24m ago",
+    unread: false,
+    assignee: "Rahul",
+  },
+] as const;
 
-type JourneyAction =
-  | { type: "ADVANCE" }
-  | { type: "SELECT_STEP"; index: number }
-  | { type: "TOGGLE_PLAY" }
-  | { type: "REPLAY" }
-  | { type: "TOGGLE_DRAFT" };
-
-const INITIAL_JOURNEY_STATE: JourneyState = {
-  stepIdx: 0,
-  playing: true,
-  replayKey: 0,
-  showDraft: false,
-};
-
-function journeyReducer(state: JourneyState, action: JourneyAction): JourneyState {
-  switch (action.type) {
-    case "ADVANCE":
-      return {
-        ...state,
-        stepIdx: (state.stepIdx + 1) % JOURNEY_STAGES.length,
-      };
-    case "SELECT_STEP":
-      return {
-        ...state,
-        playing: false,
-        stepIdx: Math.max(0, Math.min(JOURNEY_STAGES.length - 1, action.index)),
-      };
-    case "TOGGLE_PLAY":
-      return {
-        ...state,
-        playing: !state.playing,
-      };
-    case "REPLAY":
-      return {
-        stepIdx: 0,
-        playing: true,
-        replayKey: state.replayKey + 1,
-        showDraft: false,
-      };
-    case "TOGGLE_DRAFT":
-      return {
-        ...state,
-        playing: false,
-        showDraft: !state.showDraft,
-      };
-  }
-}
-
-const STEP_WIRE_PROGRESS = [0.22, 0.45, 0.62, 0.84, 1] as const;
-const STEP_SIGNAL_POSITIONS = [
-  { x: 325, y: 156 },
-  { x: 432, y: 156 },
-  { x: 500, y: 156 },
-  { x: 642, y: 156 },
-  { x: 705, y: 156 },
+const DEMO_SALES = [
+  { label: "New enquiries", count: 8, width: "100%", bar: "bg-[#E4E7EB]" },
+  { label: "Follow-up scheduled", count: 5, width: "68%", bar: "bg-[#FFD426]" },
+  { label: "Completed this week", count: 3, width: "42%", bar: "bg-[#17181A]" },
 ] as const;
 
 export function LandingHero() {
@@ -101,543 +43,199 @@ export function LandingHero() {
   const { isAuthenticated } = useLandingSession();
   const cta = resolveLandingAuthCta(isAuthenticated);
 
-  const [state, dispatch] = useReducer(journeyReducer, INITIAL_JOURNEY_STATE);
-  const [isVisible, setIsVisible] = useState(true);
-  const [isTabHidden, setIsTabHidden] = useState(false);
-  const stageRef = useRef<HTMLDivElement>(null);
-
-  // Pause timers when hero leaves viewport
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.12 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // Pause timers when browser tab is hidden
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const syncVisibility = () => {
-      setIsTabHidden(document.visibilityState === "hidden");
-    };
-    syncVisibility();
-    document.addEventListener("visibilitychange", syncVisibility);
-    return () => document.removeEventListener("visibilitychange", syncVisibility);
-  }, []);
-
-  // Single synchronized interval advancing stages 0..4 cleanly
-  useEffect(() => {
-    if (!state.playing || !isVisible || isTabHidden || reducedMotion) return;
-    const id = window.setInterval(() => {
-      dispatch({ type: "ADVANCE" });
-    }, 3200);
-    return () => window.clearInterval(id);
-  }, [state.playing, isVisible, isTabHidden, reducedMotion, state.replayKey]);
-
-  const active = JOURNEY_STAGES[state.stepIdx];
-  const wireProgress = STEP_WIRE_PROGRESS[state.stepIdx];
-  const packetPos = STEP_SIGNAL_POSITIONS[state.stepIdx];
-
-  const handleTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      dispatch({
-        type: "SELECT_STEP",
-        index: (state.stepIdx + 1) % JOURNEY_STAGES.length,
-      });
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      dispatch({
-        type: "SELECT_STEP",
-        index: (state.stepIdx - 1 + JOURNEY_STAGES.length) % JOURNEY_STAGES.length,
-      });
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      dispatch({ type: "SELECT_STEP", index: 0 });
-    } else if (e.key === "End") {
-      e.preventDefault();
-      dispatch({ type: "SELECT_STEP", index: JOURNEY_STAGES.length - 1 });
-    }
-  };
-
   return (
-    <section className="mx-auto max-w-[1240px] px-4 pt-7 pb-14 sm:px-6 sm:pt-11 sm:pb-20 lg:px-8">
-      {/* Editorial Asymmetric Hero Header */}
-      <div className="mx-auto max-w-4xl text-center">
+    <section className="relative overflow-hidden border-b border-[#DADCE0] bg-[linear-gradient(180deg,#FFFFFF_0%,#F4F5F6_100%)] pt-14 pb-16 sm:pt-20 sm:pb-24">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        {/* Centered editorial headline */}
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DURATION.state, ease: EASING.emphasizedOut }}
-          className="inline-flex items-center gap-2 rounded-full border border-[#E2E6ED] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0E1116]"
+          transition={{ duration: 0.45, ease: EASING.emphasizedOut }}
+          className="mx-auto max-w-3xl text-center"
         >
-          <span className="size-2 rounded-full bg-[#FACC15] ring-2 ring-[#FEF9C3]" />
-          <span>WhatsApp Workspace for Growing Businesses</span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#DADCE0] bg-white px-3.5 py-1 text-xs font-medium text-[#62666D]">
+            <span className="size-2 rounded-full bg-[#FFD426]" aria-hidden="true" />
+            <span>Simple WhatsApp workspace for sales teams</span>
+          </span>
+
+          <h1 className="mt-6 font-display text-4xl font-bold tracking-[-0.045em] text-[#17181A] sm:text-6xl lg:text-[4.25rem]">
+            More customers.{" "}
+            <span className="inline-block rounded-xl bg-[#FFD426] px-3 py-0.5 text-[#17181A]">
+              Less busywork.
+            </span>
+          </h1>
+
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#62666D] sm:text-lg">
+            Manage WhatsApp messages, organize customers, track sales and follow up automatically
+            — all from one simple workspace.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href={cta.primaryHref}
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FFD426] px-7 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#F2C313] focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+            >
+              <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+            <a
+              href="#how-it-works"
+              className="inline-flex h-12 items-center rounded-full border border-[#DADCE0] bg-white px-7 text-sm font-semibold text-[#17181A] transition-colors hover:bg-[#E4E7EB]/60 focus-visible:ring-2 focus-visible:ring-[#17181A] focus-visible:outline-none"
+            >
+              See how it works
+            </a>
+          </div>
         </motion.div>
 
-        <h1 className="mt-5 font-display text-[clamp(2.25rem,4.9vw,4.25rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#0E1116]">
-          <span className="block overflow-hidden">
-            <motion.span
-              className="block"
-              initial={reducedMotion ? false : { y: "100%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.52, ease: EASING.emphasizedOut }}
-            >
-              Good conversations.
-            </motion.span>
-          </span>
-          <span className="mt-1 block overflow-hidden">
-            <motion.span
-              className="inline-block text-[#0369A1]"
-              initial={reducedMotion ? false : { y: "100%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 0.56, delay: 0.08, ease: EASING.emphasizedOut }}
-            >
-              Better business.
-            </motion.span>
-          </span>
-        </h1>
-
-        <motion.p
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.42, delay: 0.16, ease: EASING.emphasizedOut }}
-          className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563] sm:text-[17.5px]"
-        >
-          Manage customer messages, keep your sales organized and follow up at the right time —
-          all in one place.
-        </motion.p>
-
+        {/* Realistic fictional workspace preview */}
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.34, delay: 0.22, ease: EASING.emphasizedOut }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-3"
+          transition={{ duration: 0.55, delay: 0.12, ease: EASING.emphasizedOut }}
+          className="mx-auto mt-14 max-w-[1120px] rounded-[24px] border border-[#DADCE0] bg-[#E4E7EB]/70 p-2 shadow-[0_28px_64px_-24px_rgba(23,24,26,0.18)] sm:p-3"
         >
-          <Link
-            href={cta.primaryHref}
-            className="group inline-flex h-11 items-center gap-2 rounded-full border border-[#EAB308] bg-[#FACC15] px-6 text-sm font-semibold text-[#0E1116] transition-colors duration-150 hover:bg-[#EAB308] active:scale-[0.98]"
-          >
-            <span>{isAuthenticated ? "Open dashboard" : "Get started"}</span>
-            <ArrowRight
-              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
-          <Link
-            href="/demo"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E2E6ED] bg-white px-6 text-sm font-semibold text-[#0E1116] transition-colors duration-150 hover:border-[#BAE6FD] hover:bg-[#E0F2FE]/45 hover:text-[#0369A1]"
-          >
-            <span>Explore workspace</span>
-          </Link>
+          <div className="overflow-hidden rounded-[18px] border border-[#DADCE0] bg-white">
+            {/* Clean browser-style top bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7EB] bg-[#F4F5F6] px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-2">
+                <span className="size-2.5 rounded-full bg-[#DADCE0]" aria-hidden="true" />
+                <span className="size-2.5 rounded-full bg-[#DADCE0]" aria-hidden="true" />
+                <span className="size-2.5 rounded-full bg-[#DADCE0]" aria-hidden="true" />
+                <span className="ml-2 text-xs font-semibold text-[#17181A]">Zest workspace</span>
+              </div>
+              <span className="rounded-full border border-[#DADCE0] bg-white px-3 py-0.5 text-[11px] font-medium text-[#62666D]">
+                Example preview · Fictional data
+              </span>
+            </div>
+
+            {/* 3-pane customer-outcome preview */}
+            <div className="grid divide-y divide-[#E4E7EB] lg:grid-cols-[0.95fr_1.25fr_0.9fr] lg:divide-x lg:divide-y-0">
+              {/* Left: Inbox queue */}
+              <div className="p-4 sm:p-5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181A]">
+                    <MessageSquare className="size-3.5" aria-hidden="true" />
+                    <span>Needs a reply</span>
+                  </span>
+                  <span className="rounded-full bg-[#FFF5CC] px-2 py-0.5 text-[11px] font-semibold text-[#17181A]">
+                    2 waiting
+                  </span>
+                </div>
+                <div className="mt-3 space-y-2">
+                  {DEMO_CHATS.map((chat, idx) => (
+                    <div
+                      key={chat.name}
+                      className={
+                        idx === 0
+                          ? "rounded-xl border border-[#F2C313] bg-[#FFF5CC]/60 p-3"
+                          : "rounded-xl border border-[#E4E7EB] bg-[#F4F5F6]/60 p-3"
+                      }
+                    >
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#17181A]">{chat.name}</span>
+                        <span className="text-[11px] text-[#62666D]">{chat.time}</span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#62666D]">{chat.topic}</p>
+                      <div className="mt-2 flex items-center justify-between text-[11px]">
+                        <span className="text-[#62666D]">Owner: {chat.assignee}</span>
+                        {chat.unread ? (
+                          <span className="size-2 rounded-full bg-[#FFD426]" aria-hidden="true" />
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Center: Active chat conversation */}
+              <div className="flex flex-col justify-between bg-[#F4F5F6]/45 p-4 sm:p-5">
+                <div>
+                  <div className="flex items-center justify-between border-b border-[#E4E7EB] pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex size-8 items-center justify-center rounded-full bg-[#17181A] text-xs font-semibold text-white">
+                        RK
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#17181A]">Rohan Kulkarni</p>
+                        <p className="text-[11px] text-[#62666D]">Assigned to Ananya Sharma</p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D]">
+                      Reply open
+                    </span>
+                  </div>
+
+                  <div className="mt-4 space-y-3 text-xs leading-relaxed">
+                    <div className="max-w-[85%] rounded-2xl rounded-tl-sm border border-[#DADCE0] bg-white px-3.5 py-2.5 text-[#17181A]">
+                      Hi, is Saturday 11 AM available for a 3BHK walkthrough at East Park?
+                    </div>
+                    <div className="rounded-xl border border-[#F2C313]/60 bg-[#FFF5CC] px-3 py-2 text-[#17181A]">
+                      <span className="font-semibold">Team note:</span> Ananya handles weekend
+                      visits for this area.
+                    </div>
+                    <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-[#17181A] px-3.5 py-2.5 text-white">
+                      Hi Rohan! Yes, Saturday 11 AM is open. Should I reserve that slot for you?
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-[#DADCE0] bg-white px-3 py-2 text-xs text-[#62666D]">
+                  <span>Draft reply ready for review…</span>
+                  <span className="rounded-full bg-[#FFD426] px-3 py-1 text-[11px] font-semibold text-[#17181A]">
+                    Send
+                  </span>
+                </div>
+              </div>
+
+              {/* Right: Customer details + follow-up + sales */}
+              <div className="space-y-4 p-4 sm:p-5">
+                <div className="rounded-xl border border-[#E4E7EB] bg-[#F4F5F6]/50 p-3.5">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181A]">
+                    <User className="size-3.5" aria-hidden="true" />
+                    <span>Customer details</span>
+                  </p>
+                  <p className="mt-2 text-xs font-semibold text-[#17181A]">Rohan Kulkarni</p>
+                  <p className="text-[11px] text-[#62666D]">East Park · 3BHK · Weekend visit</p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <span className="rounded-full bg-[#FFF5CC] px-2 py-0.5 text-[10px] font-semibold text-[#17181A]">
+                      Visit requested
+                    </span>
+                    <span className="rounded-full bg-[#E4E7EB] px-2 py-0.5 text-[10px] font-semibold text-[#17181A]">
+                      Bengaluru
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[#E4E7EB] bg-white p-3.5">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181A]">
+                    <CalendarClock className="size-3.5" aria-hidden="true" />
+                    <span>Upcoming follow-up</span>
+                  </p>
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#62666D]">
+                    <CheckCircle2 className="size-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+                    <span>Send gate directions · Fri 6 PM</span>
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  <p className="text-xs font-semibold text-[#17181A]">Sales progress</p>
+                  {DEMO_SALES.map((row) => (
+                    <div key={row.label} className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-[#62666D]">{row.label}</span>
+                        <span className="font-semibold text-[#17181A] tabular-nums">{row.count}</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[#F4F5F6]">
+                        <div className={`h-full rounded-full ${row.bar}`} style={{ width: row.width }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </motion.div>
       </div>
-
-      {/* Restored Connected Workflow Canvas + Synchronized 5-Stage Journey */}
-      <motion.div
-        ref={stageRef}
-        data-testid="hero-stage"
-        data-step={state.stepIdx}
-        data-playing={state.playing ? "true" : "false"}
-        initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.62, delay: 0.24, ease: EASING.emphasizedOut }}
-        className="mt-10 overflow-hidden rounded-[26px] border border-[#D5E2EC] bg-white shadow-[0_24px_56px_-26px_rgba(14,17,22,0.14)] sm:mt-12"
-      >
-        {/* Top Journey Control Bar */}
-        {/* Top Workspace Preview Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6ED] bg-[#F5F6F8] px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-semibold text-[#0E1116] ring-1 ring-[#E2E6ED]">
-              <span
-                className={cn(
-                  "size-2 rounded-full",
-                  state.playing && !reducedMotion ? "bg-[#FACC15]" : "bg-[#94A3B8]",
-                )}
-              />
-              <span>Shared Workspace</span>
-            </span>
-            <span className="text-[#4B5563]">
-              <strong className="text-[#0E1116]">{HERO_CUSTOMER.name}</strong> ·{" "}
-              <span aria-live="polite">{active.headline}</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              data-testid="hero-pause-btn"
-              onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
-              aria-label={state.playing ? "Pause preview" : "Resume preview"}
-              className="inline-flex size-7 items-center justify-center rounded-lg border border-[#E2E6ED] bg-white text-[#4B5563] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
-            >
-              {state.playing ? (
-                <Pause className="size-3.5" aria-hidden="true" />
-              ) : (
-                <Play className="size-3.5" aria-hidden="true" />
-              )}
-            </button>
-            <button
-              type="button"
-              data-testid="hero-replay-btn"
-              onClick={() => dispatch({ type: "REPLAY" })}
-              aria-label="Restart preview"
-              className="inline-flex size-7 items-center justify-center rounded-lg border border-[#E2E6ED] bg-white text-[#4B5563] transition-colors hover:border-[#BAE6FD] hover:text-[#0369A1]"
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        {/* 5-Stage Keyboard-Accessible Journey Tabs */}
-        <div
-          role="tablist"
-          aria-label="Customer journey stages"
-          onKeyDown={handleTabKeyDown}
-          className="grid grid-cols-2 border-b border-[#E2E6ED] bg-white sm:grid-cols-5"
-        >
-          {JOURNEY_STAGES.map((stage, idx) => {
-            const isSelected = state.stepIdx === idx;
-            const isDone = idx < state.stepIdx;
-            return (
-              <button
-                key={stage.id}
-                type="button"
-                role="tab"
-                data-testid={`hero-step-${idx}`}
-                aria-selected={isSelected}
-                tabIndex={isSelected ? 0 : -1}
-                onClick={() => dispatch({ type: "SELECT_STEP", index: idx })}
-                className={cn(
-                  "relative border-b border-[#E2E6ED] px-3.5 py-2.5 text-left transition-colors sm:border-r sm:border-b-0 sm:last:border-r-0",
-                  isSelected
-                    ? "bg-[#E0F2FE]/45"
-                    : "hover:bg-[#F5F6F8]/80",
-                )}
-              >
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
-                  <span className={isSelected || isDone ? "text-[#0369A1]" : "text-[#64748B]"}>
-                    {stage.stepNumber}
-                  </span>
-                  {isDone ? (
-                    <Check className="size-3 text-[#15803D]" aria-hidden="true" />
-                  ) : null}
-                </div>
-                <span className="mt-0.5 block truncate text-xs font-semibold text-[#0E1116]">
-                  {stage.label}
-                </span>
-                {isSelected ? (
-                  <motion.span
-                    layoutId={reducedMotion ? undefined : "hero-journey-bar"}
-                    transition={SPRING.snappy}
-                    className="absolute inset-x-0 bottom-0 h-[2.5px] bg-[#FACC15]"
-                  />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Restored Visual Connected Flow Surface (Inbox -> Zest Hub -> Sales Pipeline) */}
-        <div className="zl-stage" data-playing={state.playing && !reducedMotion ? "true" : "false"}>
-          {/* Full-width Desktop SVG Bezier Flow Paths + Luminous Traveling Signal Packet */}
-          <svg
-            viewBox="0 0 1000 310"
-            fill="none"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            className="zl-stage-svg hidden lg:block"
-          >
-            {/* Base architectural bezier track (identical geometry to active glow path) */}
-            <path
-              d="M 296 156 C 365 156, 410 156, 500 156 C 585 156, 635 156, 704 156"
-              stroke="#CBD5E1"
-              strokeWidth="1.75"
-              strokeDasharray="6 6"
-            />
-
-            {/* Animated active flow line synced to stage 0..4 */}
-            <motion.path
-              key={`wire-${state.replayKey}`}
-              d="M 296 156 C 365 156, 410 156, 500 156 C 585 156, 635 156, 704 156"
-              stroke="#0369A1"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              initial={reducedMotion ? false : { pathLength: 0.08 }}
-              animate={{ pathLength: wireProgress }}
-              transition={{ duration: 0.55, ease: EASING.emphasizedOut }}
-            />
-
-            {/* Visible animated Signal Packet moving cleanly across left -> hub -> right */}
-            <motion.circle
-              data-testid="hero-signal-packet"
-              cx={packetPos.x}
-              cy={packetPos.y}
-              r={state.playing ? 6.5 : 5.5}
-              fill="#FACC15"
-              stroke="#0E1116"
-              strokeWidth="2"
-              initial={false}
-              animate={{
-                cx: packetPos.x,
-                cy: packetPos.y,
-                scale: state.playing && !reducedMotion ? [1, 1.22, 1] : 1,
-              }}
-              transition={{
-                cx: { duration: 0.52, ease: EASING.emphasizedOut },
-                cy: { duration: 0.52, ease: EASING.emphasizedOut },
-                scale: { duration: 1.4, repeat: state.playing && !reducedMotion ? Infinity : 0 },
-              }}
-            />
-          </svg>
-
-          <div className="zl-stage-grid">
-            {/* LEFT CARD: Shared Inbox + Live Customer Info Strip */}
-            <div className="zl-stage-card">
-              <div className="zl-stage-card-head">
-                <Inbox className="size-4 text-[#0369A1]" aria-hidden="true" />
-                <span>Shared Inbox</span>
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={active.badge}
-                    initial={reducedMotion ? false : { opacity: 0, scale: 0.94 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: DURATION.fast }}
-                    className={cn(
-                      "zl-stage-card-pill",
-                      active.unread
-                        ? "!border-[#FDE047] !bg-[#FEF9C3] !text-[#0E1116]"
-                        : "",
-                    )}
-                  >
-                    {active.badge}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
-
-              {/* Compact Customer Details & Assignment Bar */}
-              <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] px-3 py-2.5 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#0E1116]">{HERO_CUSTOMER.name}</span>
-                  {active.unread ? (
-                    <span className="zl-dot" title="New unread message" aria-hidden="true" />
-                  ) : (
-                    <span className="inline-flex items-center gap-1 font-medium text-[#0369A1]">
-                      <UserCheck className="size-3" aria-hidden="true" />
-                      <span>{active.assignee}</span>
-                    </span>
-                  )}
-                </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <Tag className="size-3 text-[#64748B]" aria-hidden="true" />
-                  {active.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#0E1116] ring-1 ring-[#E2E6ED]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Live Message Sequence */}
-              <div className="space-y-1.5">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {active.inboxMessages.map((msg) => (
-                    <motion.div
-                      key={`${state.stepIdx}-${msg.id}`}
-                      initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                      transition={{ duration: 0.22, ease: EASING.emphasizedOut }}
-                      className={cn(
-                        "rounded-xl px-3 py-2 text-[11.5px] leading-snug",
-                        msg.sender === "customer"
-                          ? "mr-4 border border-[#E2E6ED] bg-[#F5F6F8] text-[#0E1116]"
-                          : msg.sender === "note"
-                            ? "border border-[#FDE047] bg-[#FEF9C3]/80 text-[#0E1116]"
-                            : "ml-4 border border-[#BAE6FD] bg-[#E0F2FE] text-[#0E1116]",
-                      )}
-                    >
-                      <p>{msg.text}</p>
-                      <span className="mt-0.5 block text-[10px] text-[#4B5563]">{msg.time}</span>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => dispatch({ type: "TOGGLE_DRAFT" })}
-                aria-expanded={state.showDraft}
-                className="zl-ai-pill"
-              >
-                <Sparkles className="size-3 text-[#FACC15]" aria-hidden="true" />
-                <span>AI Reply Draft</span>
-              </button>
-
-              <AnimatePresence initial={false}>
-                {state.showDraft ? (
-                  <motion.div
-                    initial={reducedMotion ? false : { opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16 }}
-                    className="zl-ai-draft-box"
-                  >
-                    {active.suggestedReply}
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </div>
-
-            {/* Mobile Vertical Arrow Connector */}
-            <div className="zl-mobile-connector" aria-hidden="true">
-              <ArrowDown className="size-4" />
-            </div>
-
-            {/* CENTER HUB: Plain-English Action Pill + Tilted Zest Engine + Output Pill */}
-            <div className="zl-hub-zone">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`evt-${active.engineEvent}`}
-                  className="zl-node-pill"
-                  initial={reducedMotion ? false : { opacity: 0, y: 6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
-                  transition={SPRING.snappy}
-                >
-                  <Zap className="size-3.5 text-[#0369A1]" aria-hidden="true" />
-                  <span>{active.engineEvent}</span>
-                </motion.div>
-              </AnimatePresence>
-
-              <motion.div
-                className="zl-hub-core"
-                whileHover={reducedMotion ? undefined : { scale: 1.05, rotate: -2 }}
-                animate={
-                  reducedMotion || !state.playing
-                    ? { rotate: -6, y: 0 }
-                    : { rotate: [-6, -3, -6], y: [0, -3, 0] }
-                }
-                transition={
-                  reducedMotion
-                    ? undefined
-                    : { duration: 4.4, repeat: state.playing ? Infinity : 0, ease: "easeInOut" }
-                }
-                title="Zest Connected Workspace"
-              >
-                <ZestMark className="size-11 border-0 bg-transparent shadow-none" />
-              </motion.div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`out-${active.engineOutput}`}
-                  className="zl-node-pill"
-                  initial={reducedMotion ? false : { opacity: 0, y: 6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
-                  transition={SPRING.snappy}
-                >
-                  <span className="zl-check">
-                    <Check className="size-2.5" aria-hidden="true" />
-                  </span>
-                  <span>{active.engineOutput}</span>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Mobile Vertical Arrow Connector */}
-            <div className="zl-mobile-connector" aria-hidden="true">
-              <ArrowDown className="size-4" />
-            </div>
-
-            {/* RIGHT CARD: Sales Pipeline + Follow-Up Status */}
-            <div className="zl-stage-card">
-              <div className="zl-stage-card-head">
-                <Columns3 className="size-4 text-[#0369A1]" aria-hidden="true" />
-                <span>Sales Pipeline</span>
-                <span className="ml-auto text-[11px] font-medium text-[#64748B]">Active deals</span>
-              </div>
-
-              <div className="zl-pipeline-pair">
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: "SELECT_STEP", index: 0 })}
-                  aria-pressed={active.pipelineStage === "New enquiry"}
-                  className="zl-pipeline-box"
-                >
-                  <span className="zl-pipeline-bar" />
-                  <small>New enquiry</small>
-                  <b>₹48,000</b>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: "SELECT_STEP", index: 3 })}
-                  aria-pressed={active.pipelineStage !== "New enquiry"}
-                  className="zl-pipeline-box"
-                >
-                  <span className="zl-pipeline-bar" />
-                  <small>{active.pipelineStage === "Visit scheduled" ? "Visit slot" : "Qualified"}</small>
-                  <b>
-                    <NumberTicker
-                      value={active.pipelineValueInr}
-                      duration={0.4}
-                      format={(n) => `₹${Math.round(n).toLocaleString("en-IN")}`}
-                    />
-                  </b>
-                </button>
-              </div>
-
-              <div className="rounded-xl border border-[#E2E6ED] bg-[#F5F6F8] p-3 text-xs">
-                <div className="flex items-center justify-between text-[11px] text-[#4B5563]">
-                  <span>Current stage</span>
-                  <span className="font-semibold text-[#0E1116]">{active.pipelineStage}</span>
-                </div>
-                <p className="mt-1 text-[11px] text-[#4B5563]">{active.summary}</p>
-              </div>
-
-              <motion.div
-                key={active.followUpStatus}
-                initial={reducedMotion ? false : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={cn(
-                  "flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold",
-                  active.followUpReady
-                    ? "border-[#EAB308] bg-[#FEF9C3] text-[#0E1116]"
-                    : "border-[#BAE6FD] bg-[#E0F2FE]/65 text-[#0369A1]",
-                )}
-              >
-                <span
-                  className={cn(
-                    "inline-flex size-5 shrink-0 items-center justify-center rounded-full",
-                    active.followUpReady
-                      ? "bg-[#FACC15] text-[#0E1116]"
-                      : "bg-white text-[#0369A1]",
-                  )}
-                >
-                  <Check className="size-3" aria-hidden="true" />
-                </span>
-                <span>{active.followUpStatus}</span>
-              </motion.div>
-            </div>
-          </div>
-
-          {/* Subtle Stage Footer Strip */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#D5E2EC] pt-3 text-xs text-[#4B5563]">
-            <span>Official WhatsApp Business Cloud API · Shared team workspace</span>
-            <Link href="/demo" className="font-semibold text-[#0369A1] hover:underline">
-              Explore product tour →
-            </Link>
-          </div>
-        </div>
-      </motion.div>
     </section>
   );
 }

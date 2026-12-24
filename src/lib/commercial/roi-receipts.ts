@@ -71,13 +71,13 @@ export function renderRoiReceiptHtml(input: {
   const savingsInr = (input.metrics.estimatedBspSavingsPaise / 100).toFixed(2);
 
   return `
-    <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0E1116;line-height:1.5;">
-      <h2 style="margin-bottom:4px;">Your Monthly Zest ROI &amp; Savings Receipt (${input.metrics.billingMonth})</h2>
-      <p style="color:#475569;margin-top:0;">Workspace: ${input.accountName} · 0% Meta markup</p>
+    <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;color:#17181A;line-height:1.5;">
+      <h2 style="margin-bottom:4px;">Your Monthly Zest Savings Summary (${input.metrics.billingMonth})</h2>
+      <p style="color:#62666D;margin-top:0;">Workspace: ${input.accountName} · 0% Zest message markup</p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
-        <tr><td style="padding:8px;border-bottom:1px solid #E2E6ED;">Deals Won</td><td style="padding:8px;border-bottom:1px solid #E2E6ED;text-align:right;"><strong>${input.metrics.dealsWonCount} (₹${wonInr})</strong></td></tr>
-        <tr><td style="padding:8px;border-bottom:1px solid #E2E6ED;">Free 1,000 Service Replies Used</td><td style="padding:8px;border-bottom:1px solid #E2E6ED;text-align:right;">${input.metrics.freeServiceUsed}</td></tr>
-        <tr><td style="padding:8px;border-bottom:1px solid #E2E6ED;">72h CTWA Free Ad Replies</td><td style="padding:8px;border-bottom:1px solid #E2E6ED;text-align:right;">${input.metrics.ctwaFreeUsed}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #DADCE0;">Sales Won</td><td style="padding:8px;border-bottom:1px solid #DADCE0;text-align:right;"><strong>${input.metrics.dealsWonCount} (₹${wonInr})</strong></td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #DADCE0;">Free 1,000 Service Replies Used</td><td style="padding:8px;border-bottom:1px solid #DADCE0;text-align:right;">${input.metrics.freeServiceUsed}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid #DADCE0;">72h Free Ad Replies</td><td style="padding:8px;border-bottom:1px solid #DADCE0;text-align:right;">${input.metrics.ctwaFreeUsed}</td></tr>
         <tr><td style="padding:8px;border-bottom:1px solid #E2E6ED;">Est. Meta Direct Spend</td><td style="padding:8px;border-bottom:1px solid #E2E6ED;text-align:right;">₹${metaInr}</td></tr>
         <tr><td style="padding:8px;background:#FEF9C3;"><strong>Illustrative Savings vs +25% BSP*</strong></td><td style="padding:8px;background:#FEF9C3;text-align:right;"><strong>₹${savingsInr}</strong></td></tr>
       </table>

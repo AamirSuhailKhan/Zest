@@ -15,10 +15,10 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 84px",
-          background: "#F5F6F8",
-          color: "#0E1116",
+          background: "#F4F5F6",
+          color: "#17181A",
           fontFamily: "sans-serif",
-          borderTop: "8px solid #FACC15",
+          borderTop: "8px solid #FFD426",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -28,18 +28,17 @@ export default function OpenGraphImage() {
                 width: 52,
                 height: 52,
                 borderRadius: 12,
-                background: "#FACC15",
-                border: "2px solid #EAB308",
+                background: "#FFD426",
+                border: "2px solid #F2C313",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-                <rect x="3.5" y="4.5" width="9" height="6.5" rx="1.75" stroke="#0E1116" strokeWidth="1.9" />
-                <rect x="11.5" y="13" width="9" height="6.5" rx="1.75" stroke="#0E1116" strokeWidth="1.9" />
-                <path d="M12.5 7.75H16.5L7.5 16.25H11.5" stroke="#0E1116" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="17.25" cy="7.75" r="2.2" fill="#0369A1" />
+                <rect x="3.5" y="4.5" width="9" height="6.5" rx="1.75" stroke="#17181A" strokeWidth="1.9" />
+                <rect x="11.5" y="13" width="9" height="6.5" rx="1.75" stroke="#17181A" strokeWidth="1.9" />
+                <path d="M12.5 7.75H16.5L7.5 16.25H11.5" stroke="#17181A" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.04em" }}>
@@ -51,16 +50,15 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              background: "#E0F2FE",
-              border: "1px solid #BAE6FD",
+              background: "#17181A",
               borderRadius: 9999,
               padding: "10px 20px",
-              fontSize: 20,
+              fontSize: 19,
               fontWeight: 600,
-              color: "#0369A1",
+              color: "#FFD426",
             }}
           >
-            <span>WhatsApp CRM · Shared Inbox &amp; Pipelines</span>
+            <span>WhatsApp workspace for sales teams</span>
           </div>
         </div>
 
@@ -69,19 +67,19 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               flexDirection: "column",
-              fontSize: 68,
+              fontSize: 70,
               fontWeight: 700,
               lineHeight: 1.04,
               letterSpacing: "-0.04em",
-              color: "#0E1116",
+              color: "#17181A",
             }}
           >
-            <span>From first hello</span>
-            <span>to closed deal.</span>
+            <span>More customers.</span>
+            <span>Less busywork.</span>
           </div>
-          <div style={{ fontSize: 26, lineHeight: 1.4, color: "#4B5563" }}>
-            Manage WhatsApp conversations, organize your customers, track sales, and automate
-            follow-ups — all from one workspace.
+          <div style={{ fontSize: 26, lineHeight: 1.4, color: "#62666D" }}>
+            Manage WhatsApp messages, organize customers, track sales, and follow up automatically
+            — all from one simple workspace.
           </div>
         </div>
 
@@ -90,24 +88,24 @@ export default function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "2px solid #E2E6ED",
+            borderTop: "2px solid #DADCE0",
             paddingTop: 26,
-            fontSize: 22,
-            color: "#4B5563",
+            fontSize: 21,
+            color: "#62666D",
           }}
         >
-          <span>01 Connect · 02 Organize · 03 Convert · 04 Automate</span>
+          <span>Messages · Customers · Sales · Follow-ups</span>
           <span
             style={{
-              background: "#FEF9C3",
-              border: "1px solid #FDE047",
-              color: "#0E1116",
+              background: "#FFF5CC",
+              border: "1px solid #F2C313",
+              color: "#17181A",
               padding: "8px 18px",
               borderRadius: 9999,
               fontWeight: 700,
             }}
           >
-            Plans from ₹499/mo · 0% Meta markup
+            Plans from ₹499/mo · No Zest markup
           </span>
         </div>
       </div>

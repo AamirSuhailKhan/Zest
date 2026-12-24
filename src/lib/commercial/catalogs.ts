@@ -167,11 +167,11 @@ export const SOLUTIONS_CATALOG: readonly SolutionVertical[] = [
     workflowSteps: [
       {
         step: "Automated interactive triage",
-        detail: "Use visual Flows with quick-reply buttons so inbound leads pick their service tier automatically.",
+        detail: "Guide incoming enquiries with quick-reply buttons so prospects pick what they need right away.",
       },
       {
-        step: "Webhook & REST API sync",
-        detail: "Push qualified leads into external CRMs or Google Sheets using signed outgoing webhooks.",
+        step: "Connected lead tracking",
+        detail: "Keep qualified client leads linked with external tools and update your team automatically.",
       },
       {
         step: "Deal attribution",
@@ -257,6 +257,42 @@ export const SOLUTIONS_CATALOG: readonly SolutionVertical[] = [
       pipelineStage: "Appointment Confirmed",
       dealValueInr: "₹2,500",
       followUpNote: "Confirmed Sat 10:30 AM slot · Tagged for 6-month recall.",
+    },
+  },
+  {
+    slug: "service-businesses",
+    title: "Home Services, Consultants & B2B Teams",
+    shortLabel: "Service Businesses",
+    audience: "Interior studios, repair teams, legal/accounting firms & B2B consultants",
+    headline: "Handle every quote request and follow-up without dropping the ball.",
+    summary:
+      "Keep project enquiries, site-call schedules, quotes, and repeat client follow-ups organized beside every WhatsApp conversation.",
+    painPoints: [
+      "Quote requests lost between phone calls, sticky notes, and personal chat threads.",
+      "No single view showing which proposals are waiting for a callback this week.",
+      "Clients repeating project details when another team member picks up the chat.",
+    ],
+    workflowSteps: [
+      {
+        step: "Capture requirements once",
+        detail: "Save city, project type, and preferred call time directly beside the customer conversation.",
+      },
+      {
+        step: "Assign clearly",
+        detail: "Hand each new quote request to the right specialist with private notes the customer never sees.",
+      },
+      {
+        step: "Follow up on schedule",
+        detail: "Track Quote Sent → Discussion → Confirmed and receive reminders when a client goes quiet.",
+      },
+    ],
+    sampleEnquiry: {
+      customerName: "Karan Mehta",
+      message: "Can your team share an estimate for a 2,200 sq ft office renovation in Noida?",
+      tag: "Office Quote · Noida",
+      pipelineStage: "Quote Sent",
+      dealValueInr: "₹8,50,000",
+      followUpNote: "Schedule walkthrough call for Wednesday 4 PM.",
     },
   },
 ] as const;

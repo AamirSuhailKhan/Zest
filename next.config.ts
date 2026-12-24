@@ -111,6 +111,7 @@ const PRIVATE_HTML_SOURCES = [
 ] as const;
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   turbopack: {
     resolveAlias: {
       "@app-messages": `./messages/${APP_LOCALE}.json`,

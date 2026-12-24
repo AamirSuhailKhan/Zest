@@ -7,7 +7,7 @@ import { MarketingShell } from "@/components/marketing/marketing-shell";
 export const metadata: Metadata = {
   title: "About Zest",
   description:
-    "How Zest builds a calm, clear WhatsApp workspace powered directly by the official WhatsApp Business Cloud API.",
+    "Zest helps businesses manage WhatsApp conversations, customer details, sales tracking, and follow-ups in one simple workspace.",
   alternates: { canonical: "/about" },
   robots: { index: true, follow: true },
 };
@@ -15,43 +15,39 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <MarketingShell>
-      <div className="mx-auto max-w-4xl space-y-12 px-4 py-14 sm:px-6 sm:py-24">
+      <div className="mx-auto max-w-4xl space-y-12 px-4 py-14 sm:px-6 sm:py-20">
         <div>
-          <span className="inline-flex items-center rounded-full border border-[#BAE6FD] bg-[#E0F2FE] px-3 py-1 font-mono text-xs font-semibold text-[#0369A1]">
+          <span className="inline-flex items-center rounded-full border border-[#DADCE0] bg-white px-3 py-1 text-xs font-semibold text-[#62666D]">
             About Zest
           </span>
-          <h1 className="mt-4 text-4xl font-bold tracking-[-0.04em] text-[#0E1116] sm:text-6xl">
-            Every WhatsApp chat,{" "}
-            <span className="rounded-lg bg-[#FEF9C3] px-2 py-0.5 ring-1 ring-[#FDE047]">
-              turned into organized growth.
-            </span>
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.04em] text-[#17181A] sm:text-5xl">
+            Simple tools for teams that sell and support on WhatsApp.
           </h1>
-          <p className="mt-5 text-base leading-relaxed text-[#4B5563] sm:text-lg">
-            Businesses across India close deals, book site visits, confirm coaching admissions, and
-            serve repeat buyers on WhatsApp every single day—yet most teams still juggle chats on
-            personal phones without shared visibility or pipeline discipline.
+          <p className="mt-5 text-base leading-relaxed text-[#62666D] sm:text-lg">
+            Every day, businesses handle enquiries, bookings, admissions, and repeat orders over
+            WhatsApp—yet most teams still pass around one phone or lose track of follow-ups in
+            spreadsheets. Zest brings everything into one calm, shared place.
           </p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-[#E2E6ED] bg-white p-6 sm:p-8">
-            <h2 className="text-xl font-bold text-[#0E1116]">Built for Direct Control</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
-              Zest connects a simple team workspace directly to Meta&apos;s official WhatsApp Cloud API
-              so businesses keep full control over customer contacts, chat history, and direct Meta
-              message rates without extra markups.
+          <div className="rounded-2xl border border-[#DADCE0] bg-white p-6 sm:p-8">
+            <h2 className="font-display text-xl font-bold text-[#17181A]">Clear pricing, no markup</h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#62666D]">
+              Your WhatsApp Business account connects directly to Meta. You pay Meta&apos;s official
+              messaging rates directly with zero Zest markup or prepaid wallet lock-in.
             </p>
           </div>
-          <div className="rounded-2xl border border-[#E2E6ED] bg-white p-6 sm:p-8">
-            <h2 className="text-xl font-bold text-[#0E1116]">Built for Long-Term Control</h2>
-            <ul className="mt-3 space-y-2.5 text-sm text-[#4B5563]">
+          <div className="rounded-2xl border border-[#DADCE0] bg-white p-6 sm:p-8">
+            <h2 className="font-display text-xl font-bold text-[#17181A]">Your data stays yours</h2>
+            <ul className="mt-3 space-y-2.5 text-sm text-[#62666D]">
               {[
-                "Dedicated PostgreSQL database isolation and encrypted WhatsApp tokens.",
-                "Optional AI reply drafts connected to your own AI account.",
-                "Full customer CSV export anytime with zero platform lock-in.",
+                "Every workspace is kept strictly separate and private.",
+                "AI reply help is completely optional and uses your own account.",
+                "Cancel anytime in one click and download your customer records.",
               ].map((pt) => (
                 <li key={pt} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#0369A1]" />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#15803D]" />
                   <span>{pt}</span>
                 </li>
               ))}
@@ -59,26 +55,24 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="rounded-[20px] border border-[#BAE6FD] bg-[#EFF6FF] p-8 text-[#0E1116] sm:p-10">
+        <div className="rounded-2xl bg-[#17181A] p-8 text-white sm:p-10">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-[#0369A1] uppercase">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFD426]">
                 <ShieldCheck className="size-4" />
-                <span>Product Walkthrough</span>
+                <span>See it first</span>
               </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em]">
-                Explore the Zest workspace yourself.
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em]">
+                Explore the interactive tour.
               </h2>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/demo"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FACC15] px-6 text-sm font-bold text-[#0E1116] ring-1 ring-[#EAB308] transition-colors hover:bg-[#EAB308]"
-              >
-                <span>Open product tour</span>
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
+            <Link
+              href="/demo"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FFD426] px-6 text-sm font-semibold text-[#17181A] hover:bg-[#F2C313]"
+            >
+              <span>Open tour</span>
+              <ArrowRight className="size-4" />
+            </Link>
           </div>
         </div>
       </div>
