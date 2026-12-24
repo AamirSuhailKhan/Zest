@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/workers/check-sla",
-      "schedule": "*/15 * * * *"
+      "schedule": "0 3 * * *"
     },
     {
       "path": "/api/workers/send-roi-receipts",
